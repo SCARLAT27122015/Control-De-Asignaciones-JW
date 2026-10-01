@@ -5,20 +5,63 @@ from difflib import SequenceMatcher
 from random import randint
 import locale
 import re
+import time
 import unicodedata
+from urllib.parse import quote
+import webbrowser
+import numpy as np
 import pandas as pd
+import pyautogui
 import pywhatkit as pwk
 
 # Establecer la configuración regional en español
 locale.setlocale(locale.LC_TIME, 'es_ES.UTF-8')
 
 
-def send_whatsapp_message(msg: str, phone: str, waiting_time: int):
+def send_whatsapp_message(msg: str, phone: str, waiting_time: int, tab_close: bool = True, close_time: int = 3):
+    """Envía un mensaje de WhatsApp Web asegurando hacer clic en el botón verde de enviar o pulsar Enter."""
     try:
-        pwk.sendwhatmsg_instantly("+52" + phone, msg, waiting_time, tab_close=True)
+        url = f"https://web.whatsapp.com/send?phone=+52{phone}&text={quote(msg)}"
+        webbrowser.open(url)
+        print(f"Esperando {waiting_time}s a que cargue WhatsApp Web...")
+        time.sleep(waiting_time)
+
+        # 1. Localizar y hacer clic en el botón verde de enviar en la parte inferior
+        sent = False
+        try:
+            screenshot = pyautogui.screenshot()
+            arr = np.array(screenshot.convert('RGB'))
+            h, w, _ = arr.shape
+            start_y = int(h * 0.6)  # buscar en el 40% inferior de la pantalla
+            bottom_arr = arr[start_y:, :, :]
+
+            # Máscara para el botón verde saturado de WhatsApp (R < 80, G > 130, B < 150)
+            mask = (bottom_arr[:, :, 0] < 80) & (bottom_arr[:, :, 1] > 130) & (bottom_arr[:, :, 2] < 150) & (bottom_arr[:, :, 1] > bottom_arr[:, :, 0] + 50)
+            y_indices, x_indices = np.where(mask)
+            if len(x_indices) > 50:
+                btn_x = int(np.median(x_indices))
+                btn_y = start_y + int(np.median(y_indices))
+                print(f"Botón de enviar verde detectado en ({btn_x}, {btn_y}). Haciendo clic...")
+                pyautogui.click(btn_x, btn_y)
+                sent = True
+        except Exception as err:
+            print(f"Búsqueda visual de botón omitida: {err}")
+
+        # 2. Si no se detectó por color, enfocar área de texto y presionar Enter como respaldo
+        if not sent:
+            print("Enfocando área de texto y presionando Enter para enviar...")
+            screen_w, screen_h = pyautogui.size()
+            pyautogui.click(int(screen_w * 0.6), int(screen_h * 0.95))
+            time.sleep(0.5)
+            pyautogui.press("enter")
+
         print(f"Message sent to: {phone}!")
+        time.sleep(close_time)
+
+        if tab_close:
+            pyautogui.hotkey("ctrl", "w")
     except Exception as e:
-        print(str(e))
+        print(f"Error al enviar mensaje a {phone}: {e}")
 
 
 #==================== Funciones de Emparejamiento Inteligente (Fuzzy Matching) ====================
@@ -330,5 +373,5 @@ for i, row in enumerate(records):
         print(f'Mensaje no enviado a: {nombre}')
     else:
         print(f'Tel: {tel}\nMensaje enviado: {mensaje}\n==============================')
-        waiting_time = 12 if i == 0 else randint(8, 10)
+        waiting_time = 20 if i == 0 else randint(15, 20)
         send_whatsapp_message(mensaje, tel, waiting_time)
