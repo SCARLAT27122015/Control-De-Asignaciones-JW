@@ -146,12 +146,20 @@ df_telefonos.drop(columns=cols_to_drop_agenda, axis='columns', inplace=True)
 
 
 #==================== Step 2.5: Emparejamiento inteligente de nombres ====================
-official_names = df_telefonos['nombre'].dropna().tolist()
+# Asegurar tipos string y sin valores nulos para evitar discrepancias de tipo en Pandas
+df_asignaciones['nombre'] = df_asignaciones['nombre'].fillna('').astype(str).str.strip()
+if '¿quién cubre?' in df_asignaciones.columns:
+    df_asignaciones['¿quién cubre?'] = df_asignaciones['¿quién cubre?'].fillna('').astype(str).str.strip()
+else:
+    df_asignaciones['¿quién cubre?'] = ''
+
+df_telefonos['nombre'] = df_telefonos['nombre'].fillna('').astype(str).str.strip()
+official_names = [n for n in df_telefonos['nombre'].tolist() if n]
 
 print("\n--- Verificando y emparejando nombres con la agenda oficial ---")
 def match_and_log(name, context):
     if not name or pd.isna(name) or not str(name).strip():
-        return name
+        return ''
     matched = find_best_match(name, official_names)
     if matched != name:
         print(f"[OK Emparejado {context}] '{name}' -> '{matched}'")
@@ -160,8 +168,7 @@ def match_and_log(name, context):
     return matched
 
 df_asignaciones['nombre'] = df_asignaciones['nombre'].apply(lambda x: match_and_log(x, "Asignado"))
-if '¿quién cubre?' in df_asignaciones.columns:
-    df_asignaciones['¿quién cubre?'] = df_asignaciones['¿quién cubre?'].apply(lambda x: match_and_log(x, "¿Quién cubre?"))
+df_asignaciones['¿quién cubre?'] = df_asignaciones['¿quién cubre?'].apply(lambda x: match_and_log(x, "¿Quién cubre?"))
 print("----------------------------------------------------------------\n")
 
 
@@ -180,15 +187,20 @@ df_to_send_messages = df_compilado[
 
 df_to_send_messages['fecha_nueva'] = df_to_send_messages['fecha'].dt.strftime('%d de %B %Y')
 
+# Asegurar que ¿quién cubre? sea tipo string explícito antes del merge
+df_to_send_messages['¿quién cubre?'] = df_to_send_messages['¿quién cubre?'].fillna('').astype(str).str.strip()
+df_telefonos_cubre = df_telefonos[['nombre', 'género', 'telefono']].copy()
+df_telefonos_cubre['nombre'] = df_telefonos_cubre['nombre'].fillna('').astype(str).str.strip()
+
 # Combinar con los datos de quien cubre
 df_to_send_messages = pd.merge(
     left=df_to_send_messages,
-    right=df_telefonos[['nombre', 'género', 'telefono']],
+    right=df_telefonos_cubre,
     how='left',
     left_on='¿quién cubre?',
     right_on='nombre'
 )
-df_to_send_messages.drop(labels=['nombre_y', 'id_todos', 'estatus'], axis='columns', inplace=True)
+df_to_send_messages.drop(labels=['nombre_y', 'id_todos', 'estatus'], axis='columns', inplace=True, errors='ignore')
 df_to_send_messages.rename(columns={
     'nombre_x': 'nombre',
     'género_y': 'género_quien_cubre',
@@ -197,7 +209,7 @@ df_to_send_messages.rename(columns={
     'telefono_y': 'telefono_quien_cubre'
 }, inplace=True)
 df_to_send_messages['telefono_quien_cubre'] = df_to_send_messages['telefono_quien_cubre'].apply(lambda x: str(x).replace('.0', ''))
-df_to_send_messages.fillna('', inplace=True)
+df_to_send_messages = df_to_send_messages.astype(object).fillna('')
 
 
 #==================== Step 4: Iteration & message building ====================
