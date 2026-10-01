@@ -1,8 +1,11 @@
 #==================== Import the libraries that are needed ====================
 from datetime import date, timedelta
 from calendar import WEDNESDAY
+from difflib import SequenceMatcher
 from random import randint
 import locale
+import re
+import unicodedata
 import pandas as pd
 import pywhatkit as pwk
 
@@ -16,6 +19,99 @@ def send_whatsapp_message(msg: str, phone: str, waiting_time: int):
         print(f"Message sent to: {phone}!")
     except Exception as e:
         print(str(e))
+
+
+#==================== Funciones de Emparejamiento Inteligente (Fuzzy Matching) ====================
+def clean_text(text: str) -> str:
+    """Normaliza texto: elimina acentos, signos de puntuación y expande abreviaturas comunes."""
+    if not isinstance(text, str):
+        return ''
+    text = unicodedata.normalize('NFKD', text).encode('ascii', 'ignore').decode('utf-8')
+    text = text.lower().strip()
+    abbreviations = {
+        r'\bhdez\.?\b': 'hernandez',
+        r'\bmtz\.?\b': 'martinez',
+        r'\brmrz\.?\b': 'ramirez',
+        r'\bglz\.?\b': 'gonzalez',
+        r'\bglez\.?\b': 'gonzalez',
+        r'\brdz\.?\b': 'rodriguez',
+        r'\blpz\.?\b': 'lopez',
+        r'\bdz\.?\b': 'diaz',
+        r'\bpz\.?\b': 'perez',
+        r'\bsnz\.?\b': 'sanchez',
+        r'\bgz\.?\b': 'gonzalez',
+        r'\bgtz\.?\b': 'gutierrez',
+        r'\bfls\.?\b': 'flores',
+        r'\bvmz\.?\b': 'vazquez',
+        r'\besc\.?\b': 'escobedo',
+        r'\breg\.?\b': 'regoita',
+    }
+    for pattern, repl in abbreviations.items():
+        text = re.sub(pattern, repl, text)
+    text = re.sub(r'[^a-z0-9\s]', ' ', text)
+    return ' '.join(text.split())
+
+
+# Diccionario para excepciones o nombres de casada específicos de la congregación
+CUSTOM_ALIASES = {
+    'maritza de mtz': 'Maritza Camacho Lopez',
+    'maritza de martinez': 'Maritza Camacho Lopez',
+}
+
+
+def find_best_match(query: str, official_list: list, threshold: float = 0.65) -> str:
+    """
+    Encuentra el nombre oficial más cercano para un nombre dado (capturado con abreviaturas o incompleto).
+    Retorna el nombre oficial si la coincidencia supera el umbral, o el texto original si no.
+    """
+    if not query or pd.isna(query):
+        return query
+    q_str = str(query).strip()
+    if not q_str:
+        return q_str
+    if q_str in official_list:
+        return q_str
+
+    cleaned_q = clean_text(q_str)
+    if cleaned_q in CUSTOM_ALIASES:
+        return CUSTOM_ALIASES[cleaned_q]
+
+    q_tokens = cleaned_q.split()
+    best_candidate = None
+    best_score = 0.0
+
+    for official in official_list:
+        cleaned_off = clean_text(official)
+        off_tokens = cleaned_off.split()
+
+        token_match_scores = []
+        for qt in q_tokens:
+            best_token_score = 0.0
+            for ot in off_tokens:
+                if ot == qt or (len(qt) >= 3 and ot.startswith(qt)):
+                    score = 1.0
+                else:
+                    sim = SequenceMatcher(None, qt, ot).ratio()
+                    score = sim if sim >= 0.8 else 0.0
+                if score > best_token_score:
+                    best_token_score = score
+            token_match_scores.append(best_token_score)
+
+        token_score = sum(token_match_scores) / len(token_match_scores) if token_match_scores else 0.0
+        overall_sim = SequenceMatcher(None, cleaned_q, cleaned_off).ratio()
+        contain_score = 1.0 if cleaned_q in cleaned_off else 0.0
+
+        total_score = (token_score * 0.6) + (overall_sim * 0.25) + (contain_score * 0.15)
+        if token_score >= 0.95:
+            total_score += 0.15
+
+        if total_score > best_score:
+            best_score = total_score
+            best_candidate = official
+
+    if best_score >= threshold:
+        return best_candidate
+    return q_str
 
 
 #==================== Step 1: Get the two/three upcoming wednesdays ====================
@@ -47,6 +143,26 @@ cols_to_drop = [col for col in df_asignaciones.columns if 'unnamed' in col]
 cols_to_drop_agenda = [col for col in df_telefonos.columns if 'unnamed' in col]
 df_asignaciones.drop(columns=cols_to_drop, axis='columns', inplace=True)
 df_telefonos.drop(columns=cols_to_drop_agenda, axis='columns', inplace=True)
+
+
+#==================== Step 2.5: Emparejamiento inteligente de nombres ====================
+official_names = df_telefonos['nombre'].dropna().tolist()
+
+print("\n--- Verificando y emparejando nombres con la agenda oficial ---")
+def match_and_log(name, context):
+    if not name or pd.isna(name) or not str(name).strip():
+        return name
+    matched = find_best_match(name, official_names)
+    if matched != name:
+        print(f"[OK Emparejado {context}] '{name}' -> '{matched}'")
+    elif name not in official_names:
+        print(f"[ALERTA {context}] '{name}' no se encontró con certeza en la agenda oficial.")
+    return matched
+
+df_asignaciones['nombre'] = df_asignaciones['nombre'].apply(lambda x: match_and_log(x, "Asignado"))
+if '¿quién cubre?' in df_asignaciones.columns:
+    df_asignaciones['¿quién cubre?'] = df_asignaciones['¿quién cubre?'].apply(lambda x: match_and_log(x, "¿Quién cubre?"))
+print("----------------------------------------------------------------\n")
 
 
 #==================== Step 3: Data transformations & merging ====================
