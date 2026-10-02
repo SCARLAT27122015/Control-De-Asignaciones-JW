@@ -73,14 +73,10 @@ Una vez que tengas la carpeta del programa en tu equipo:
    ```
 5. Guarda el archivo (`Ctrl + G`) y ciérralo.
 
-### 2. Instalar las dependencias (solo la primera vez)
-Si es una computadora nueva donde nunca se ha ejecutado el programa:
-1. Abre una ventana de terminal (símbolo del sistema o PowerShell) en la carpeta del programa.
-2. Escribe este comando y presiona Enter:
-   ```bash
-   pip install -r requirements.txt
-   ```
-3. Espera a que termine de descargar e instalar todas las librerías necesarias.
+### 2. Entorno y Librerías (¡100% Automático!)
+¡No necesitas abrir consolas ni escribir comandos raros! El archivo **`iniciar_programa.bat`** se encarga de todo por ti:
+- Si detecta que es la primera vez que abres el programa en esa computadora, creará automáticamente el entorno virtual (`.venv`) e instalará todas las librerías necesarias de `requirements.txt`.
+- Una vez finalizada la instalación inicial, abrirá automáticamente la aplicación web en tu navegador.
 
 ---
 
