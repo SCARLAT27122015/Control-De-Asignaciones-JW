@@ -15,3 +15,7 @@ __pycache__/
 # Logs y bases de datos locales generadas por pywhatkit
 PyWhatKit_DB.txt
 *.log
+
+# Archivos de configuración local y credenciales
+config.json
+.env

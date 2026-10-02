@@ -425,8 +425,14 @@ def extract_board_from_file(file_bytes: bytes, mime_type: str, sheet_id=SHEET_ID
     de un PDF o foto de tablero, empareja con la hoja 'todos' y genera las filas de Google Sheets.
     """
     api_key = os.environ.get('GEMINI_API_KEY')
+    if not api_key and os.path.exists('config.json'):
+        try:
+            with open('config.json', 'r', encoding='utf-8') as f:
+                api_key = json.load(f).get('GEMINI_API_KEY')
+        except Exception:
+            pass
     if not api_key:
-        raise ValueError("No se encontró la variable de entorno GEMINI_API_KEY")
+        raise ValueError("No se encontró la clave GEMINI_API_KEY. Agrégala en el archivo config.json o como variable de entorno.")
 
     b64_data = base64.b64encode(file_bytes).decode('utf-8')
 
