@@ -26,20 +26,25 @@ def send_whatsapp_message(msg: str, phone: str, waiting_time: int, tab_close: bo
         print(f"Esperando {waiting_time}s a que cargue WhatsApp Web...")
         time.sleep(waiting_time)
 
-        # 1. Localizar y hacer clic en el botón verde de enviar en la parte inferior
+        # 1. Localizar y hacer clic en el botón verde de enviar (solo en la esquina inferior derecha del chat)
         sent = False
         try:
             screenshot = pyautogui.screenshot()
             arr = np.array(screenshot.convert('RGB'))
             h, w, _ = arr.shape
-            start_y = int(h * 0.6)  # buscar en el 40% inferior de la pantalla
-            bottom_arr = arr[start_y:, :, :]
+            
+            # Buscar exclusivamente en el cuadrante inferior derecho:
+            # X >= 70% del ancho (el panel de chat está a la derecha, la barra lateral a la izquierda)
+            # Y >= 82% del alto (la barra de texto y el botón de enviar están al fondo)
+            start_x = int(w * 0.70)
+            start_y = int(h * 0.82)
+            chat_bottom_right = arr[start_y:, start_x:, :]
 
             # Máscara para el botón verde saturado de WhatsApp (R < 80, G > 130, B < 150)
-            mask = (bottom_arr[:, :, 0] < 80) & (bottom_arr[:, :, 1] > 130) & (bottom_arr[:, :, 2] < 150) & (bottom_arr[:, :, 1] > bottom_arr[:, :, 0] + 50)
+            mask = (chat_bottom_right[:, :, 0] < 80) & (chat_bottom_right[:, :, 1] > 130) & (chat_bottom_right[:, :, 2] < 150) & (chat_bottom_right[:, :, 1] > chat_bottom_right[:, :, 0] + 50)
             y_indices, x_indices = np.where(mask)
-            if len(x_indices) > 50:
-                btn_x = int(np.median(x_indices))
+            if len(x_indices) > 30:
+                btn_x = start_x + int(np.median(x_indices))
                 btn_y = start_y + int(np.median(y_indices))
                 print(f"Botón de enviar verde detectado en ({btn_x}, {btn_y}). Haciendo clic...")
                 pyautogui.click(btn_x, btn_y)
@@ -47,11 +52,12 @@ def send_whatsapp_message(msg: str, phone: str, waiting_time: int, tab_close: bo
         except Exception as err:
             print(f"Búsqueda visual de botón omitida: {err}")
 
-        # 2. Si no se detectó por color, enfocar área de texto y presionar Enter como respaldo
+        # 2. Si no se detectó por color, enfocar área de texto del chat y presionar Enter como respaldo
         if not sent:
-            print("Enfocando área de texto y presionando Enter para enviar...")
+            print("Enfocando área de texto del chat y presionando Enter para enviar...")
             screen_w, screen_h = pyautogui.size()
-            pyautogui.click(int(screen_w * 0.6), int(screen_h * 0.95))
+            # Clic dentro del cuadro de texto (70% ancho, 95% alto)
+            pyautogui.click(int(screen_w * 0.70), int(screen_h * 0.95))
             time.sleep(0.5)
             pyautogui.press("enter")
 
