@@ -1372,10 +1372,45 @@
   try {
     var data = JSON.parse(e.postData.contents);
     var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName("Asignaciones");
-    if (data.rows && data.rows.length > 0) {
-      sheet.getRange(sheet.getLastRow() + 1, 1, data.rows.length, data.rows[0].length).setValues(data.rows);
+    if (!sheet) {
+      return ContentService.createTextOutput(JSON.stringify({success: false, error: "Pestaña 'Asignaciones' no encontrada."})).setMimeType(ContentService.MimeType.JSON);
     }
-    return ContentService.createTextOutput(JSON.stringify({success: true})).setMimeType(ContentService.MimeType.JSON);
+    if (data.rows && data.rows.length > 0) {
+      // 1. Encontrar la primera fila vacía en la columna A
+      var colA = sheet.getRange("A:A").getValues();
+      var startRow = 1;
+      for (var i = 1; i < colA.length; i++) {
+        if (!colA[i][0] || colA[i][0].toString().trim() === "") {
+          startRow = i + 1;
+          break;
+        }
+      }
+      if (startRow === 1) startRow = sheet.getLastRow() + 1;
+
+      // 2. Escribir fila por fila tolerando validaciones de datos estrictas
+      for (var r = 0; r < data.rows.length; r++) {
+        var rowData = data.rows[r];
+        var targetRow = startRow + r;
+        for (var c = 0; c < rowData.length; c++) {
+          var cell = sheet.getRange(targetRow, c + 1);
+          var val = rowData[c] !== null && rowData[c] !== undefined ? rowData[c] : "";
+          try {
+            cell.setValue(val);
+          } catch (valErr) {
+            try {
+              var rule = cell.getDataValidation();
+              if (rule) {
+                cell.setDataValidation(rule.copy().setAllowInvalid(true).build());
+              }
+              cell.setValue(val);
+            } catch (err2) {
+              cell.setValue(val);
+            }
+          }
+        }
+      }
+    }
+    return ContentService.createTextOutput(JSON.stringify({success: true, count: data.rows.length})).setMimeType(ContentService.MimeType.JSON);
   } catch (err) {
     return ContentService.createTextOutput(JSON.stringify({success: false, error: err.toString()})).setMimeType(ContentService.MimeType.JSON);
   }

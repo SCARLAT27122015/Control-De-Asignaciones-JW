@@ -772,20 +772,31 @@ def api_append_to_sheet():
         matrix = []
         for r in rows:
             matrix.append([
-                r.get('Fecha', ''),
-                r.get('Asignación', ''),
-                r.get('Nombre', ''),
-                r.get('Presentó', ''),
-                r.get('Es titular', ''),
-                r.get('Sala', ''),
-                r.get('Comentarios', ''),
-                r.get('Titulo en el Programa', ''),
-                r.get('¿Quién cubre?', ''),
-                r.get('Enlace', '')
+                str(r.get('Fecha', '') or ''),
+                str(r.get('Asignación', '') or ''),
+                str(r.get('Nombre', '') or ''),
+                str(r.get('Presentó', '') or ''),
+                str(r.get('Es titular', '') or ''),
+                str(r.get('Sala', '') or ''),
+                str(r.get('Comentarios', '') or ''),
+                str(r.get('Titulo en el Programa', '') or ''),
+                str(r.get('¿Quién cubre?', '') or ''),
+                str(r.get('Enlace', '') or '')
             ])
 
-        res = requests.post(webhook_url, json={'action': 'append', 'rows': matrix}, timeout=15)
-        return jsonify({'success': True, 'message': 'Filas agregadas con éxito en Google Sheets'})
+        # Enviar petición a Google Apps Script
+        res = requests.post(webhook_url, json={'action': 'append', 'rows': matrix}, timeout=25)
+        
+        # Validar si Apps Script retornó error en JSON
+        try:
+            res_json = res.json()
+            if not res_json.get('success', True):
+                return jsonify({'success': False, 'error': f"Apps Script: {res_json.get('error')}"}), 400
+        except Exception:
+            if res.status_code not in (200, 302):
+                return jsonify({'success': False, 'error': f"Error HTTP {res.status_code} al conectar con Google Sheets"}), 400
+
+        return jsonify({'success': True, 'message': f'¡{len(matrix)} filas guardadas directamente en Google Sheets!'})
     except Exception as e:
         return jsonify({'success': False, 'error': str(e)}), 500
 
