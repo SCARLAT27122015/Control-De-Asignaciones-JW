@@ -1196,12 +1196,7 @@
             </button>
           </div>
 
-          <div class="toolbar-group">
-            <button id="btnOpenWebhookModal" class="btn btn-secondary" style="font-size: 0.8rem;">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>
-              Opcional: Guardado Automático Cloud (Apps Script)
-            </button>
-          </div>
+
         </div>
 
         <!-- Editable Table -->
@@ -1351,90 +1346,7 @@
     </div>
   </div>
 
-  <!-- Apps Script Webhook Modal -->
-  <div id="webhookModal" class="modal-backdrop">
-    <div class="modal-container" style="max-width: 680px;">
-      <div class="modal-header">
-        <h3>Sincronización Directa a Google Sheets</h3>
-        <button id="webhookModalClose" class="modal-close">&times;</button>
-      </div>
-      <div class="modal-body">
-        <p style="font-size: 0.88rem; color: var(--wa-text-secondary); margin-bottom: 12px;">
-          Si deseas que el botón guarde directamente en tu Google Sheet sin necesidad de copiar y pegar, puedes agregar este sencillo Webhook en tu hoja:
-        </p>
 
-        <ol style="font-size: 0.82rem; color: var(--wa-text-primary); margin-left: 20px; line-height: 1.6;">
-          <li>Abre tu hoja de Google Sheets ➔ Menú <strong>Extensiones</strong> ➔ <strong>Apps Script</strong>.</li>
-          <li>Pega el siguiente código y presiona Guardar:</li>
-        </ol>
-
-        <div class="code-snippet">function doPost(e) {
-  try {
-    var data = JSON.parse(e.postData.contents);
-    var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName("Asignaciones");
-    if (!sheet) {
-      return ContentService.createTextOutput(JSON.stringify({success: false, error: "Pestaña 'Asignaciones' no encontrada."})).setMimeType(ContentService.MimeType.JSON);
-    }
-    if (data.rows && data.rows.length > 0) {
-      // 1. Encontrar la primera fila vacía en la columna A
-      var colA = sheet.getRange("A:A").getValues();
-      var startRow = 1;
-      for (var i = 1; i < colA.length; i++) {
-        if (!colA[i][0] || colA[i][0].toString().trim() === "") {
-          startRow = i + 1;
-          break;
-        }
-      }
-      if (startRow === 1) startRow = sheet.getLastRow() + 1;
-
-      // 2. Escribir fila por fila tolerando validaciones de datos estrictas
-      for (var r = 0; r < data.rows.length; r++) {
-        var rowData = data.rows[r];
-        var targetRow = startRow + r;
-        for (var c = 0; c < rowData.length; c++) {
-          var cell = sheet.getRange(targetRow, c + 1);
-          var val = rowData[c] !== null && rowData[c] !== undefined ? rowData[c] : "";
-          try {
-            cell.setValue(val);
-          } catch (valErr) {
-            try {
-              var rule = cell.getDataValidation();
-              if (rule) {
-                cell.setDataValidation(rule.copy().setAllowInvalid(true).build());
-              }
-              cell.setValue(val);
-            } catch (err2) {
-              cell.setValue(val);
-            }
-          }
-        }
-      }
-    }
-    return ContentService.createTextOutput(JSON.stringify({success: true, count: data.rows.length})).setMimeType(ContentService.MimeType.JSON);
-  } catch (err) {
-    return ContentService.createTextOutput(JSON.stringify({success: false, error: err.toString()})).setMimeType(ContentService.MimeType.JSON);
-  }
-}</div>
-
-        <ol start="3" style="font-size: 0.82rem; color: var(--wa-text-primary); margin-left: 20px; line-height: 1.6;">
-          <li>Haz clic arriba en <strong>Implementar</strong> ➔ <strong>Nueva implementación</strong> ➔ Tipo: <em>Aplicación web</em>.</li>
-          <li>En "Quién tiene acceso" selecciona: <strong>Cualquier usuario</strong>.</li>
-          <li>Copia la URL generada y pégala aquí abajo:</li>
-        </ol>
-
-        <div style="margin-top: 14px;">
-          <label style="font-size: 0.78rem; text-transform: uppercase; color: var(--wa-text-secondary); font-weight: 600;">URL del Webhook de Apps Script:</label>
-          <input type="text" id="webhookUrlInput" class="form-input" style="width: 100%; margin-top: 6px;" placeholder="https://script.google.com/macros/s/.../exec">
-        </div>
-      </div>
-      <div class="modal-footer">
-        <button id="btnSaveToWebhook" class="btn btn-primary">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/></svg>
-          Enviar Filas a Google Sheets
-        </button>
-      </div>
-    </div>
-  </div>
 
   <!-- Progress Overlay -->
   <div id="progressBanner" class="progress-banner">
@@ -1790,56 +1702,7 @@
       showToast('📥 Archivo CSV descargado.');
     });
 
-    // Modal Webhook Apps Script
-    const webhookModal = document.getElementById('webhookModal');
-    document.getElementById('btnOpenWebhookModal').addEventListener('click', () => {
-      webhookModal.classList.add('show');
-    });
-    document.getElementById('webhookModalClose').addEventListener('click', () => {
-      webhookModal.classList.remove('show');
-    });
-    webhookModal.addEventListener('click', (e) => {
-      if (e.target === webhookModal) webhookModal.classList.remove('show');
-    });
 
-    document.getElementById('btnSaveToWebhook').addEventListener('click', async () => {
-      const webhookUrl = document.getElementById('webhookUrlInput').value.trim();
-      if (!webhookUrl) {
-        alert('Por favor introduce la URL del Webhook de Google Apps Script.');
-        return;
-      }
-      if (!currentBoardRows.length) {
-        alert('No hay filas para guardar.');
-        return;
-      }
-
-      const btn = document.getElementById('btnSaveToWebhook');
-      const originalHTML = btn.innerHTML;
-      btn.disabled = true;
-      btn.innerHTML = `<span class="spinner"></span> Enviando a Google Sheets...`;
-
-      try {
-        const res = await fetch('/api/append-to-sheet', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            webhook_url: webhookUrl,
-            rows: currentBoardRows
-          })
-        });
-
-        const json = await res.json();
-        if (!json.success) throw new Error(json.error);
-
-        webhookModal.classList.remove('show');
-        showToast('☁️ ¡Filas guardadas directamente en Google Sheets!');
-      } catch (err) {
-        alert('Error al enviar a Google Sheets: ' + err.message);
-      } finally {
-        btn.disabled = false;
-        btn.innerHTML = originalHTML;
-      }
-    });
 
     // ==========================================
     // LÓGICA DE RECORDATORIOS WHATSAPP

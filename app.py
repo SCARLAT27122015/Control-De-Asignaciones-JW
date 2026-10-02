@@ -755,52 +755,6 @@ def api_official_names():
         return jsonify({'success': False, 'error': str(e)}), 500
 
 
-@app.route('/api/append-to-sheet', methods=['POST'])
-def api_append_to_sheet():
-    """Envía filas a un Webhook de Google Apps Script para guardarlas directamente en la hoja de cálculo."""
-    try:
-        data = request.get_json() or {}
-        webhook_url = data.get('webhook_url')
-        rows = data.get('rows', [])
-
-        if not webhook_url:
-            return jsonify({'success': False, 'error': 'Falta la URL del Webhook de Google Apps Script'}), 400
-        if not rows:
-            return jsonify({'success': False, 'error': 'No hay filas para guardar'}), 400
-
-        # Preparar matriz de datos en orden de columnas exacto de Google Sheets
-        matrix = []
-        for r in rows:
-            matrix.append([
-                str(r.get('Fecha', '') or ''),
-                str(r.get('Asignación', '') or ''),
-                str(r.get('Nombre', '') or ''),
-                str(r.get('Presentó', '') or ''),
-                str(r.get('Es titular', '') or ''),
-                str(r.get('Sala', '') or ''),
-                str(r.get('Comentarios', '') or ''),
-                str(r.get('Titulo en el Programa', '') or ''),
-                str(r.get('¿Quién cubre?', '') or ''),
-                str(r.get('Enlace', '') or '')
-            ])
-
-        # Enviar petición a Google Apps Script
-        res = requests.post(webhook_url, json={'action': 'append', 'rows': matrix}, timeout=25)
-        
-        # Validar si Apps Script retornó error en JSON
-        try:
-            res_json = res.json()
-            if not res_json.get('success', True):
-                return jsonify({'success': False, 'error': f"Apps Script: {res_json.get('error')}"}), 400
-        except Exception:
-            if res.status_code not in (200, 302):
-                return jsonify({'success': False, 'error': f"Error HTTP {res.status_code} al conectar con Google Sheets"}), 400
-
-        return jsonify({'success': True, 'message': f'¡{len(matrix)} filas guardadas directamente en Google Sheets!'})
-    except Exception as e:
-        return jsonify({'success': False, 'error': str(e)}), 500
-
-
 @app.route('/api/send-single', methods=['POST'])
 def api_send_single():
     try:
