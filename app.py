@@ -440,7 +440,7 @@ def extract_board_from_file(file_bytes: bytes, mime_type: str, sheet_id=SHEET_ID
         "Ignora cualquier otra sección (canciones, presidente, oraciones, tesoros perlas, nuestra vida cristiana).\n\n"
         "Para cada asignación, extrae:\n"
         "- numero: el número de asignación (ej. 3, 4, 5, 6, 7).\n"
-        "- titulo: el texto completo de la asignación (ej. '4. Empiece conversaciones. De casa en casa (2 min.)').\n"
+        "- titulo: el número de asignación concatenado con el nombre de la asignación (ej. '3 Lectura de la Biblia', '4 Empiece conversaciones', '5 Empiece conversaciones', '6 Haga revisitas', '7 Haga discípulos').\n"
         "- sala_auxiliar (columna izquierda o Sala Auxiliar):\n"
         "    - estudiante: nombre que aparece antes del '/' o el único asignado.\n"
         "    - ayudante: nombre que aparece después del '/', o null si no hay.\n"
@@ -453,7 +453,7 @@ def extract_board_from_file(file_bytes: bytes, mime_type: str, sheet_id=SHEET_ID
         "  \"asignaciones\": [\n"
         "    {\n"
         "      \"numero\": 3,\n"
-        "      \"titulo\": \"Lectura de la Biblia (4 min.)\",\n"
+        "      \"titulo\": \"3 Lectura de la Biblia\",\n"
         "      \"sala_auxiliar\": {\"estudiante\": \"Alberto Vicente\", \"ayudante\": null},\n"
         "      \"auditorio_principal\": {\"estudiante\": \"Matias de Jesus\", \"ayudante\": null}\n"
         "    }\n"
@@ -462,6 +462,7 @@ def extract_board_from_file(file_bytes: bytes, mime_type: str, sheet_id=SHEET_ID
     )
 
     models = ['gemini-3.5-flash-lite', 'gemini-flash-latest', 'gemini-2.5-flash']
+
     last_error = None
     extracted_json = None
 
@@ -516,36 +517,50 @@ def extract_board_from_file(file_bytes: bytes, mime_type: str, sheet_id=SHEET_ID
     ]
 
     for asig in extracted_json.get('asignaciones', []):
-        tit = asig.get('titulo', '').strip()
+        tit = str(asig.get('titulo', '')).strip()
         tit_lower = tit.lower()
 
         # Filtrar únicamente asignaciones válidas (Lectura y las de Seamos mejores maestros)
         if not any(kw in tit_lower for kw in valid_keywords):
             continue
 
-        # Nombre canónico de la asignación
-        if 'lectura' in tit_lower:
-            asig_nombre = 'Lectura de la Biblia'
-        elif 'empiece' in tit_lower:
-            asig_nombre = 'Empiece conversaciones'
-        elif 'revisitas' in tit_lower:
-            asig_nombre = 'Haga revisitas'
-        elif 'discípulos' in tit_lower or 'discipulos' in tit_lower:
-            asig_nombre = 'Haga discípulos'
-        elif 'primera conversaci' in tit_lower:
-            asig_nombre = 'Primera conversación'
-        elif 'segunda conversaci' in tit_lower:
-            asig_nombre = 'Segunda conversación'
-        elif 'tercera conversaci' in tit_lower:
-            asig_nombre = 'Tercera conversación'
-        elif 'curso' in tit_lower:
-            asig_nombre = 'Curso bíblico'
-        elif 'escenificación' in tit_lower or 'escenificacion' in tit_lower:
-            asig_nombre = 'Escenificación'
-        elif 'discurso' in tit_lower:
-            asig_nombre = 'Discurso'
+        # Extraer número de asignación (de 'numero' o del inicio de 'titulo')
+        num = asig.get('numero')
+        if num is not None and str(num).strip():
+            num_str = str(num).strip().rstrip('.')
         else:
-            asig_nombre = tit.split('.')[1].split('(')[0].strip() if '.' in tit else tit
+            m = re.match(r'^\s*(\d+)', tit)
+            num_str = m.group(1) if m else ''
+
+        # Nombre canónico base de la asignación
+        if 'lectura' in tit_lower:
+            base_nombre = 'Lectura de la Biblia'
+        elif 'empiece' in tit_lower:
+            base_nombre = 'Empiece conversaciones'
+        elif 'revisitas' in tit_lower:
+            base_nombre = 'Haga revisitas'
+        elif 'discípulos' in tit_lower or 'discipulos' in tit_lower:
+            base_nombre = 'Haga discípulos'
+        elif 'primera conversaci' in tit_lower:
+            base_nombre = 'Primera conversación'
+        elif 'segunda conversaci' in tit_lower:
+            base_nombre = 'Segunda conversación'
+        elif 'tercera conversaci' in tit_lower:
+            base_nombre = 'Tercera conversación'
+        elif 'curso' in tit_lower:
+            base_nombre = 'Curso bíblico'
+        elif 'escenificación' in tit_lower or 'escenificacion' in tit_lower:
+            base_nombre = 'Escenificación'
+        elif 'discurso' in tit_lower:
+            base_nombre = 'Discurso'
+        else:
+            base_nombre = tit.split('.')[1].split('(')[0].strip() if '.' in tit else tit
+
+        # Concatenar "numero de asignacion" + "Nombre de asignacion" (ej. "4 Empiece conversaciones")
+        if num_str:
+            asig_nombre = f"{num_str} {base_nombre}"
+        else:
+            asig_nombre = base_nombre
 
         # Procesar ambas salas: Auditorio Principal primero, luego Sala Auxiliar
         for sala_key, sala_nombre in [('auditorio_principal', 'Sala Principal'), ('sala_auxiliar', 'Segunda Sala')]:
