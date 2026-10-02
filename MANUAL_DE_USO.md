@@ -73,8 +73,8 @@ Una vez que tengas la carpeta del programa en tu equipo:
    ```
 5. Guarda el archivo (`Ctrl + G`) y ciérralo.
 
-### 2. Entorno y Librerías (¡100% Automático!)
-¡No necesitas abrir consolas ni escribir comandos raros! El archivo **`iniciar_programa.bat`** se encarga de todo por ti:
+### 2. Entorno y Librerías (¡100% Automático con PowerShell!)
+¡No necesitas abrir consolas ni escribir comandos raros! El sistema cuenta con un motor en **PowerShell (`iniciar_programa.ps1`)** que se encarga de todo por ti:
 - Si detecta que es la primera vez que abres el programa en esa computadora, creará automáticamente el entorno virtual (`.venv`) e instalará todas las librerías necesarias de `requirements.txt`.
 - Una vez finalizada la instalación inicial, abrirá automáticamente la aplicación web en tu navegador.
 
@@ -82,13 +82,24 @@ Una vez que tengas la carpeta del programa en tu equipo:
 
 ## 🚀 Cómo Iniciar el Programa
 
-¡Es tan fácil como hacer un doble clic!
+Tienes dos formas muy sencillas de abrir la aplicación usando **PowerShell**:
 
+### Opción 1 (La más fácil - Doble clic):
 1. Ve a la carpeta del programa.
 2. Haz **doble clic en el archivo `iniciar_programa.bat`**.
-3. Se abrirá una ventana de fondo negro (la consola) y, después de 3 segundos, **se abrirá automáticamente tu navegador web** en la dirección:
+3. Este archivo lanzará automáticamente la ventana de **PowerShell** con los permisos necesarios (`ExecutionPolicy Bypass`) para que Windows no te ponga ninguna traba.
+
+### Opción 2 (Directo con PowerShell):
+1. Haz **clic derecho** sobre el archivo **`iniciar_programa.ps1`**.
+2. Selecciona la opción **"Ejecutar con PowerShell"** (Run with PowerShell).
+
+---
+
+### ¿Qué verás al iniciar?
+1. Se abrirá la ventana de **PowerShell** mostrando mensajes con texto en color cian y verde verificando que todo esté en orden.
+2. Después de 3 segundos, **se abrirá automáticamente tu navegador web** en la dirección:
    👉 `http://127.0.0.1:5000`
-4. ⚠️ **Regla importante:** Mantén abierta la ventana negra mientras uses la aplicación. Cuando termines de trabajar y quieras cerrar el programa, simplemente cierra esa ventana negra.
+3. ⚠️ **Regla importante:** Mantén abierta la ventana de PowerShell mientras uses la aplicación. Cuando termines de trabajar y quieras cerrar el programa, simplemente cierra esa ventana.
 
 ---
 
@@ -153,7 +164,7 @@ La aplicación tiene dos pestañas principales en la parte superior:
 ### 1. La aplicación dice: *"No se encontró la clave GEMINI_API_KEY"*
 - Asegúrate de haber creado el archivo `config.json` dentro de la carpeta del programa y de haber pegado tu clave dentro de las comillas:
   `"GEMINI_API_KEY": "TU_CLAVE_AQUI"`.
-- Guarda el archivo y reinicia el programa cerrando la ventana negra y volviendo a abrir `iniciar_programa.bat`.
+- Guarda el archivo y reinicia el programa cerrando la ventana de PowerShell y volviendo a abrir `iniciar_programa.bat`.
 
 ### 2. Al hacer clic en "Copiar para Google Sheets" y pegar en Sheets, los datos se pegan en una sola columna:
 - Asegúrate de hacer clic únicamente **una vez** sobre la celda donde vas a pegar (por ejemplo en la celda `A15`), y presionar `Ctrl + V`.
@@ -163,8 +174,9 @@ La aplicación tiene dos pestañas principales en la parte superior:
 - Si tu conexión a internet es algo lenta y WhatsApp Web tarda en abrir, puedes aumentar el **"Tiempo de espera de carga"** en la configuración de la pantalla de 18 a 22 o 25 segundos para darle suficiente tiempo a la página antes de presionar enviar.
 - Verifica que WhatsApp Web ya tenga la sesión iniciada previamente en tu navegador predeterminado.
 
-### 4. Al dar doble clic en `iniciar_programa.bat` se cierra la ventana de inmediato:
-- Probablemente Python no está instalado en la computadora o no se marcó la casilla *"Add Python to PATH"* durante la instalación. Vuelve a ejecutar el instalador de Python, elige *"Modify"* (Modificar) y asegúrate de marcar dicha opción.
+### 4. Al abrir el programa la ventana muestra un error o se detiene:
+- Si PowerShell muestra un mensaje en rojo diciendo que Python no se encontró, significa que Python no está instalado en la computadora o no se marcó la casilla *"Add Python to PATH"* durante la instalación. Vuelve a ejecutar el instalador de Python, elige *"Modify"* (Modificar) y asegúrate de marcar dicha opción.
+- Puedes iniciar el sistema dando doble clic en **`iniciar_programa.bat`** o haciendo clic derecho en **`iniciar_programa.ps1`** -> *"Ejecutar con PowerShell"*.
 
 ---
 
