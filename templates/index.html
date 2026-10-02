@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Notificador WhatsApp • Vida y Ministerio</title>
+  <title>Portal Vida y Ministerio • Balcones del Sur</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -56,9 +56,8 @@
       line-height: 1.5;
     }
 
-    /* Container */
     .container {
-      max-width: 1380px;
+      max-width: 1400px;
       margin: 0 auto;
       padding: 24px 20px 100px;
     }
@@ -70,9 +69,9 @@
       align-items: center;
       flex-wrap: wrap;
       gap: 16px;
-      padding-bottom: 24px;
+      padding-bottom: 20px;
       border-bottom: 1px solid var(--border-glass);
-      margin-bottom: 28px;
+      margin-bottom: 24px;
     }
 
     .brand {
@@ -118,7 +117,7 @@
       color: var(--wa-green);
       font-size: 0.75rem;
       font-weight: 600;
-      padding: 4px 10px;
+      padding: 5px 12px;
       border-radius: var(--radius-full);
       border: 1px solid var(--border-accent);
     }
@@ -132,23 +131,109 @@
       box-shadow: 0 0 8px var(--wa-green);
     }
 
-    /* Control Panel (Config Card) */
-    .config-card {
+    /* Top Navigation Tabs */
+    .main-nav {
+      display: flex;
+      gap: 10px;
+      background: rgba(11, 20, 26, 0.75);
+      padding: 6px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-glass);
+      margin-bottom: 26px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .nav-tab {
+      flex: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: transparent;
+      border: none;
+      color: var(--wa-text-secondary);
+      padding: 12px 20px;
+      border-radius: var(--radius-sm);
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .nav-tab svg {
+      width: 20px;
+      height: 20px;
+      transition: transform 0.2s ease;
+    }
+
+    .nav-tab:hover {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .nav-tab.active {
+      background: linear-gradient(135deg, rgba(37, 211, 102, 0.2), rgba(0, 168, 132, 0.25));
+      color: #fff;
+      border: 1px solid var(--border-accent);
+      box-shadow: var(--shadow-glow);
+    }
+
+    .nav-tab.active svg {
+      color: var(--wa-green);
+      transform: scale(1.08);
+    }
+
+    /* Views */
+    .view-panel {
+      display: none;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .view-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Cards & Containers */
+    .glass-card {
       background: var(--bg-card);
       backdrop-filter: blur(16px);
       border: 1px solid var(--border-glass);
       border-radius: var(--radius-lg);
-      padding: 22px 26px;
-      margin-bottom: 28px;
+      padding: 24px;
+      margin-bottom: 26px;
       box-shadow: var(--shadow-soft);
-      transition: all 0.3s ease;
+      transition: border-color 0.3s ease;
     }
 
-    .config-card:hover {
+    .glass-card:hover {
       border-color: rgba(255, 255, 255, 0.12);
     }
 
-    .config-grid {
+    .card-title-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .card-title-bar h2 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.15rem;
+      font-weight: 600;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Forms */
+    .form-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
       gap: 16px;
@@ -230,10 +315,89 @@
       color: #fff;
     }
 
+    .btn-accent {
+      background: linear-gradient(135deg, #0ea5e9, #0284c7);
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(14, 165, 233, 0.3);
+    }
+
+    .btn-accent:hover {
+      background: linear-gradient(135deg, #38bdf8, #0ea5e9);
+      box-shadow: 0 6px 20px rgba(14, 165, 233, 0.4);
+      transform: translateY(-1px);
+    }
+
     .btn-sm {
       padding: 6px 12px;
       font-size: 0.8rem;
       border-radius: 6px;
+    }
+
+    /* Drag & Drop Zone */
+    .dropzone-container {
+      border: 2px dashed rgba(37, 211, 102, 0.3);
+      background: rgba(11, 20, 26, 0.5);
+      border-radius: var(--radius-md);
+      padding: 36px 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      position: relative;
+    }
+
+    .dropzone-container:hover, .dropzone-container.dragover {
+      border-color: var(--wa-green);
+      background: rgba(37, 211, 102, 0.06);
+      box-shadow: var(--shadow-glow);
+    }
+
+    .dropzone-icon {
+      width: 56px;
+      height: 56px;
+      margin: 0 auto 12px;
+      border-radius: 50%;
+      background: rgba(37, 211, 102, 0.12);
+      display: grid;
+      place-items: center;
+      color: var(--wa-green);
+    }
+
+    .dropzone-icon svg {
+      width: 28px;
+      height: 28px;
+    }
+
+    .dropzone-text h3 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.15rem;
+      color: #fff;
+      margin-bottom: 6px;
+    }
+
+    .dropzone-text p {
+      font-size: 0.85rem;
+      color: var(--wa-text-secondary);
+    }
+
+    .file-badge-preview {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 16px;
+      background: rgba(17, 27, 33, 0.9);
+      padding: 10px 18px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-accent);
+      width: fit-content;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .file-badge-preview span {
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: #fff;
     }
 
     /* Stats Overview */
@@ -241,7 +405,7 @@
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
       gap: 16px;
-      margin-bottom: 28px;
+      margin-bottom: 26px;
     }
 
     .stat-card {
@@ -279,6 +443,7 @@
     .stat-card.green .val { color: var(--wa-green); }
     .stat-card.blue .val { color: var(--accent-blue); }
     .stat-card.amber .val { color: var(--accent-amber); }
+    .stat-card.purple .val { color: var(--accent-purple); }
 
     /* Fuzzy Matching Audit Banner */
     .audit-box {
@@ -286,7 +451,7 @@
       border: 1px solid rgba(83, 189, 235, 0.2);
       border-radius: var(--radius-md);
       padding: 14px 18px;
-      margin-bottom: 28px;
+      margin-bottom: 26px;
       display: none;
     }
 
@@ -310,7 +475,7 @@
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
-      max-height: 120px;
+      max-height: 140px;
       overflow-y: auto;
     }
 
@@ -326,7 +491,179 @@
       color: var(--wa-green);
     }
 
-    /* Filter Bar */
+    /* Actions Toolbar */
+    .action-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .toolbar-group {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    /* Interactive Table */
+    .table-container {
+      background: var(--bg-card);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border-glass);
+      border-radius: var(--radius-md);
+      overflow-x: auto;
+      box-shadow: var(--shadow-soft);
+      margin-bottom: 24px;
+    }
+
+    table.styled-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.85rem;
+    }
+
+    table.styled-table thead th {
+      background: rgba(11, 20, 26, 0.95);
+      color: var(--wa-text-secondary);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      font-size: 0.75rem;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border-glass);
+      white-space: nowrap;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    table.styled-table tbody tr {
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+      transition: background 0.15s ease;
+    }
+
+    table.styled-table tbody tr:hover {
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    table.styled-table td {
+      padding: 10px 14px;
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+
+    .cell-input {
+      background: rgba(11, 20, 26, 0.7);
+      border: 1px solid transparent;
+      color: #fff;
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-family: inherit;
+      outline: none;
+      width: 100%;
+      min-width: 130px;
+      transition: all 0.2s ease;
+    }
+
+    .cell-input:focus {
+      border-color: var(--wa-green);
+      background: #111b21;
+    }
+
+    .cell-input.wide {
+      min-width: 220px;
+    }
+
+    /* Badges in table */
+    .pill-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: var(--radius-full);
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.2s ease;
+    }
+
+    .pill-badge.si {
+      background: rgba(37, 211, 102, 0.15);
+      color: var(--wa-green);
+      border: 1px solid var(--border-accent);
+    }
+
+    .pill-badge.no {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--wa-text-secondary);
+      border: 1px solid var(--border-glass);
+    }
+
+    .pill-badge.principal {
+      background: rgba(83, 189, 235, 0.15);
+      color: var(--accent-blue);
+      border: 1px solid rgba(83, 189, 235, 0.3);
+    }
+
+    .pill-badge.segunda {
+      background: rgba(168, 85, 247, 0.15);
+      color: var(--accent-purple);
+      border: 1px solid rgba(168, 85, 247, 0.3);
+    }
+
+    .btn-table-del {
+      background: transparent;
+      border: none;
+      color: var(--wa-text-muted);
+      cursor: pointer;
+      padding: 4px;
+      border-radius: 4px;
+      transition: color 0.2s ease;
+    }
+
+    .btn-table-del:hover {
+      color: var(--accent-red);
+    }
+
+    /* Instruction Callout Box */
+    .callout-box {
+      background: rgba(37, 211, 102, 0.08);
+      border: 1px solid var(--border-accent);
+      border-radius: var(--radius-md);
+      padding: 16px 20px;
+      margin-bottom: 22px;
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+    }
+
+    .callout-box svg {
+      width: 24px;
+      height: 24px;
+      color: var(--wa-green);
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .callout-box h4 {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #fff;
+      margin-bottom: 4px;
+    }
+
+    .callout-box p {
+      font-size: 0.85rem;
+      color: var(--wa-text-secondary);
+      line-height: 1.4;
+    }
+
+    /* Filter Bar in Reminders view */
     .filter-bar {
       display: flex;
       justify-content: space-between;
@@ -448,18 +785,15 @@
       font-size: 1.05rem;
       font-weight: 600;
       color: #fff;
-      margin-bottom: 2px;
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
+      margin: 8px 0;
     }
 
     .card-assignee {
       background: rgba(11, 20, 26, 0.6);
       border: 1px solid var(--border-glass);
       border-radius: var(--radius-sm);
-      padding: 10px 12px;
+      padding: 12px;
+      margin-top: 6px;
     }
 
     .assignee-header {
@@ -471,10 +805,10 @@
 
     .role-badge {
       font-size: 0.7rem;
-      font-weight: 600;
+      font-weight: 700;
+      text-transform: uppercase;
       padding: 2px 6px;
       border-radius: 4px;
-      background: rgba(255, 255, 255, 0.06);
     }
 
     .role-badge.titular {
@@ -483,19 +817,20 @@
     }
 
     .role-badge.ayudante {
-      background: rgba(245, 158, 11, 0.15);
-      color: var(--accent-amber);
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--wa-text-secondary);
     }
 
     .assignee-name {
       font-weight: 600;
-      color: #fff;
       font-size: 0.95rem;
+      color: #fff;
     }
 
     .assignee-orig {
       font-size: 0.75rem;
-      color: var(--wa-text-secondary);
+      color: var(--wa-text-muted);
+      margin-top: 2px;
       font-style: italic;
     }
 
@@ -526,7 +861,7 @@
       flex: 1;
     }
 
-    /* Modal WhatsApp Preview */
+    /* Modals */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -552,7 +887,7 @@
       border: 1px solid var(--border-glass);
       border-radius: var(--radius-lg);
       width: 100%;
-      max-width: 580px;
+      max-width: 620px;
       box-shadow: 0 25px 60px rgba(0, 0, 0, 0.8);
       overflow: hidden;
       display: flex;
@@ -625,7 +960,21 @@
       border-top: 1px solid var(--border-glass);
     }
 
-    /* Progress Overlay */
+    .code-snippet {
+      background: rgba(11, 20, 26, 0.9);
+      border: 1px solid var(--border-glass);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      font-family: monospace;
+      font-size: 0.8rem;
+      color: var(--wa-green);
+      white-space: pre-wrap;
+      overflow-x: auto;
+      max-height: 220px;
+      margin: 12px 0;
+    }
+
+    /* Progress & Loading */
     .progress-banner {
       position: fixed;
       bottom: 24px;
@@ -646,6 +995,20 @@
       to { transform: translateY(0); opacity: 1; }
     }
 
+    .spinner {
+      width: 20px;
+      height: 20px;
+      border: 2px solid rgba(255, 255, 255, 0.2);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      display: inline-block;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
     /* Toast */
     .toast {
       position: fixed;
@@ -664,7 +1027,7 @@
       transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
     }
 
     .toast.show {
@@ -676,7 +1039,7 @@
     .empty-state {
       grid-column: 1 / -1;
       text-align: center;
-      padding: 60px 20px;
+      padding: 50px 20px;
       color: var(--wa-text-secondary);
       background: var(--bg-card);
       border-radius: var(--radius-md);
@@ -693,6 +1056,9 @@
 </head>
 <body>
 
+  <!-- Datalist para autocompletar nombres oficiales de la hoja 'todos' -->
+  <datalist id="officialNamesList"></datalist>
+
   <div class="container">
     <!-- Header -->
     <header>
@@ -701,95 +1067,266 @@
           <svg viewBox="0 0 24 24"><path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2m.01 1.67c2.2 0 4.26.86 5.82 2.42a8.225 8.225 0 0 1 2.41 5.83c0 4.54-3.7 8.24-8.24 8.24-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.196 8.196 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.24-8.24m4.52 11.66c-.25-.13-1.47-.72-1.7-.81-.23-.08-.39-.13-.56.13-.17.25-.64.81-.79.97-.14.17-.29.19-.54.06-.25-.13-1.06-.39-2.02-1.25-.75-.67-1.26-1.5-1.41-1.75-.15-.25-.02-.39.11-.51.11-.11.25-.29.38-.44.13-.14.17-.25.25-.42.08-.17.04-.31-.02-.44-.06-.13-.56-1.35-.77-1.85-.2-.49-.41-.42-.56-.43h-.48c-.17 0-.44.06-.67.31-.23.25-.88.86-.88 2.1 0 1.24.9 2.44 1.03 2.61.13.17 1.77 2.7 4.29 3.78.6.26 1.07.41 1.43.53.6.19 1.15.16 1.58.1.48-.07 1.47-.6 1.68-1.18.21-.58.21-1.07.15-1.18-.07-.12-.23-.19-.48-.32z"/></svg>
         </div>
         <div class="brand-text">
-          <h1>Notificador WhatsApp</h1>
-          <p>Reunión Vida y Ministerio • Congregación Balcones del Sur</p>
+          <h1>Vida y Ministerio • Balcones del Sur</h1>
+          <p>Módulo de Ingestión de Tableros & Notificaciones WhatsApp</p>
         </div>
       </div>
-      <div class="badge-live">Modo Automatizado Activo</div>
+      <div class="badge-live">Sistema Activo</div>
     </header>
 
-    <!-- Config Card -->
-    <section class="config-card">
-      <div class="config-grid">
-        <div class="form-group">
-          <label for="startDate">Fecha Inicio (Miércoles)</label>
-          <input type="date" id="startDate" class="form-input" value="{{ default_start }}">
+    <!-- Top Navigation -->
+    <nav class="main-nav">
+      <button class="nav-tab active" id="navTabImport" onclick="switchNav('import')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+        1. Cargar Asignaciones a Sheets (PDF/Foto)
+      </button>
+      <button class="nav-tab" id="navTabReminders" onclick="switchNav('reminders')">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2z"/></svg>
+        2. Enviar Recordatorios por WhatsApp
+      </button>
+    </nav>
+
+    <!-- ==================== VISTA 1: IMPORTAR TABLERO A SHEETS ==================== -->
+    <div id="viewImport" class="view-panel active">
+      
+      <!-- Upload Card -->
+      <section class="glass-card">
+        <div class="card-title-bar">
+          <h2>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+            Subir Programa Semanal (Foto o PDF)
+          </h2>
+          <span style="font-size: 0.8rem; color: var(--wa-text-secondary);">Procesamiento inteligente con Visión IA</span>
         </div>
 
-        <div class="form-group">
-          <label for="endDate">Fecha Fin (+14 días)</label>
-          <input type="date" id="endDate" class="form-input" value="{{ default_end }}">
+        <div class="dropzone-container" id="dropzone" onclick="document.getElementById('fileInput').click()">
+          <input type="file" id="fileInput" accept="image/*,application/pdf" style="display: none;">
+          <div class="dropzone-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          </div>
+          <div class="dropzone-text">
+            <h3>Arrastra aquí la foto o PDF del programa semanal</h3>
+            <p>Soporta imágenes JPG, PNG, WEBP o documentos PDF escaneados</p>
+          </div>
+          <div class="file-badge-preview" id="fileBadge">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg>
+            <span id="fileName">archivo.png</span>
+            <span id="fileSize" style="color: var(--wa-text-muted); font-size: 0.75rem;">(1.2 MB)</span>
+          </div>
         </div>
 
-        <div class="form-group">
-          <label for="sheetId">ID Google Sheets</label>
-          <input type="text" id="sheetId" class="form-input" value="{{ default_sheet_id }}">
-        </div>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 18px; flex-wrap: wrap; gap: 12px;">
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <label style="font-size: 0.8rem; color: var(--wa-text-secondary);">Hoja Google Sheets:</label>
+            <input type="text" id="importSheetId" class="form-input" style="width: 320px; font-size: 0.8rem;" value="{{ default_sheet_id }}">
+          </div>
 
-        <div class="form-group">
-          <button id="btnLoad" class="btn btn-primary" style="height: 42px;">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 21h5v-5"/></svg>
-            Cargar Asignaciones
+          <button id="btnProcessBoard" class="btn btn-primary" style="padding: 12px 24px;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            <span>Analizar Tablero con IA</span>
           </button>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- Stats Row -->
-    <div class="stats-row">
-      <div class="stat-card green">
-        <span class="label">Asignaciones en Rango</span>
-        <span id="statTotal" class="val">0</span>
-      </div>
-      <div class="stat-card blue">
-        <span class="label">Nombres Emparejados</span>
-        <span id="statMatched" class="val">0</span>
-      </div>
-      <div class="stat-card green">
-        <span class="label">Teléfonos Listos</span>
-        <span id="statValidPhones" class="val">0</span>
-      </div>
-      <div class="stat-card amber">
-        <span class="label">Alertas / Sin Teléfono</span>
-        <span id="statAlerts" class="val">0</span>
-      </div>
-    </div>
-
-    <!-- Fuzzy Matching Audit Box -->
-    <div id="auditBox" class="audit-box">
-      <div class="audit-header">
-        <div class="audit-title">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>
-          Auditoría de Emparejamiento Inteligente (Fuzzy Matching)
+      <!-- Results Area (Hidden until processed) -->
+      <div id="importResultsArea" style="display: none;">
+        
+        <!-- Summary Stats -->
+        <div class="stats-row">
+          <div class="stat-card green">
+            <span class="label">Fecha de Reunión</span>
+            <span id="statBoardDate" class="val" style="font-size: 1.4rem;">--/--/----</span>
+          </div>
+          <div class="stat-card blue">
+            <span class="label">Asignaciones Detectadas</span>
+            <span id="statBoardCount" class="val">0</span>
+          </div>
+          <div class="stat-card green">
+            <span class="label">Matcheados en 'todos'</span>
+            <span id="statBoardMatched" class="val">0</span>
+          </div>
+          <div class="stat-card amber">
+            <span class="label">Por Revisar</span>
+            <span id="statBoardUnmatched" class="val">0</span>
+          </div>
         </div>
-        <span id="auditCount" style="font-size: 0.75rem; color: var(--wa-text-secondary);"></span>
+
+        <!-- Audit Chips -->
+        <div id="boardAuditBox" class="audit-box" style="display: block;">
+          <div class="audit-header">
+            <div class="audit-title">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>
+              Auditoría de nombres: Tablero vs Hoja "todos" (para validación de datos)
+            </div>
+            <span id="boardAuditCount" style="font-size: 0.75rem; color: var(--wa-text-secondary);"></span>
+          </div>
+          <div id="boardAuditChips" class="audit-chips"></div>
+        </div>
+
+        <!-- How to paste Instructions Callout -->
+        <div class="callout-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+          <div>
+            <h4>Instrucciones para transferir a Google Sheets en 2 segundos:</h4>
+            <p>
+              1. Haz clic en el botón verde <strong>"Copiar para Google Sheets"</strong>.<br>
+              2. Abre tu hoja de Google Sheets en la pestaña <strong>"Asignaciones"</strong>.<br>
+              3. Haz clic en la celda <strong>A2</strong> (o en la primera fila vacía de la columna <strong>Fecha</strong>) y presiona <strong>Ctrl + V</strong>.<br>
+              ¡Todas las columnas (Fecha, Asignación, Nombre oficial, Sala, Titular) se llenarán automáticamente en su orden exacto!
+            </p>
+          </div>
+        </div>
+
+        <!-- Action Toolbar -->
+        <div class="action-toolbar">
+          <div class="toolbar-group">
+            <button id="btnCopyTSV" class="btn btn-primary" style="padding: 12px 22px;">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+              Copiar para Google Sheets (Ctrl+V)
+            </button>
+
+            <button id="btnDownloadCSV" class="btn btn-secondary">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Descargar CSV
+            </button>
+
+            <button id="btnAddRow" class="btn btn-secondary">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              + Agregar Fila
+            </button>
+          </div>
+
+          <div class="toolbar-group">
+            <button id="btnOpenWebhookModal" class="btn btn-secondary" style="font-size: 0.8rem;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>
+              Opcional: Guardado Automático Cloud (Apps Script)
+            </button>
+          </div>
+        </div>
+
+        <!-- Editable Table -->
+        <div class="table-container">
+          <table class="styled-table" id="boardTable">
+            <thead>
+              <tr>
+                <th style="width: 40px;">#</th>
+                <th>Fecha (mm/dd/yyyy)</th>
+                <th>Asignación</th>
+                <th>Nombre Oficial ('todos')</th>
+                <th>Presentó</th>
+                <th>Es Titular</th>
+                <th>Sala</th>
+                <th>Comentarios</th>
+                <th>Titulo en el Programa</th>
+                <th>¿Quién cubre?</th>
+                <th>Enlace</th>
+                <th style="text-align: center;">Acción</th>
+              </tr>
+            </thead>
+            <tbody id="boardTableBody"></tbody>
+          </table>
+        </div>
+
       </div>
-      <div id="auditChips" class="audit-chips"></div>
+
     </div>
 
-    <!-- Filter & Bulk Actions Bar -->
-    <div class="filter-bar">
-      <div class="filter-tabs">
-        <button class="filter-tab active" data-filter="all" id="tabAll">Todas</button>
-        <button class="filter-tab" data-filter="Principal" id="tabPrincipal">Sala Principal</button>
-        <button class="filter-tab" data-filter="Segunda" id="tabSegunda">Segunda Sala</button>
-        <button class="filter-tab" data-filter="alerts" id="tabAlerts">Con Alerta</button>
+    <!-- ==================== VISTA 2: RECORDATORIOS WHATSAPP ==================== -->
+    <div id="viewReminders" class="view-panel">
+      
+      <!-- Config Card -->
+      <section class="glass-card">
+        <div class="card-title-bar">
+          <h2>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2z"/></svg>
+            Filtro de Fechas y Agenda
+          </h2>
+          <span style="font-size: 0.8rem; color: var(--wa-text-secondary);">Lectura en tiempo real de Google Sheets</span>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="startDate">Fecha Inicio (Miércoles)</label>
+            <input type="date" id="startDate" class="form-input" value="{{ default_start }}">
+          </div>
+
+          <div class="form-group">
+            <label for="endDate">Fecha Fin (+14 días)</label>
+            <input type="date" id="endDate" class="form-input" value="{{ default_end }}">
+          </div>
+
+          <div class="form-group">
+            <label for="sheetId">ID Google Sheets</label>
+            <input type="text" id="sheetId" class="form-input" value="{{ default_sheet_id }}">
+          </div>
+
+          <div class="form-group">
+            <button id="btnLoad" class="btn btn-primary" style="height: 42px;">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 21h5v-5"/></svg>
+              Cargar Asignaciones
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Stats Row -->
+      <div class="stats-row">
+        <div class="stat-card green">
+          <span class="label">Asignaciones en Rango</span>
+          <span id="statTotal" class="val">0</span>
+        </div>
+        <div class="stat-card blue">
+          <span class="label">Nombres Emparejados</span>
+          <span id="statMatched" class="val">0</span>
+        </div>
+        <div class="stat-card green">
+          <span class="label">Teléfonos Listos</span>
+          <span id="statValidPhones" class="val">0</span>
+        </div>
+        <div class="stat-card amber">
+          <span class="label">Alertas / Sin Teléfono</span>
+          <span id="statAlerts" class="val">0</span>
+        </div>
       </div>
 
-      <button id="btnSendAll" class="btn btn-primary" style="display: none;">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
-        Enviar Todos los Recordatorios
-      </button>
+      <!-- Fuzzy Matching Audit Box -->
+      <div id="auditBox" class="audit-box">
+        <div class="audit-header">
+          <div class="audit-title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>
+            Auditoría de Emparejamiento Inteligente (Fuzzy Matching)
+          </div>
+          <span id="auditCount" style="font-size: 0.75rem; color: var(--wa-text-secondary);"></span>
+        </div>
+        <div id="auditChips" class="audit-chips"></div>
+      </div>
+
+      <!-- Filter & Bulk Actions Bar -->
+      <div class="filter-bar">
+        <div class="filter-tabs">
+          <button class="filter-tab active" data-filter="all" id="tabAll">Todas</button>
+          <button class="filter-tab" data-filter="Principal" id="tabPrincipal">Sala Principal</button>
+          <button class="filter-tab" data-filter="Segunda" id="tabSegunda">Segunda Sala</button>
+          <button class="filter-tab" data-filter="alerts" id="tabAlerts">Con Alerta</button>
+        </div>
+
+        <button id="btnSendAll" class="btn btn-primary" style="display: none;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+          Enviar Todos los Recordatorios
+        </button>
+      </div>
+
+      <!-- Cards Grid -->
+      <div id="cardsGrid" class="cards-grid">
+        <div class="empty-state">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
+          <h3>No hay asignaciones cargadas</h3>
+          <p>Haz clic en "Cargar Asignaciones" para descargar los datos de Google Sheets.</p>
+        </div>
+      </div>
+
     </div>
 
-    <!-- Cards Grid -->
-    <div id="cardsGrid" class="cards-grid">
-      <div class="empty-state">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
-        <h3>No hay asignaciones cargadas</h3>
-        <p>Haz clic en "Cargar Asignaciones" para descargar las asignaciones y sincronizarlas con la agenda.</p>
-      </div>
-    </div>
   </div>
 
   <!-- Message Preview Modal -->
@@ -814,85 +1351,526 @@
     </div>
   </div>
 
+  <!-- Apps Script Webhook Modal -->
+  <div id="webhookModal" class="modal-backdrop">
+    <div class="modal-container" style="max-width: 680px;">
+      <div class="modal-header">
+        <h3>Sincronización Directa a Google Sheets</h3>
+        <button id="webhookModalClose" class="modal-close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size: 0.88rem; color: var(--wa-text-secondary); margin-bottom: 12px;">
+          Si deseas que el botón guarde directamente en tu Google Sheet sin necesidad de copiar y pegar, puedes agregar este sencillo Webhook en tu hoja:
+        </p>
+
+        <ol style="font-size: 0.82rem; color: var(--wa-text-primary); margin-left: 20px; line-height: 1.6;">
+          <li>Abre tu hoja de Google Sheets ➔ Menú <strong>Extensiones</strong> ➔ <strong>Apps Script</strong>.</li>
+          <li>Pega el siguiente código y presiona Guardar:</li>
+        </ol>
+
+        <div class="code-snippet">function doPost(e) {
+  try {
+    var data = JSON.parse(e.postData.contents);
+    var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName("Asignaciones");
+    if (data.rows && data.rows.length > 0) {
+      sheet.getRange(sheet.getLastRow() + 1, 1, data.rows.length, data.rows[0].length).setValues(data.rows);
+    }
+    return ContentService.createTextOutput(JSON.stringify({success: true})).setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService.createTextOutput(JSON.stringify({success: false, error: err.toString()})).setMimeType(ContentService.MimeType.JSON);
+  }
+}</div>
+
+        <ol start="3" style="font-size: 0.82rem; color: var(--wa-text-primary); margin-left: 20px; line-height: 1.6;">
+          <li>Haz clic arriba en <strong>Implementar</strong> ➔ <strong>Nueva implementación</strong> ➔ Tipo: <em>Aplicación web</em>.</li>
+          <li>En "Quién tiene acceso" selecciona: <strong>Cualquier usuario</strong>.</li>
+          <li>Copia la URL generada y pégala aquí abajo:</li>
+        </ol>
+
+        <div style="margin-top: 14px;">
+          <label style="font-size: 0.78rem; text-transform: uppercase; color: var(--wa-text-secondary); font-weight: 600;">URL del Webhook de Apps Script:</label>
+          <input type="text" id="webhookUrlInput" class="form-input" style="width: 100%; margin-top: 6px;" placeholder="https://script.google.com/macros/s/.../exec">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="btnSaveToWebhook" class="btn btn-primary">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/></svg>
+          Enviar Filas a Google Sheets
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Progress Overlay -->
   <div id="progressBanner" class="progress-banner">
     <div style="font-weight: 600; margin-bottom: 6px; color: var(--wa-green);" id="progressTitle">Enviando recordatorios...</div>
     <div style="font-size: 0.85rem; color: var(--wa-text-secondary); margin-bottom: 8px;" id="progressText">Iniciando...</div>
   </div>
 
-  <!-- Toast Notification -->
+  <!-- Toast -->
   <div id="toast" class="toast">
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
-    <span id="toastMsg">Acción completada</span>
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" style="color: var(--wa-green);"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+    <span id="toastMsg">Mensaje copiado</span>
   </div>
 
   <script>
+    // Variables globales
+    let currentBoardRows = [];
+    let officialNames = [];
     let currentItems = [];
     let activeFilter = 'all';
 
-    const btnLoad = document.getElementById('btnLoad');
-    const cardsGrid = document.getElementById('cardsGrid');
-    const auditBox = document.getElementById('auditBox');
-    const auditChips = document.getElementById('auditChips');
-    const auditCount = document.getElementById('auditCount');
-    const btnSendAll = document.getElementById('btnSendAll');
-    
-    // Stats
-    const statTotal = document.getElementById('statTotal');
-    const statMatched = document.getElementById('statMatched');
-    const statValidPhones = document.getElementById('statValidPhones');
-    const statAlerts = document.getElementById('statAlerts');
-
-    // Modal
-    const msgModal = document.getElementById('msgModal');
-    const modalClose = document.getElementById('modalClose');
-    const modalRecipient = document.getElementById('modalRecipient');
-    const modalBubble = document.getElementById('modalBubble');
-    const modalCopy = document.getElementById('modalCopy');
-    const modalOpenWA = document.getElementById('modalOpenWA');
-
     // Toast
-    const toast = document.getElementById('toast');
-    const toastMsg = document.getElementById('toastMsg');
-
     function showToast(msg) {
-      toastMsg.textContent = msg;
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
       toast.classList.add('show');
-      setTimeout(() => toast.classList.remove('show'), 3000);
+      setTimeout(() => toast.classList.remove('show'), 3500);
     }
 
-    // Cargar Asignaciones
-    btnLoad.addEventListener('click', async () => {
-      btnLoad.disabled = true;
-      btnLoad.innerHTML = '<span class="badge-live">Cargando...</span>';
+    // Navegación de pestañas principales
+    function switchNav(tab) {
+      const tabImport = document.getElementById('navTabImport');
+      const tabReminders = document.getElementById('navTabReminders');
+      const viewImport = document.getElementById('viewImport');
+      const viewReminders = document.getElementById('viewReminders');
+
+      if (tab === 'import') {
+        tabImport.classList.add('active');
+        tabReminders.classList.remove('active');
+        viewImport.classList.add('active');
+        viewReminders.classList.remove('active');
+      } else {
+        tabImport.classList.remove('active');
+        tabReminders.classList.add('active');
+        viewImport.classList.remove('active');
+        viewReminders.classList.add('active');
+        // Si no se han cargado las asignaciones de recordatorios, intentar cargar automáticamente
+        if (!currentItems.length) {
+          document.getElementById('btnLoad').click();
+        }
+      }
+    }
+
+    // Inicializar lista de nombres oficiales
+    async function loadOfficialNames() {
+      try {
+        const sheetId = document.getElementById('importSheetId').value || "{{ default_sheet_id }}";
+        const res = await fetch(`/api/official-names?sheet_id=${sheetId}`);
+        const data = await res.json();
+        if (data.success && data.names) {
+          officialNames = data.names;
+          const dl = document.getElementById('officialNamesList');
+          dl.innerHTML = officialNames.map(n => `<option value="${n}">`).join('');
+        }
+      } catch (err) {
+        console.warn('Error al precargar nombres oficiales:', err);
+      }
+    }
+    loadOfficialNames();
+
+    // ==========================================
+    // LÓGICA DE CARGA Y EXTRACCIÓN DE TABLERO
+    // ==========================================
+    const dropzone = document.getElementById('dropzone');
+    const fileInput = document.getElementById('fileInput');
+    const fileBadge = document.getElementById('fileBadge');
+    const fileNameSpan = document.getElementById('fileName');
+    const fileSizeSpan = document.getElementById('fileSize');
+    let selectedFile = null;
+
+    dropzone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropzone.classList.add('dragover');
+    });
+
+    dropzone.addEventListener('dragleave', () => {
+      dropzone.classList.remove('dragover');
+    });
+
+    dropzone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropzone.classList.remove('dragover');
+      if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+        handleFile(e.dataTransfer.files[0]);
+      }
+    });
+
+    fileInput.addEventListener('change', (e) => {
+      if (e.target.files && e.target.files.length > 0) {
+        handleFile(e.target.files[0]);
+      }
+    });
+
+    function handleFile(file) {
+      selectedFile = file;
+      fileNameSpan.textContent = file.name;
+      fileSizeSpan.textContent = `(${(file.size / (1024 * 1024)).toFixed(2)} MB)`;
+      fileBadge.style.display = 'inline-flex';
+    }
+
+    // Procesar tablero con IA
+    const btnProcessBoard = document.getElementById('btnProcessBoard');
+    btnProcessBoard.addEventListener('click', async () => {
+      if (!selectedFile) {
+        alert('Por favor selecciona o arrastra una imagen o PDF del tablero semanal.');
+        return;
+      }
+
+      const originalBtnHTML = btnProcessBoard.innerHTML;
+      btnProcessBoard.disabled = true;
+      btnProcessBoard.innerHTML = `<span class="spinner"></span> <span>Analizando imagen con IA...</span>`;
 
       try {
-        const payload = {
-          sheet_id: document.getElementById('sheetId').value.trim(),
-          start_date: document.getElementById('startDate').value,
-          end_date: document.getElementById('endDate').value
-        };
+        const formData = new FormData();
+        formData.append('file', selectedFile);
+        formData.append('sheet_id', document.getElementById('importSheetId').value);
 
-        const res = await fetch('/api/load-assignments', {
+        const res = await fetch('/api/extract-board', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
+          body: formData
         });
 
         const json = await res.json();
         if (!json.success) throw new Error(json.error);
 
-        currentItems = json.data.items;
-        renderStats(json.data);
-        renderAudit(json.data.match_logs);
+        renderBoardResults(json.data);
+        showToast('¡Asignaciones extraídas y emparejadas con éxito!');
+      } catch (err) {
+        alert('Error al analizar tablero: ' + err.message);
+      } finally {
+        btnProcessBoard.disabled = false;
+        btnProcessBoard.innerHTML = originalBtnHTML;
+      }
+    });
+
+    function renderBoardResults(data) {
+      document.getElementById('importResultsArea').style.display = 'block';
+
+      // Actualizar nombres oficiales si vinieron en la respuesta
+      if (data.official_names && data.official_names.length) {
+        officialNames = data.official_names;
+        const dl = document.getElementById('officialNamesList');
+        dl.innerHTML = officialNames.map(n => `<option value="${n}">`).join('');
+      }
+
+      currentBoardRows = data.rows || [];
+
+      // Estadísticas
+      document.getElementById('statBoardDate').textContent = data.fecha_formateada || data.fecha_cruda || 'N/D';
+      document.getElementById('statBoardCount').textContent = currentBoardRows.length;
+
+      const unmatched = (data.audit_logs || []).filter(l => l.type === 'no_encontrado').length;
+      document.getElementById('statBoardUnmatched').textContent = unmatched;
+      document.getElementById('statBoardMatched').textContent = currentBoardRows.length - unmatched;
+
+      // Auditoría de emparejamiento
+      const auditBox = document.getElementById('boardAuditBox');
+      const auditChips = document.getElementById('boardAuditChips');
+      const auditCount = document.getElementById('boardAuditCount');
+
+      const logs = data.audit_logs || [];
+      if (!logs.length) {
+        auditBox.style.display = 'none';
+      } else {
+        auditBox.style.display = 'block';
+        auditCount.textContent = `${logs.length} nombres analizados`;
+        auditChips.innerHTML = logs.map(l => {
+          if (l.type === 'no_encontrado') {
+            return `<div class="audit-chip" style="border-color: rgba(245, 158, 11, 0.4);"><span style="color: var(--accent-amber);">⚠️ "${l.original}"</span> (No encontrado en 'todos' - Selecciona en la tabla)</div>`;
+          }
+          return `<div class="audit-chip">"${l.original}" ➜ <strong>${l.matched}</strong> <span style="color:var(--wa-text-muted);">(${Math.round(l.score * 100)}%)</span></div>`;
+        }).join('');
+      }
+
+      renderBoardTable();
+    }
+
+    function renderBoardTable() {
+      const tbody = document.getElementById('boardTableBody');
+      if (!currentBoardRows.length) {
+        tbody.innerHTML = `<tr><td colspan="12" style="text-align: center; color: var(--wa-text-muted); padding: 30px;">No hay filas disponibles.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = currentBoardRows.map((row, idx) => {
+        const isTitular = row['Es titular'] === 'Sí';
+        const isPrincipal = row['Sala'] === 'Sala Principal';
+
+        return `
+          <tr id="row-${idx}">
+            <td style="color: var(--wa-text-muted); font-weight: 600;">${idx + 1}</td>
+            <td>
+              <input type="text" class="cell-input" value="${row['Fecha'] || ''}" onchange="updateBoardCell(${idx}, 'Fecha', this.value)">
+            </td>
+            <td>
+              <input type="text" class="cell-input" value="${row['Asignación'] || ''}" onchange="updateBoardCell(${idx}, 'Asignación', this.value); updateBoardCell(${idx}, 'Titulo en el Programa', this.value)">
+            </td>
+            <td>
+              <input type="text" list="officialNamesList" class="cell-input wide" value="${row['Nombre'] || ''}" 
+                placeholder="Escribe para buscar..." 
+                onchange="updateBoardCell(${idx}, 'Nombre', this.value)">
+            </td>
+            <td>
+              <input type="text" class="cell-input" style="width: 80px;" value="${row['Presentó'] || ''}" onchange="updateBoardCell(${idx}, 'Presentó', this.value)">
+            </td>
+            <td>
+              <span class="pill-badge ${isTitular ? 'si' : 'no'}" onclick="toggleTitular(${idx})">
+                ${row['Es titular']}
+              </span>
+            </td>
+            <td>
+              <span class="pill-badge ${isPrincipal ? 'principal' : 'segunda'}" onclick="toggleSala(${idx})">
+                ${row['Sala']}
+              </span>
+            </td>
+            <td>
+              <input type="text" class="cell-input" value="${row['Comentarios'] || ''}" onchange="updateBoardCell(${idx}, 'Comentarios', this.value)">
+            </td>
+            <td>
+              <input type="text" class="cell-input" value="${row['Titulo en el Programa'] || ''}" onchange="updateBoardCell(${idx}, 'Titulo en el Programa', this.value)">
+            </td>
+            <td>
+              <input type="text" list="officialNamesList" class="cell-input" value="${row['¿Quién cubre?'] || ''}" onchange="updateBoardCell(${idx}, '¿Quién cubre?', this.value)">
+            </td>
+            <td>
+              <input type="text" class="cell-input" value="${row['Enlace'] || ''}" onchange="updateBoardCell(${idx}, 'Enlace', this.value)">
+            </td>
+            <td style="text-align: center;">
+              <button class="btn-table-del" onclick="deleteBoardRow(${idx})" title="Eliminar fila">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function updateBoardCell(idx, field, value) {
+      if (currentBoardRows[idx]) {
+        currentBoardRows[idx][field] = value;
+      }
+    }
+
+    function toggleTitular(idx) {
+      if (currentBoardRows[idx]) {
+        currentBoardRows[idx]['Es titular'] = currentBoardRows[idx]['Es titular'] === 'Sí' ? 'No' : 'Sí';
+        renderBoardTable();
+      }
+    }
+
+    function toggleSala(idx) {
+      if (currentBoardRows[idx]) {
+        currentBoardRows[idx]['Sala'] = currentBoardRows[idx]['Sala'] === 'Sala Principal' ? 'Segunda Sala' : 'Sala Principal';
+        renderBoardTable();
+      }
+    }
+
+    function deleteBoardRow(idx) {
+      currentBoardRows.splice(idx, 1);
+      renderBoardTable();
+      document.getElementById('statBoardCount').textContent = currentBoardRows.length;
+    }
+
+    document.getElementById('btnAddRow').addEventListener('click', () => {
+      const defaultDate = currentBoardRows.length ? currentBoardRows[0]['Fecha'] : new Date().toLocaleDateString('en-US');
+      currentBoardRows.push({
+        'Fecha': defaultDate,
+        'Asignación': 'Empiece conversaciones',
+        'Nombre': '',
+        'Presentó': '',
+        'Es titular': 'Sí',
+        'Sala': 'Sala Principal',
+        'Comentarios': '',
+        'Titulo en el Programa': 'Empiece conversaciones',
+        '¿Quién cubre?': '',
+        'Enlace': ''
+      });
+      renderBoardTable();
+      document.getElementById('statBoardCount').textContent = currentBoardRows.length;
+    });
+
+    // Copiar al portapapeles como TSV para Google Sheets
+    document.getElementById('btnCopyTSV').addEventListener('click', () => {
+      if (!currentBoardRows.length) {
+        alert('No hay filas para copiar.');
+        return;
+      }
+
+      const tsvLines = currentBoardRows.map(r => [
+        r['Fecha'] || '',
+        r['Asignación'] || '',
+        r['Nombre'] || '',
+        r['Presentó'] || '',
+        r['Es titular'] || '',
+        r['Sala'] || '',
+        r['Comentarios'] || '',
+        r['Titulo en el Programa'] || '',
+        r['¿Quién cubre?'] || '',
+        r['Enlace'] || ''
+      ].join('\t'));
+
+      const tsvContent = tsvLines.join('\n');
+      navigator.clipboard.writeText(tsvContent).then(() => {
+        showToast('📋 ¡Filas copiadas! Pégalas con Ctrl+V en la celda A2 de Google Sheets.');
+      }).catch(err => {
+        alert('No se pudo copiar automáticamente: ' + err);
+      });
+    });
+
+    // Descargar CSV
+    document.getElementById('btnDownloadCSV').addEventListener('click', () => {
+      if (!currentBoardRows.length) {
+        alert('No hay filas para descargar.');
+        return;
+      }
+
+      const headers = ['Fecha', 'Asignación', 'Nombre', 'Presentó', 'Es titular', 'Sala', 'Comentarios', 'Titulo en el Programa', '¿Quién cubre?', 'Enlace'];
+      const csvRows = [headers.join(',')];
+
+      currentBoardRows.forEach(r => {
+        const row = [
+          `"${(r['Fecha'] || '').replace(/"/g, '""')}"`,
+          `"${(r['Asignación'] || '').replace(/"/g, '""')}"`,
+          `"${(r['Nombre'] || '').replace(/"/g, '""')}"`,
+          `"${(r['Presentó'] || '').replace(/"/g, '""')}"`,
+          `"${(r['Es titular'] || '').replace(/"/g, '""')}"`,
+          `"${(r['Sala'] || '').replace(/"/g, '""')}"`,
+          `"${(r['Comentarios'] || '').replace(/"/g, '""')}"`,
+          `"${(r['Titulo en el Programa'] || '').replace(/"/g, '""')}"`,
+          `"${(r['¿Quién cubre?'] || '').replace(/"/g, '""')}"`,
+          `"${(r['Enlace'] || '').replace(/"/g, '""')}"`
+        ];
+        csvRows.push(row.join(','));
+      });
+
+      const blob = new Blob(["\uFEFF" + csvRows.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Asignaciones_${currentBoardRows[0]['Fecha'].replace(/\//g, '-')}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      showToast('📥 Archivo CSV descargado.');
+    });
+
+    // Modal Webhook Apps Script
+    const webhookModal = document.getElementById('webhookModal');
+    document.getElementById('btnOpenWebhookModal').addEventListener('click', () => {
+      webhookModal.classList.add('show');
+    });
+    document.getElementById('webhookModalClose').addEventListener('click', () => {
+      webhookModal.classList.remove('show');
+    });
+    webhookModal.addEventListener('click', (e) => {
+      if (e.target === webhookModal) webhookModal.classList.remove('show');
+    });
+
+    document.getElementById('btnSaveToWebhook').addEventListener('click', async () => {
+      const webhookUrl = document.getElementById('webhookUrlInput').value.trim();
+      if (!webhookUrl) {
+        alert('Por favor introduce la URL del Webhook de Google Apps Script.');
+        return;
+      }
+      if (!currentBoardRows.length) {
+        alert('No hay filas para guardar.');
+        return;
+      }
+
+      const btn = document.getElementById('btnSaveToWebhook');
+      const originalHTML = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = `<span class="spinner"></span> Enviando a Google Sheets...`;
+
+      try {
+        const res = await fetch('/api/append-to-sheet', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            webhook_url: webhookUrl,
+            rows: currentBoardRows
+          })
+        });
+
+        const json = await res.json();
+        if (!json.success) throw new Error(json.error);
+
+        webhookModal.classList.remove('show');
+        showToast('☁️ ¡Filas guardadas directamente en Google Sheets!');
+      } catch (err) {
+        alert('Error al enviar a Google Sheets: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = originalHTML;
+      }
+    });
+
+    // ==========================================
+    // LÓGICA DE RECORDATORIOS WHATSAPP
+    // ==========================================
+    const btnLoad = document.getElementById('btnLoad');
+    const startDateInput = document.getElementById('startDate');
+    const endDateInput = document.getElementById('endDate');
+    const sheetIdInput = document.getElementById('sheetId');
+
+    const statTotal = document.getElementById('statTotal');
+    const statMatched = document.getElementById('statMatched');
+    const statValidPhones = document.getElementById('statValidPhones');
+    const statAlerts = document.getElementById('statAlerts');
+
+    const auditBox = document.getElementById('auditBox');
+    const auditChips = document.getElementById('auditChips');
+    const auditCount = document.getElementById('auditCount');
+
+    const cardsGrid = document.getElementById('cardsGrid');
+    const btnSendAll = document.getElementById('btnSendAll');
+
+    const msgModal = document.getElementById('msgModal');
+    const modalRecipient = document.getElementById('modalRecipient');
+    const modalBubble = document.getElementById('modalBubble');
+    const modalOpenWA = document.getElementById('modalOpenWA');
+    const modalCopy = document.getElementById('modalCopy');
+    const modalClose = document.getElementById('modalClose');
+
+    btnLoad.addEventListener('click', async () => {
+      const originalHTML = btnLoad.innerHTML;
+      btnLoad.disabled = true;
+      btnLoad.innerHTML = `<span class="spinner"></span> <span>Cargando...</span>`;
+
+      try {
+        const res = await fetch('/api/load-assignments', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            sheet_id: sheetIdInput.value,
+            start_date: startDateInput.value,
+            end_date: endDateInput.value
+          })
+        });
+
+        const json = await res.json();
+        if (!json.success) throw new Error(json.error);
+
+        const data = json.data;
+        currentItems = data.items;
+
+        renderStats(data);
+        renderAudit(data.match_logs);
         renderCards();
-        btnSendAll.style.display = currentItems.length ? 'inline-flex' : 'none';
-        showToast(`Se cargaron ${currentItems.length} asignaciones exitosamente.`);
+
+        if (currentItems.some(i => i.tel_valido)) {
+          btnSendAll.style.display = 'inline-flex';
+        } else {
+          btnSendAll.style.display = 'none';
+        }
+
+        showToast('Asignaciones y teléfonos cargados correctamente');
       } catch (err) {
         alert('Error al cargar datos: ' + err.message);
       } finally {
         btnLoad.disabled = false;
-        btnLoad.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 21h5v-5"/></svg> Cargar Asignaciones';
+        btnLoad.innerHTML = originalHTML;
       }
     });
 
