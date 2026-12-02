@@ -1,12 +1,15 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Portal Vida y Ministerio • Balcones del Sur</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet">
   <style>
     :root {
       --bg-dark: #0b141a;
@@ -15,7 +18,7 @@
       --bg-glass: rgba(30, 42, 51, 0.6);
       --border-glass: rgba(255, 255, 255, 0.08);
       --border-accent: rgba(37, 211, 102, 0.25);
-      
+
       --wa-green: #25d366;
       --wa-green-hover: #1ebd5a;
       --wa-green-dark: #00a884;
@@ -23,7 +26,7 @@
       --wa-text-primary: #e9edef;
       --wa-text-secondary: #8696a0;
       --wa-text-muted: #667781;
-      
+
       --accent-blue: #53bdeb;
       --accent-amber: #f59e0b;
       --accent-red: #ef4444;
@@ -33,7 +36,7 @@
       --radius-md: 14px;
       --radius-lg: 20px;
       --radius-full: 9999px;
-      
+
       --shadow-soft: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
       --shadow-glow: 0 0 25px rgba(37, 211, 102, 0.2);
     }
@@ -46,7 +49,7 @@
 
     body {
       background-color: var(--bg-dark);
-      background-image: 
+      background-image:
         radial-gradient(at 0% 0%, rgba(0, 168, 132, 0.12) 0px, transparent 50%),
         radial-gradient(at 100% 100%, rgba(37, 211, 102, 0.08) 0px, transparent 50%);
       background-attachment: fixed;
@@ -195,8 +198,15 @@
     }
 
     @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
     }
 
     /* Cards & Containers */
@@ -345,7 +355,8 @@
       position: relative;
     }
 
-    .dropzone-container:hover, .dropzone-container.dragover {
+    .dropzone-container:hover,
+    .dropzone-container.dragover {
       border-color: var(--wa-green);
       background: rgba(37, 211, 102, 0.06);
       box-shadow: var(--shadow-glow);
@@ -440,10 +451,21 @@
       color: #fff;
     }
 
-    .stat-card.green .val { color: var(--wa-green); }
-    .stat-card.blue .val { color: var(--accent-blue); }
-    .stat-card.amber .val { color: var(--accent-amber); }
-    .stat-card.purple .val { color: var(--accent-purple); }
+    .stat-card.green .val {
+      color: var(--wa-green);
+    }
+
+    .stat-card.blue .val {
+      color: var(--accent-blue);
+    }
+
+    .stat-card.amber .val {
+      color: var(--accent-amber);
+    }
+
+    .stat-card.purple .val {
+      color: var(--accent-purple);
+    }
 
     /* Fuzzy Matching Audit Banner */
     .audit-box {
@@ -984,15 +1006,22 @@
       border-radius: var(--radius-md);
       padding: 16px 20px;
       max-width: 400px;
-      box-shadow: 0 10px 40px rgba(0,0,0,0.8), var(--shadow-glow);
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.8), var(--shadow-glow);
       z-index: 900;
       display: none;
       animation: slideUp 0.3s ease;
     }
 
     @keyframes slideUp {
-      from { transform: translateY(30px); opacity: 0; }
-      to { transform: translateY(0); opacity: 1; }
+      from {
+        transform: translateY(30px);
+        opacity: 0;
+      }
+
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
     }
 
     .spinner {
@@ -1006,7 +1035,9 @@
     }
 
     @keyframes spin {
-      to { transform: rotate(360deg); }
+      to {
+        transform: rotate(360deg);
+      }
     }
 
     /* Toast */
@@ -1021,7 +1052,7 @@
       border-radius: var(--radius-sm);
       font-size: 0.88rem;
       z-index: 2000;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.6);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.6);
       transform: translateY(-40px);
       opacity: 0;
       transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
@@ -1052,8 +1083,129 @@
       stroke: var(--wa-text-muted);
       margin-bottom: 12px;
     }
+
+    /* Agenda & Modals Extra Styles */
+    .btn-warning {
+      background: rgba(245, 158, 11, 0.16);
+      color: var(--accent-amber);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+
+    .btn-warning:hover {
+      background: rgba(245, 158, 11, 0.28);
+      color: #fff;
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.16);
+      color: var(--accent-red);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+    }
+
+    .btn-danger:hover {
+      background: rgba(239, 68, 68, 0.32);
+      color: #fff;
+    }
+
+    .pill-badge.inactive {
+      background: rgba(239, 68, 68, 0.14);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      cursor: default;
+    }
+
+    .pill-badge.active-status {
+      background: rgba(37, 211, 102, 0.15);
+      color: var(--wa-green);
+      border: 1px solid var(--border-accent);
+      cursor: default;
+    }
+
+    .callout-box.warning {
+      background: rgba(245, 158, 11, 0.08);
+      border-color: rgba(245, 158, 11, 0.35);
+    }
+
+    .callout-box.warning svg {
+      color: var(--accent-amber);
+    }
+
+    .modal-form-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .conflict-card {
+      background: rgba(11, 20, 26, 0.85);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+
+    .conflict-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+
+    .similar-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .similar-item {
+      background: rgba(245, 158, 11, 0.08);
+      border: 1px solid rgba(245, 158, 11, 0.28);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 0.85rem;
+    }
+
+    .row-inactive {
+      opacity: 0.62;
+    }
+
+    .action-btns-inline {
+      display: inline-flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .write-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: var(--radius-full);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--border-glass);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--wa-text-secondary);
+      transition: all 0.2s ease;
+    }
+
+    .write-badge.connected {
+      background: rgba(37, 211, 102, 0.12);
+      color: var(--wa-green);
+      border-color: var(--border-accent);
+    }
+
+    .write-badge.readonly {
+      background: rgba(245, 158, 11, 0.12);
+      color: var(--accent-amber);
+      border-color: rgba(245, 158, 11, 0.35);
+    }
   </style>
 </head>
+
 <body>
 
   <!-- Datalist para autocompletar nombres oficiales de la hoja 'todos' -->
@@ -1064,7 +1216,10 @@
     <header>
       <div class="brand">
         <div class="brand-icon">
-          <svg viewBox="0 0 24 24"><path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2m.01 1.67c2.2 0 4.26.86 5.82 2.42a8.225 8.225 0 0 1 2.41 5.83c0 4.54-3.7 8.24-8.24 8.24-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.196 8.196 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.24-8.24m4.52 11.66c-.25-.13-1.47-.72-1.7-.81-.23-.08-.39-.13-.56.13-.17.25-.64.81-.79.97-.14.17-.29.19-.54.06-.25-.13-1.06-.39-2.02-1.25-.75-.67-1.26-1.5-1.41-1.75-.15-.25-.02-.39.11-.51.11-.11.25-.29.38-.44.13-.14.17-.25.25-.42.08-.17.04-.31-.02-.44-.06-.13-.56-1.35-.77-1.85-.2-.49-.41-.42-.56-.43h-.48c-.17 0-.44.06-.67.31-.23.25-.88.86-.88 2.1 0 1.24.9 2.44 1.03 2.61.13.17 1.77 2.7 4.29 3.78.6.26 1.07.41 1.43.53.6.19 1.15.16 1.58.1.48-.07 1.47-.6 1.68-1.18.21-.58.21-1.07.15-1.18-.07-.12-.23-.19-.48-.32z"/></svg>
+          <svg viewBox="0 0 24 24">
+            <path
+              d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2m.01 1.67c2.2 0 4.26.86 5.82 2.42a8.225 8.225 0 0 1 2.41 5.83c0 4.54-3.7 8.24-8.24 8.24-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.196 8.196 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.24-8.24m4.52 11.66c-.25-.13-1.47-.72-1.7-.81-.23-.08-.39-.13-.56.13-.17.25-.64.81-.79.97-.14.17-.29.19-.54.06-.25-.13-1.06-.39-2.02-1.25-.75-.67-1.26-1.5-1.41-1.75-.15-.25-.02-.39.11-.51.11-.11.25-.29.38-.44.13-.14.17-.25.25-.42.08-.17.04-.31-.02-.44-.06-.13-.56-1.35-.77-1.85-.2-.49-.41-.42-.56-.43h-.48c-.17 0-.44.06-.67.31-.23.25-.88.86-.88 2.1 0 1.24.9 2.44 1.03 2.61.13.17 1.77 2.7 4.29 3.78.6.26 1.07.41 1.43.53.6.19 1.15.16 1.58.1.48-.07 1.47-.6 1.68-1.18.21-.58.21-1.07.15-1.18-.07-.12-.23-.19-.48-.32z" />
+          </svg>
         </div>
         <div class="brand-text">
           <h1>Vida y Ministerio • Balcones del Sur</h1>
@@ -1077,52 +1232,85 @@
     <!-- Top Navigation -->
     <nav class="main-nav">
       <button class="nav-tab active" id="navTabImport" onclick="switchNav('import')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
-        1. Cargar Asignaciones a Sheets (PDF/Foto)
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+          <polyline points="14 2 14 8 20 8" />
+          <line x1="12" y1="18" x2="12" y2="12" />
+          <line x1="9" y1="15" x2="15" y2="15" />
+        </svg>
+        1. Asignaciones (PDF/Foto y Formulario)
       </button>
       <button class="nav-tab" id="navTabReminders" onclick="switchNav('reminders')">
-        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2z"/></svg>
+        <svg viewBox="0 0 24 24" fill="currentColor">
+          <path
+            d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2z" />
+        </svg>
         2. Enviar Recordatorios por WhatsApp
+      </button>
+      <button class="nav-tab" id="navTabAgenda" onclick="switchNav('agenda')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+          <circle cx="9" cy="7" r="4" />
+          <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+          <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+        </svg>
+        3. Agenda de Publicadores ("todos")
       </button>
     </nav>
 
     <!-- ==================== VISTA 1: IMPORTAR TABLERO A SHEETS ==================== -->
     <div id="viewImport" class="view-panel active">
-      
+
       <!-- Upload Card -->
       <section class="glass-card">
         <div class="card-title-bar">
           <h2>
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect width="18" height="18" x="3" y="3" rx="2" ry="2" />
+              <circle cx="9" cy="9" r="2" />
+              <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />
+            </svg>
             Subir Programa Semanal (Foto o PDF)
           </h2>
-          <span style="font-size: 0.8rem; color: var(--wa-text-secondary);">Procesamiento inteligente con Visión IA</span>
+          <span style="font-size: 0.8rem; color: var(--wa-text-secondary);">Procesamiento inteligente con Visión
+            IA</span>
         </div>
 
         <div class="dropzone-container" id="dropzone" onclick="document.getElementById('fileInput').click()">
           <input type="file" id="fileInput" accept="image/*,application/pdf" style="display: none;">
           <div class="dropzone-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="17 8 12 3 7 8" />
+              <line x1="12" y1="3" x2="12" y2="15" />
+            </svg>
           </div>
           <div class="dropzone-text">
             <h3>Arrastra aquí la foto o PDF del programa semanal</h3>
             <p>Soporta imágenes JPG, PNG, WEBP o documentos PDF escaneados</p>
           </div>
           <div class="file-badge-preview" id="fileBadge">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+              <path
+                d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z" />
+            </svg>
             <span id="fileName">archivo.png</span>
             <span id="fileSize" style="color: var(--wa-text-muted); font-size: 0.75rem;">(1.2 MB)</span>
           </div>
         </div>
 
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 18px; flex-wrap: wrap; gap: 12px;">
+        <div
+          style="display: flex; justify-content: space-between; align-items: center; margin-top: 18px; flex-wrap: wrap; gap: 12px;">
           <div style="display: flex; align-items: center; gap: 8px;">
             <label style="font-size: 0.8rem; color: var(--wa-text-secondary);">Hoja Google Sheets:</label>
-            <input type="text" id="importSheetId" class="form-input" style="width: 320px; font-size: 0.8rem;" value="{{ default_sheet_id }}">
+            <input type="text" id="importSheetId" class="form-input" style="width: 320px; font-size: 0.8rem;"
+              value="{{ default_sheet_id }}">
           </div>
 
           <button id="btnProcessBoard" class="btn btn-primary" style="padding: 12px 24px;">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+            </svg>
             <span>Analizar Tablero con IA</span>
           </button>
         </div>
@@ -1130,7 +1318,7 @@
 
       <!-- Results Area (Hidden until processed) -->
       <div id="importResultsArea" style="display: none;">
-        
+
         <!-- Summary Stats -->
         <div class="stats-row">
           <div class="stat-card green">
@@ -1155,7 +1343,9 @@
         <div id="boardAuditBox" class="audit-box" style="display: block;">
           <div class="audit-header">
             <div class="audit-title">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M20 6 9 17l-5-5" />
+              </svg>
               Auditoría de nombres: Tablero vs Hoja "todos" (para validación de datos)
             </div>
             <span id="boardAuditCount" style="font-size: 0.75rem; color: var(--wa-text-secondary);"></span>
@@ -1165,14 +1355,20 @@
 
         <!-- How to paste Instructions Callout -->
         <div class="callout-box">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10" />
+            <line x1="12" y1="16" x2="12" y2="12" />
+            <line x1="12" y1="8" x2="12.01" y2="8" />
+          </svg>
           <div>
             <h4>Instrucciones para transferir a Google Sheets en 2 segundos:</h4>
             <p>
               1. Haz clic en el botón verde <strong>"Copiar para Google Sheets"</strong>.<br>
               2. Abre tu hoja de Google Sheets en la pestaña <strong>"Asignaciones"</strong>.<br>
-              3. Haz clic en la celda <strong>A2</strong> (o en la primera fila vacía de la columna <strong>Fecha</strong>) y presiona <strong>Ctrl + V</strong>.<br>
-              ¡Todas las columnas (Fecha, Asignación, Nombre oficial, Sala, Titular) se llenarán automáticamente en su orden exacto!
+              3. Haz clic en la celda <strong>A2</strong> (o en la primera fila vacía de la columna
+              <strong>Fecha</strong>) y presiona <strong>Ctrl + V</strong>.<br>
+              ¡Todas las columnas (Fecha, Asignación, Nombre oficial, Sala, Titular) se llenarán automáticamente en su
+              orden exacto!
             </p>
           </div>
         </div>
@@ -1180,18 +1376,37 @@
         <!-- Action Toolbar -->
         <div class="action-toolbar">
           <div class="toolbar-group">
-            <button id="btnCopyTSV" class="btn btn-primary" style="padding: 12px 22px;">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+            <button id="btnUploadBoardToSheets" class="btn btn-primary" style="padding: 12px 22px;" onclick="uploadBoardRowsToSheets('')">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="17 8 12 3 7 8" />
+                <line x1="12" y1="3" x2="12" y2="15" />
+              </svg>
+              Subir a Google Sheets ("Asignaciones")
+            </button>
+
+            <button id="btnCopyTSV" class="btn btn-accent" style="padding: 12px 20px;">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+                <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+              </svg>
               Copiar para Google Sheets (Ctrl+V)
             </button>
 
             <button id="btnDownloadCSV" class="btn btn-secondary">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="7 10 12 15 17 10" />
+                <line x1="12" y1="15" x2="12" y2="3" />
+              </svg>
               Descargar CSV
             </button>
 
             <button id="btnAddRow" class="btn btn-secondary">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="12" y1="5" x2="12" y2="19" />
+                <line x1="5" y1="12" x2="19" y2="12" />
+              </svg>
               + Agregar Fila
             </button>
           </div>
@@ -1224,19 +1439,186 @@
 
       </div>
 
+      <!-- Formulario para Insertar Asignación Individual -->
+      <section class="glass-card">
+        <div class="card-title-bar" style="flex-wrap: wrap; gap: 10px;">
+          <h2>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 5v14" />
+              <path d="M5 12h14" />
+            </svg>
+            Insertar Asignación Individual (Hoja "Asignaciones")
+          </h2>
+          <span style="font-size: 0.8rem; color: var(--wa-text-secondary);">Solo publicadores activos de "todos" (estatus = 1)</span>
+        </div>
+
+        <form id="individualAssignmentForm" onsubmit="submitIndividualAssignment(event)">
+          <div class="form-grid" style="margin-bottom: 16px;">
+            <div class="form-group">
+              <label for="indFecha">Fecha de la reunión *</label>
+              <input type="date" id="indFecha" class="form-input" required value="{{ default_start }}">
+            </div>
+
+            <div class="form-group">
+              <label for="indNumero">Número</label>
+              <input type="number" id="indNumero" class="form-input" min="1" max="20" value="3" placeholder="Ej. 3, 4, 5...">
+            </div>
+
+            <div class="form-group">
+              <label for="indTipo">Tipo de asignación *</label>
+              <select id="indTipo" class="form-input" required onchange="onAssignmentTypeChange()">
+                <option value="Lectura de la Biblia">Lectura de la Biblia</option>
+                <option value="Discurso">Discurso</option>
+                <option value="Empiece conversaciones">Empiece conversaciones</option>
+                <option value="Haga revisitas">Haga revisitas</option>
+                <option value="Haga discípulos">Haga discípulos</option>
+                <option value="Explique sus creencias">Explique sus creencias</option>
+                <option value="Curso bíblico">Curso bíblico</option>
+                <option value="Escenificación">Escenificación</option>
+                <option value="Primera conversación">Primera conversación</option>
+                <option value="Segunda conversación">Segunda conversación</option>
+                <option value="Tercera conversación">Tercera conversación</option>
+                <option value="__custom__">Otro (escribir manualmente)</option>
+              </select>
+            </div>
+
+            <div class="form-group" id="indTipoCustomGroup" style="display: none;">
+              <label for="indTipoCustom">Nombre de asignación *</label>
+              <input type="text" id="indTipoCustom" class="form-input" placeholder="Ej. Discurso especial" oninput="updateAssistantControlState()">
+            </div>
+
+            <div class="form-group">
+              <label for="indSala">Sala *</label>
+              <select id="indSala" class="form-input" required>
+                <option value="Sala Principal">Sala Principal</option>
+                <option value="Segunda Sala">Segunda Sala</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-grid" style="margin-bottom: 16px;">
+            <div class="form-group">
+              <label for="indTitular">Publicador Titular (Activos) *</label>
+              <select id="indTitular" class="form-input" required>
+                <option value="">Cargando publicadores activos...</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>¿Tiene ayudante?</label>
+              <div style="display: flex; gap: 16px; align-items: center; height: 42px; padding: 0 12px; background: rgba(11, 20, 26, 0.8); border: 1px solid var(--border-glass); border-radius: var(--radius-sm);">
+                <label style="display: inline-flex; align-items: center; gap: 6px; text-transform: none; font-size: 0.88rem; color: #fff; cursor: pointer;">
+                  <input type="radio" name="indHasAssistant" value="no" checked onchange="updateAssistantControlState()"> No
+                </label>
+                <label style="display: inline-flex; align-items: center; gap: 6px; text-transform: none; font-size: 0.88rem; color: #fff; cursor: pointer;">
+                  <input type="radio" name="indHasAssistant" value="si" onchange="updateAssistantControlState()"> Sí (con ayudante)
+                </label>
+              </div>
+              <span id="indAssistantHint" style="font-size: 0.74rem; color: var(--wa-text-secondary);"></span>
+            </div>
+
+            <div class="form-group" id="indAyudanteGroup" style="display: none;">
+              <label for="indAyudante">Segundo Publicador / Ayudante (Activos) *</label>
+              <select id="indAyudante" class="form-input">
+                <option value="">Selecciona al ayudante...</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-grid" style="margin-bottom: 16px;">
+            <div class="form-group">
+              <label for="indComentarios">Comentarios (opcional)</label>
+              <input type="text" id="indComentarios" class="form-input" placeholder="Notas opcionales">
+            </div>
+
+            <div class="form-group">
+              <label for="indEnlace">Enlace (opcional)</label>
+              <input type="url" id="indEnlace" class="form-input" placeholder="https://...">
+            </div>
+
+            <div class="form-group" style="display: flex; align-items: flex-end;">
+              <button type="submit" id="btnSaveIndividualAssignment" class="btn btn-primary" style="height: 42px; width: 100%;">
+                Guardar en "Asignaciones"
+              </button>
+            </div>
+          </div>
+
+          <div id="indPatternPreview" style="font-size: 0.8rem; color: var(--wa-text-secondary); background: rgba(11, 20, 26, 0.55); padding: 10px 14px; border-radius: var(--radius-sm); border: 1px solid var(--border-glass);">
+            Patrón de guardado: 1 fila (<code>Es titular = Sí</code>).
+          </div>
+        </form>
+      </section>
+
+      <!-- Vista de Asignaciones Cargadas (Semana Actual) -->
+      <section class="glass-card">
+        <div class="card-title-bar" style="flex-wrap: wrap; gap: 12px;">
+          <h2>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect width="18" height="18" x="3" y="4" rx="2" ry="2" />
+              <line x1="16" x2="16" y1="2" y2="6" />
+              <line x1="8" x2="8" y1="2" y2="6" />
+              <line x1="3" x2="21" y1="10" y2="10" />
+            </svg>
+            Asignaciones Cargadas en Google Sheets
+            <span id="currentWeekBadge" class="badge-live" style="font-size: 0.72rem;">Semana actual</span>
+          </h2>
+          <div class="toolbar-group">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="loadCurrentAssignments()">Recargar Lista</button>
+          </div>
+        </div>
+
+        <div class="filter-bar">
+          <div class="filter-tabs" id="assignmentsScopeTabs">
+            <button type="button" class="filter-tab active" data-asig-scope="current_week">Semana Actual</button>
+            <button type="button" class="filter-tab" data-asig-scope="upcoming">Próximas</button>
+            <button type="button" class="filter-tab" data-asig-scope="all">Todas</button>
+          </div>
+          <input type="text" id="assignmentsSearchInput" class="form-input" placeholder="Buscar por nombre, asignación o sala..." style="min-width: 260px;">
+        </div>
+
+        <div class="table-container" style="max-height: 460px; overflow-y: auto; margin-bottom: 0;">
+          <table class="styled-table">
+            <thead>
+              <tr>
+                <th>Fecha</th>
+                <th>Asignación</th>
+                <th>Nombre</th>
+                <th>Presentó</th>
+                <th>Es titular</th>
+                <th>Sala</th>
+                <th>Titulo en el Programa</th>
+                <th>¿Quién cubre?</th>
+                <th>Comentarios</th>
+              </tr>
+            </thead>
+            <tbody id="loadedAssignmentsBody">
+              <tr>
+                <td colspan="9" style="text-align: center; padding: 30px; color: var(--wa-text-secondary);">
+                  Cargando asignaciones de la semana actual...
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
     </div>
 
     <!-- ==================== VISTA 2: RECORDATORIOS WHATSAPP ==================== -->
     <div id="viewReminders" class="view-panel">
-      
+
       <!-- Config Card -->
       <section class="glass-card">
         <div class="card-title-bar">
           <h2>
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2z"/></svg>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+              <path
+                d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2z" />
+            </svg>
             Filtro de Fechas y Agenda
           </h2>
-          <span style="font-size: 0.8rem; color: var(--wa-text-secondary);">Lectura en tiempo real de Google Sheets</span>
+          <span style="font-size: 0.8rem; color: var(--wa-text-secondary);">Lectura en tiempo real de Google
+            Sheets</span>
         </div>
 
         <div class="form-grid">
@@ -1257,7 +1639,12 @@
 
           <div class="form-group">
             <button id="btnLoad" class="btn btn-primary" style="height: 42px;">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 21h5v-5"/></svg>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                <path d="M3 3v5h5" />
+                <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+                <path d="M16 21h5v-5" />
+              </svg>
               Cargar Asignaciones
             </button>
           </div>
@@ -1288,7 +1675,9 @@
       <div id="auditBox" class="audit-box">
         <div class="audit-header">
           <div class="audit-title">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M20 6 9 17l-5-5" />
+            </svg>
             Auditoría de Emparejamiento Inteligente (Fuzzy Matching)
           </div>
           <span id="auditCount" style="font-size: 0.75rem; color: var(--wa-text-secondary);"></span>
@@ -1306,7 +1695,9 @@
         </div>
 
         <button id="btnSendAll" class="btn btn-primary" style="display: none;">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z" />
+          </svg>
           Enviar Todos los Recordatorios
         </button>
       </div>
@@ -1314,11 +1705,199 @@
       <!-- Cards Grid -->
       <div id="cardsGrid" class="cards-grid">
         <div class="empty-state">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <rect width="18" height="18" x="3" y="4" rx="2" ry="2" />
+            <line x1="16" x2="16" y1="2" y2="6" />
+            <line x1="8" x2="8" y1="2" y2="6" />
+            <line x1="3" x2="21" y1="10" y2="10" />
+          </svg>
           <h3>No hay asignaciones cargadas</h3>
           <p>Haz clic en "Cargar Asignaciones" para descargar los datos de Google Sheets.</p>
         </div>
       </div>
+
+    </div>
+
+    <!-- ==================== VISTA 3: AGENDA DE PUBLICADORES ('todos') ==================== -->
+    <div id="viewAgenda" class="view-panel">
+
+      <!-- Estadísticas de Agenda -->
+      <div class="stats-row">
+        <div class="stat-card blue">
+          <span class="label">Total en 'todos'</span>
+          <span id="agendaStatTotal" class="val">0</span>
+        </div>
+        <div class="stat-card green">
+          <span class="label">Activos (Estatus 1)</span>
+          <span id="agendaStatActive" class="val">0</span>
+        </div>
+        <div class="stat-card amber">
+          <span class="label">Inactivos (Estatus 0)</span>
+          <span id="agendaStatInactive" class="val">0</span>
+        </div>
+        <div class="stat-card purple">
+          <span class="label">Hnos. / Hnas.</span>
+          <span id="agendaStatGender" class="val" style="font-size: 1.3rem;">0 / 0</span>
+        </div>
+      </div>
+
+      <!-- Tarjeta de Subida Masiva (Excel / CSV) -->
+      <section class="glass-card">
+        <div class="card-title-bar" style="flex-wrap: wrap; gap: 10px;">
+          <h2>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+              <polyline points="14 2 14 8 20 8" />
+              <path d="M8 13h2" />
+              <path d="M8 17h2" />
+              <path d="M14 13h2" />
+              <path d="M14 17h2" />
+            </svg>
+            Subir Agenda desde Excel o CSV (Hoja "todos")
+          </h2>
+          <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+            <button type="button" id="btnWriteStatus" class="write-badge readonly" onclick="openSheetsConfigModal()">
+              <span id="writeStatusText">Verificando escritura...</span>
+            </button>
+            <a href="/api/agenda/template?format=xlsx" class="btn btn-secondary btn-sm">Plantilla .xlsx</a>
+            <a href="/api/agenda/template?format=csv" class="btn btn-secondary btn-sm">Plantilla .csv</a>
+          </div>
+        </div>
+
+        <!-- Instrucciones obligatorias -->
+        <div class="callout-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10" />
+            <line x1="12" y1="16" x2="12" y2="12" />
+            <line x1="12" y1="8" x2="12.01" y2="8" />
+          </svg>
+          <div>
+            <h4>Instrucciones importantes antes de subir tu archivo:</h4>
+            <p>
+              • Asegúrate de que las <strong>únicas columnas</strong> de tu archivo sean:
+              <strong><code>nombre</code></strong> (obligatorio),
+              <strong><code>telefono</code></strong> (obligatorio) y
+              <strong><code>genero</code></strong> (opcional, valores permitidos: <code>Hno.</code> o
+              <code>Hna.</code>).<br>
+              • <strong>No incluyas</strong> las columnas <code>id_todos</code> ni <code>estatus</code>: el sistema
+              genera el ID automáticamente y asigna por defecto <strong>estatus = 1 (Activo)</strong>.<br>
+              • Los registros se subirán a la hoja <strong><code>"todos"</code></strong> de tu Google Sheets. Formatos
+              soportados: <code>.xlsx</code>, <code>.xls</code>, <code>.xlsm</code>, <code>.xlsb</code>,
+              <code>.xltx</code>, <code>.ods</code> y <code>.csv</code>.
+            </p>
+          </div>
+        </div>
+
+        <!-- Aviso dinámico si ya existen datos en 'todos' -->
+        <div id="agendaExistingNotice" class="callout-box warning" style="display: none;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+            <line x1="12" y1="9" x2="12" y2="13" />
+            <line x1="12" y1="17" x2="12.01" y2="17" />
+          </svg>
+          <div>
+            <h4>Ya existen datos en la agenda ("todos")</h4>
+            <p id="agendaExistingNoticeText">
+              Actualmente hay registros guardados en la hoja <strong>"todos"</strong>. Si subes un nuevo archivo, el
+              sistema te preguntará si deseas <strong>sobreescribir</strong> los datos actuales o <strong>agregarlos al
+                final (append)</strong>.
+            </p>
+          </div>
+        </div>
+
+        <div class="dropzone-container" id="agendaDropzone" onclick="document.getElementById('agendaFileInput').click()"
+          style="padding: 26px 20px;">
+          <input type="file" id="agendaFileInput" accept=".xlsx,.xls,.xlsm,.xlsb,.xltx,.xltm,.ods,.csv"
+            style="display: none;">
+          <div class="dropzone-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="17 8 12 3 7 8" />
+              <line x1="12" y1="3" x2="12" y2="15" />
+            </svg>
+          </div>
+          <div class="dropzone-text">
+            <h3>Arrastra aquí tu archivo Excel o CSV de publicadores</h3>
+            <p>Columnas requeridas: nombre, telefono y (opcional) genero (Hno. / Hna.)</p>
+          </div>
+          <div class="file-badge-preview" id="agendaFileBadge">
+            <span id="agendaFileName">agenda.xlsx</span>
+            <span id="agendaFileSize" style="color: var(--wa-text-muted); font-size: 0.75rem;"></span>
+          </div>
+        </div>
+
+        <div
+          style="display: flex; justify-content: space-between; align-items: center; margin-top: 16px; flex-wrap: wrap; gap: 12px;">
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <label style="font-size: 0.8rem; color: var(--wa-text-secondary);">ID Google Sheets:</label>
+            <input type="text" id="agendaSheetId" class="form-input" style="width: 320px; font-size: 0.8rem;"
+              value="{{ default_sheet_id }}">
+          </div>
+          <button id="btnUploadAgenda" class="btn btn-primary">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="17 8 12 3 7 8" />
+              <line x1="12" y1="3" x2="12" y2="15" />
+            </svg>
+            <span>Subir Archivo a "todos"</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Tabla y Gestión de Publicadores -->
+      <section class="glass-card">
+        <div class="card-title-bar" style="flex-wrap: wrap; gap: 12px;">
+          <h2>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+              <circle cx="9" cy="7" r="4" />
+              <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+              <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+            </svg>
+            Directorio de Publicadores ("todos")
+          </h2>
+          <div class="toolbar-group">
+            <button id="btnNewPublisher" class="btn btn-primary btn-sm" onclick="openPublisherModal('create')">
+              + Nuevo Publicador
+            </button>
+            <button id="btnRefreshAgenda" class="btn btn-secondary btn-sm" onclick="loadAgendaData()">
+              Recargar Agenda
+            </button>
+          </div>
+        </div>
+
+        <div class="filter-bar">
+          <div class="filter-tabs" id="agendaStatusTabs">
+            <button class="filter-tab active" data-agenda-filter="all">Todos</button>
+            <button class="filter-tab" data-agenda-filter="1">Activos (1)</button>
+            <button class="filter-tab" data-agenda-filter="0">Inactivos (0)</button>
+          </div>
+          <input type="text" id="agendaSearchInput" class="form-input" placeholder="Buscar por nombre, teléfono o ID..."
+            style="min-width: 260px;">
+        </div>
+
+        <div class="table-container" style="max-height: 560px; overflow-y: auto; margin-bottom: 0;">
+          <table class="styled-table">
+            <thead>
+              <tr>
+                <th>id_todos</th>
+                <th>nombre</th>
+                <th>telefono</th>
+                <th>estatus</th>
+                <th>género</th>
+                <th style="text-align: right;">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="agendaTableBody">
+              <tr>
+                <td colspan="6" style="text-align: center; padding: 36px; color: var(--wa-text-secondary);">
+                  Cargando publicadores de la hoja "todos"...
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
 
     </div>
 
@@ -1336,7 +1915,10 @@
       </div>
       <div class="modal-footer">
         <button id="modalCopy" class="btn btn-secondary">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+            <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+          </svg>
           Copiar Texto
         </button>
         <a id="modalOpenWA" class="btn btn-primary" target="_blank" rel="noopener noreferrer">
@@ -1346,17 +1928,265 @@
     </div>
   </div>
 
+  <!-- Modal Reutilizable: Crear / Editar Publicador -->
+  <div id="publisherModal" class="modal-backdrop">
+    <div class="modal-container" style="max-width: 500px;">
+      <div class="modal-header">
+        <h3 id="publisherModalTitle">Nuevo Publicador</h3>
+        <button type="button" class="modal-close" onclick="closeModal('publisherModal')">&times;</button>
+      </div>
+      <form id="publisherForm" onsubmit="submitPublisherForm(event)">
+        <div class="modal-body">
+          <div class="modal-form-grid">
+            <div class="form-group" id="pubIdGroup" style="display: none;">
+              <label for="pubIdDisplay">ID (id_todos — no editable)</label>
+              <input type="text" id="pubIdDisplay" class="form-input" disabled
+                style="opacity: 0.7; cursor: not-allowed;">
+            </div>
+            <div class="form-group">
+              <label for="pubNombre">Nombre completo *</label>
+              <input type="text" id="pubNombre" class="form-input" required
+                placeholder="Ej. Jesus Israel Gonzalez Garcia">
+            </div>
+            <div class="form-group">
+              <label for="pubTelefono">Teléfono *</label>
+              <input type="text" id="pubTelefono" class="form-input" required placeholder="Ej. 2215294590">
+            </div>
+            <div class="form-group">
+              <label for="pubGenero">Género (opcional)</label>
+              <select id="pubGenero" class="form-input">
+                <option value="">-- Sin especificar --</option>
+                <option value="Hno.">Hno.</option>
+                <option value="Hna.">Hna.</option>
+              </select>
+            </div>
+            <div class="form-group" id="pubEstatusGroup" style="display: none;">
+              <label for="pubEstatus">Estatus</label>
+              <select id="pubEstatus" class="form-input">
+                <option value="1">1 — Activo</option>
+                <option value="0">0 — Inactivo</option>
+              </select>
+            </div>
+            <p id="pubCreateHint" style="font-size: 0.78rem; color: var(--wa-text-secondary);">
+              El <code>id_todos</code> se asignará automáticamente y el estatus inicial será <strong>1
+                (Activo)</strong>.
+            </p>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('publisherModal')">Cancelar</button>
+          <button type="submit" id="btnSavePublisher" class="btn btn-primary">Guardar Publicador</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Confirmar Posible Duplicado (Formulario) -->
+  <div id="similarConfirmModal" class="modal-backdrop">
+    <div class="modal-container" style="max-width: 560px;">
+      <div class="modal-header">
+        <h3>Posible registro duplicado detectado</h3>
+        <button type="button" class="modal-close" onclick="closeModal('similarConfirmModal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p id="similarConfirmMsg" style="font-size: 0.92rem; color: var(--wa-text-primary); margin-bottom: 10px;"></p>
+        <div id="similarMatchesList" class="similar-list"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('similarConfirmModal')">Cancelar /
+          Corregir</button>
+        <button type="button" id="btnForceSavePublisher" class="btn btn-warning">Sí, añadir de todas formas</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Elegir Sobreescribir o Append (Subida de Archivo) -->
+  <div id="uploadModeModal" class="modal-backdrop">
+    <div class="modal-container" style="max-width: 540px;">
+      <div class="modal-header">
+        <h3>La agenda "todos" ya contiene datos</h3>
+        <button type="button" class="modal-close" onclick="closeModal('uploadModeModal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p id="uploadModeMsg" style="font-size: 0.92rem; margin-bottom: 14px;"></p>
+        <div class="callout-box warning" style="margin-bottom: 0;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10" />
+            <line x1="12" y1="8" x2="12" y2="12" />
+            <line x1="12" y1="16" x2="12.01" y2="16" />
+          </svg>
+          <div>
+            <h4>Elige cómo subir el archivo:</h4>
+            <p>
+              • <strong>Agregar al final (Append):</strong> Conserva los registros actuales y agrega los nuevos con IDs
+              consecutivos (se verificará si hay nombres similares).<br>
+              • <strong>Sobreescribir todo:</strong> Reemplaza completamente la hoja <code>"todos"</code> con el nuevo
+              archivo reiniciando los IDs desde <code>1</code>.
+            </p>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer" style="flex-wrap: wrap;">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('uploadModeModal')">Cancelar</button>
+        <button type="button" class="btn btn-danger" onclick="continueUploadWithMode('overwrite')">Sobreescribir
+          todo</button>
+        <button type="button" class="btn btn-primary" onclick="continueUploadWithMode('append')">Agregar al final
+          (Append)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Resolver Duplicados (Nombre / Teléfono) en Subida Masiva -->
+  <div id="uploadSimilarModal" class="modal-backdrop">
+    <div class="modal-container" style="max-width: 720px;">
+      <div class="modal-header">
+        <h3>Posibles duplicados encontrados en el archivo</h3>
+        <button type="button" class="modal-close" onclick="closeModal('uploadSimilarModal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p id="uploadSimilarSummary" style="font-size: 0.9rem; margin-bottom: 12px;"></p>
+        <div style="display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap;">
+          <button type="button" class="btn btn-secondary btn-sm" onclick="toggleAllUploadConflicts(true)">Añadir todos
+            de todas formas</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="toggleAllUploadConflicts(false)">Omitir los
+            parecidos</button>
+        </div>
+        <div id="uploadConflictsList" style="max-height: 360px; overflow-y: auto;"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('uploadSimilarModal')">Cancelar</button>
+        <button type="button" id="btnCommitUploadResolved" class="btn btn-primary"
+          onclick="commitResolvedUpload()">Confirmar y Subir a "todos"</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Confirmar Desactivación / Reactivación -->
+  <div id="statusModal" class="modal-backdrop">
+    <div class="modal-container" style="max-width: 460px;">
+      <div class="modal-header">
+        <h3 id="statusModalTitle">Desactivar Publicador</h3>
+        <button type="button" class="modal-close" onclick="closeModal('statusModal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p id="statusModalMsg" style="font-size: 0.92rem; line-height: 1.5;"></p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('statusModal')">Cancelar</button>
+        <button type="button" id="btnConfirmStatusChange" class="btn btn-warning">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Confirmar Eliminación Permanente -->
+  <div id="deletePublisherModal" class="modal-backdrop">
+    <div class="modal-container" style="max-width: 460px;">
+      <div class="modal-header">
+        <h3>Eliminar Publicador</h3>
+        <button type="button" class="modal-close" onclick="closeModal('deletePublisherModal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p id="deleteModalMsg" style="font-size: 0.92rem; line-height: 1.5;"></p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('deletePublisherModal')">Cancelar</button>
+        <button type="button" id="btnConfirmDeletePublisher" class="btn btn-danger">Eliminar definitivamente</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Elegir Append o Sobreescribir al subir Asignaciones desde PDF/Foto -->
+  <div id="assignmentsUploadModeModal" class="modal-backdrop">
+    <div class="modal-container" style="max-width: 540px;">
+      <div class="modal-header">
+        <h3>La hoja "Asignaciones" ya contiene datos</h3>
+        <button type="button" class="modal-close" onclick="closeModal('assignmentsUploadModeModal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p id="assignmentsUploadModeMsg" style="font-size: 0.92rem; margin-bottom: 14px;"></p>
+        <div class="callout-box warning" style="margin-bottom: 0;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10" />
+            <line x1="12" y1="8" x2="12" y2="12" />
+            <line x1="12" y1="16" x2="12.01" y2="16" />
+          </svg>
+          <div>
+            <h4>Elige cómo guardar las asignaciones:</h4>
+            <p>
+              • <strong>Agregar al final (Append — por defecto):</strong> Conserva los registros existentes en <code>"Asignaciones"</code> y añade los nuevos al final.<br>
+              • <strong>Sobreescribir todo:</strong> Borra el contenido actual de <code>"Asignaciones"</code> y deja únicamente las filas nuevas.
+            </p>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer" style="flex-wrap: wrap;">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('assignmentsUploadModeModal')">Cancelar</button>
+        <button type="button" class="btn btn-danger" onclick="confirmAssignmentsUploadMode('overwrite')">Sobreescribir todo</button>
+        <button type="button" class="btn btn-primary" onclick="confirmAssignmentsUploadMode('append')">Agregar al final (Append)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Configurar Escritura en Google Sheets -->
+  <div id="sheetsConfigModal" class="modal-backdrop">
+    <div class="modal-container" style="max-width: 680px;">
+      <div class="modal-header">
+        <h3>Conexión de Escritura con Google Sheets</h3>
+        <button type="button" class="modal-close" onclick="closeModal('sheetsConfigModal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p id="sheetsConfigCurrentStatus" style="font-size: 0.88rem; margin-bottom: 12px;"></p>
+        <div class="callout-box" style="margin-bottom: 14px;">
+          <div>
+            <h4>Opción A (Más rápida): Conectar mediante Google Apps Script</h4>
+            <p>
+              1. En tu Google Sheets abre <strong>Extensiones → Apps Script</strong>.<br>
+              2. Pega el siguiente código, guárdalo y haz clic en <strong>Implementar → Nueva implementación →
+                Aplicación web</strong> (Ejecutar como: <em>Yo</em>, Quién tiene acceso: <em>Cualquier
+                usuario</em>).<br>
+              3. Copia la URL generada y pégala abajo:
+            </p>
+          </div>
+        </div>
+        <pre id="appsScriptCodeBlock" class="code-snippet"></pre>
+        <div style="display: flex; gap: 8px; margin-bottom: 16px;">
+          <button type="button" class="btn btn-secondary btn-sm" onclick="copyAppsScriptCode()">Copiar código Apps
+            Script</button>
+        </div>
+        <div class="form-group">
+          <label for="appsScriptUrlInput">URL de Google Apps Script Web App</label>
+          <input type="url" id="appsScriptUrlInput" class="form-input"
+            placeholder="https://script.google.com/macros/s/.../exec">
+        </div>
+        <p style="font-size: 0.78rem; color: var(--wa-text-secondary); margin-top: 10px;">
+          <strong>Opción B (Cuenta de Servicio):</strong> También puedes colocar tu archivo
+          <code>credentials.json</code> de Google Cloud en la carpeta <code>scripts/</code> y compartir la hoja de
+          cálculo como <em>Editor</em> con el correo de esa cuenta de servicio.
+        </p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('sheetsConfigModal')">Cerrar</button>
+        <button type="button" class="btn btn-primary" onclick="saveAppsScriptUrl()">Guardar URL</button>
+      </div>
+    </div>
+  </div>
+
 
 
   <!-- Progress Overlay -->
   <div id="progressBanner" class="progress-banner">
-    <div style="font-weight: 600; margin-bottom: 6px; color: var(--wa-green);" id="progressTitle">Enviando recordatorios...</div>
-    <div style="font-size: 0.85rem; color: var(--wa-text-secondary); margin-bottom: 8px;" id="progressText">Iniciando...</div>
+    <div style="font-weight: 600; margin-bottom: 6px; color: var(--wa-green);" id="progressTitle">Enviando
+      recordatorios...</div>
+    <div style="font-size: 0.85rem; color: var(--wa-text-secondary); margin-bottom: 8px;" id="progressText">Iniciando...
+    </div>
   </div>
 
   <!-- Toast -->
   <div id="toast" class="toast">
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" style="color: var(--wa-green);"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" style="color: var(--wa-green);">
+      <path
+        d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z" />
+    </svg>
     <span id="toastMsg">Mensaje copiado</span>
   </div>
 
@@ -1375,27 +2205,41 @@
       setTimeout(() => toast.classList.remove('show'), 3500);
     }
 
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.add('show');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('show');
+    }
+
     // Navegación de pestañas principales
     function switchNav(tab) {
-      const tabImport = document.getElementById('navTabImport');
-      const tabReminders = document.getElementById('navTabReminders');
-      const viewImport = document.getElementById('viewImport');
-      const viewReminders = document.getElementById('viewReminders');
+      const tabs = {
+        import: { nav: 'navTabImport', view: 'viewImport' },
+        reminders: { nav: 'navTabReminders', view: 'viewReminders' },
+        agenda: { nav: 'navTabAgenda', view: 'viewAgenda' },
+      };
 
-      if (tab === 'import') {
-        tabImport.classList.add('active');
-        tabReminders.classList.remove('active');
-        viewImport.classList.add('active');
-        viewReminders.classList.remove('active');
-      } else {
-        tabImport.classList.remove('active');
-        tabReminders.classList.add('active');
-        viewImport.classList.remove('active');
-        viewReminders.classList.add('active');
-        // Si no se han cargado las asignaciones de recordatorios, intentar cargar automáticamente
-        if (!currentItems.length) {
-          document.getElementById('btnLoad').click();
-        }
+      Object.entries(tabs).forEach(([key, ids]) => {
+        document.getElementById(ids.nav).classList.toggle('active', key === tab);
+        document.getElementById(ids.view).classList.toggle('active', key === tab);
+      });
+
+      if (tab === 'reminders' && !currentItems.length) {
+        document.getElementById('btnLoad').click();
+      }
+      if (tab === 'agenda' && !agendaLoadedOnce) {
+        loadAgendaData();
       }
     }
 
@@ -1839,9 +2683,9 @@
                 ${item.nombre_original !== item.destinatario_nombre ? `<div class="assignee-orig">Anotado como: "${item.nombre_original}"</div>` : ''}
 
                 <div class="phone-tag ${item.tel_valido ? 'valid' : 'invalid'}">
-                  ${item.tel_valido ? 
-                    `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M6.62 10.79a15.053 15.053 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.46.57 3.58a1 1 0 0 1-.25 1.01l-2.2 2.2z"/></svg> +52 ${item.destinatario_tel}` : 
-                    `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg> Teléfono no registrado`}
+                  ${item.tel_valido ?
+            `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M6.62 10.79a15.053 15.053 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.46.57 3.58a1 1 0 0 1-.25 1.01l-2.2 2.2z"/></svg> +52 ${item.destinatario_tel}` :
+            `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg> Teléfono no registrado`}
                 </div>
               </div>
             </div>
@@ -1967,6 +2811,814 @@
       progressBanner.style.display = 'none';
       showToast('🎉 ¡Todos los mensajes han sido enviados!');
     });
+
+    // ==========================================
+    // LÓGICA DE AGENDA DE PUBLICADORES ('todos')
+    // ==========================================
+    let agendaRecords = [];
+    let agendaLoadedOnce = false;
+    let agendaStatusFilter = 'all';
+    let selectedAgendaFile = null;
+    let pendingUploadMode = '';
+    let pendingUploadRows = [];
+    let editingPublisherId = null;
+    let pendingPublisherPayload = null;
+    let cachedAppsScriptTemplate = '';
+
+    const agendaDropzone = document.getElementById('agendaDropzone');
+    const agendaFileInput = document.getElementById('agendaFileInput');
+    const agendaFileBadge = document.getElementById('agendaFileBadge');
+
+    agendaDropzone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      agendaDropzone.classList.add('dragover');
+    });
+    agendaDropzone.addEventListener('dragleave', () => {
+      agendaDropzone.classList.remove('dragover');
+    });
+    agendaDropzone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      agendaDropzone.classList.remove('dragover');
+      if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+        handleAgendaFile(e.dataTransfer.files[0]);
+      }
+    });
+    agendaFileInput.addEventListener('change', (e) => {
+      if (e.target.files && e.target.files.length > 0) {
+        handleAgendaFile(e.target.files[0]);
+      }
+    });
+
+    function handleAgendaFile(file) {
+      selectedAgendaFile = file;
+      document.getElementById('agendaFileName').textContent = file.name;
+      document.getElementById('agendaFileSize').textContent = `(${(file.size / 1024).toFixed(1)} KB)`;
+      agendaFileBadge.style.display = 'inline-flex';
+    }
+
+    function getAgendaSheetId() {
+      return document.getElementById('agendaSheetId').value.trim() || "{{ default_sheet_id }}";
+    }
+
+    function updateWriteStatusUI(writeStatus) {
+      const badge = document.getElementById('btnWriteStatus');
+      const text = document.getElementById('writeStatusText');
+      if (writeStatus && writeStatus.configured) {
+        badge.className = 'write-badge connected';
+        text.textContent = writeStatus.mode === 'service_account'
+          ? 'Google Sheets: Escritura activa (Service Account)'
+          : 'Google Sheets: Escritura activa (Apps Script)';
+      } else {
+        badge.className = 'write-badge readonly';
+        text.textContent = 'Google Sheets: Solo lectura (Configurar guardado)';
+      }
+    }
+
+    async function loadAgendaData() {
+      const tbody = document.getElementById('agendaTableBody');
+      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:30px; color:var(--wa-text-secondary);">Cargando registros de 'todos'...</td></tr>`;
+      try {
+        const res = await fetch(`/api/agenda?sheet_id=${encodeURIComponent(getAgendaSheetId())}`);
+        const json = await res.json();
+        if (!json.success) throw new Error(json.error);
+
+        agendaRecords = json.records || [];
+        agendaLoadedOnce = true;
+        updateWriteStatusUI(json.write_status);
+        renderAgendaStats();
+        renderAgendaTable();
+        loadOfficialNames();
+        loadActivePublishersForForm();
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:30px; color:var(--accent-red);">Error al cargar agenda: ${escapeHtml(err.message)}</td></tr>`;
+      }
+    }
+
+    function renderAgendaStats() {
+      const total = agendaRecords.length;
+      const active = agendaRecords.filter(r => String(r.estatus) === '1').length;
+      const inactive = total - active;
+      const hnos = agendaRecords.filter(r => (r['género'] || '').toLowerCase().includes('hno')).length;
+      const hnas = agendaRecords.filter(r => (r['género'] || '').toLowerCase().includes('hna')).length;
+
+      document.getElementById('agendaStatTotal').textContent = total;
+      document.getElementById('agendaStatActive').textContent = active;
+      document.getElementById('agendaStatInactive').textContent = inactive;
+      document.getElementById('agendaStatGender').textContent = `${hnos} / ${hnas}`;
+
+      const notice = document.getElementById('agendaExistingNotice');
+      const noticeText = document.getElementById('agendaExistingNoticeText');
+      if (total > 0) {
+        notice.style.display = 'flex';
+        noticeText.innerHTML = `Actualmente hay <strong>${total} publicadores</strong> guardados en la hoja <strong>"todos"</strong>. Si subes un nuevo archivo, el sistema te preguntará si deseas <strong>sobreescribir</strong> los datos actuales o <strong>agregarlos al final (append)</strong>.`;
+      } else {
+        notice.style.display = 'none';
+      }
+    }
+
+    function renderAgendaTable() {
+      const tbody = document.getElementById('agendaTableBody');
+      const search = (document.getElementById('agendaSearchInput').value || '').trim().toLowerCase();
+
+      const filtered = agendaRecords.filter(r => {
+        if (agendaStatusFilter !== 'all' && String(r.estatus) !== agendaStatusFilter) return false;
+        if (!search) return true;
+        return (
+          String(r.id_todos).includes(search) ||
+          (r.nombre || '').toLowerCase().includes(search) ||
+          (r.telefono || '').toLowerCase().includes(search) ||
+          (r['género'] || '').toLowerCase().includes(search)
+        );
+      });
+
+      filtered.sort((a, b) =>
+        (a.nombre || '').localeCompare(b.nombre || '', 'es', { sensitivity: 'base' })
+      );
+
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:30px; color:var(--wa-text-secondary);">No hay publicadores que coincidan con el filtro.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(r => {
+        const isActive = String(r.estatus) === '1';
+        return `
+          <tr class="${isActive ? '' : 'row-inactive'}">
+            <td style="font-weight:700; color:var(--wa-text-secondary);">#${escapeHtml(r.id_todos)}</td>
+            <td style="font-weight:600; color:#fff;">${escapeHtml(r.nombre)}</td>
+            <td>${r.telefono ? escapeHtml(r.telefono) : '<span style="color:var(--accent-amber);">Sin teléfono</span>'}</td>
+            <td>
+              <span class="pill-badge ${isActive ? 'active-status' : 'inactive'}">
+                ${isActive ? '1 • Activo' : '0 • Inactivo'}
+              </span>
+            </td>
+            <td>${r['género'] ? escapeHtml(r['género']) : '<span style="color:var(--wa-text-muted);">—</span>'}</td>
+            <td style="text-align: right;">
+              <div class="action-btns-inline">
+                <button type="button" class="btn btn-secondary btn-sm" onclick="openPublisherModal('edit', ${Number(r.id_todos)})">Editar</button>
+                <button type="button" class="btn btn-warning btn-sm" onclick="openStatusModal(${Number(r.id_todos)})">
+                  ${isActive ? 'Desactivar' : 'Reactivar'}
+                </button>
+                <button type="button" class="btn btn-danger btn-sm" onclick="openDeleteModal(${Number(r.id_todos)})">Borrar</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    document.querySelectorAll('#agendaStatusTabs .filter-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('#agendaStatusTabs .filter-tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        agendaStatusFilter = tab.getAttribute('data-agenda-filter');
+        renderAgendaTable();
+      });
+    });
+    document.getElementById('agendaSearchInput').addEventListener('input', renderAgendaTable);
+
+    // ---- Subida de Archivo Excel / CSV ----
+    document.getElementById('btnUploadAgenda').addEventListener('click', () => startAgendaUpload(''));
+
+    async function startAgendaUpload(mode) {
+      if (!selectedAgendaFile) {
+        alert('Por favor selecciona o arrastra un archivo Excel o CSV.');
+        return;
+      }
+
+      const btn = document.getElementById('btnUploadAgenda');
+      const origHTML = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = `<span class="spinner"></span> <span>Analizando archivo...</span>`;
+
+      try {
+        const formData = new FormData();
+        formData.append('file', selectedAgendaFile);
+        formData.append('sheet_id', getAgendaSheetId());
+        if (mode) formData.append('mode', mode);
+        formData.append('auto_commit', 'true');
+
+        const res = await fetch('/api/agenda/upload/analyze', { method: 'POST', body: formData });
+        const json = await res.json();
+        if (!json.success) {
+          if (json.code === 'NO_WRITE_CREDENTIALS') {
+            openSheetsConfigModal();
+          }
+          throw new Error(json.error);
+        }
+
+        if (json.step === 'choose_mode') {
+          document.getElementById('uploadModeMsg').innerHTML =
+            `La hoja <strong>"todos"</strong> ya tiene <strong>${json.existing_count}</strong> registros y tu archivo contiene <strong>${json.parsed_count}</strong> publicadores nuevos.`;
+          openModal('uploadModeModal');
+          return;
+        }
+
+        if (json.step === 'resolve_similar') {
+          pendingUploadMode = json.mode;
+          pendingUploadRows = json.rows || [];
+          renderUploadConflictsModal(json);
+          openModal('uploadSimilarModal');
+          return;
+        }
+
+        if (json.step === 'committed') {
+          showToast(`✅ Agenda actualizada (${json.data.inserted} registros en modo ${json.data.mode}).`);
+          await loadAgendaData();
+        }
+      } catch (err) {
+        alert('Error al subir archivo: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = origHTML;
+      }
+    }
+
+    function continueUploadWithMode(mode) {
+      closeModal('uploadModeModal');
+      startAgendaUpload(mode);
+    }
+
+    function renderUploadConflictsModal(json) {
+      document.getElementById('uploadSimilarSummary').innerHTML =
+        `Se detectaron <strong>${json.conflict_count}</strong> registros con nombres parecidos o teléfonos repetidos respecto a la agenda (o dentro del mismo archivo). Elige cuáles deseas añadir de todas formas:`;
+
+      const container = document.getElementById('uploadConflictsList');
+      container.innerHTML = (json.rows || []).map((row, idx) => {
+        if (!row.has_conflict) {
+          return `
+            <div class="conflict-card" style="border-color: var(--border-glass); opacity: 0.85;">
+              <div class="conflict-card-header">
+                <div>
+                  <strong style="color:#fff;">${escapeHtml(row.nombre)}</strong>
+                  <span style="color:var(--wa-text-secondary); font-size:0.8rem;"> • ${escapeHtml(row.telefono)} ${row['género'] ? '• ' + escapeHtml(row['género']) : ''}</span>
+                </div>
+                <label style="font-size:0.8rem; color:var(--wa-green); display:flex; align-items:center; gap:6px;">
+                  <input type="checkbox" class="upload-row-check" data-idx="${idx}" checked> Añadir (sin conflicto)
+                </label>
+              </div>
+            </div>
+          `;
+        }
+        const matchesHtml = (row.similar_matches || []).map(m =>
+          `<div>• <strong style="color:var(--accent-amber);">${escapeHtml(m.reason || 'Similitud')}</strong> ➜ <strong>${escapeHtml(m.nombre)}</strong> (ID: ${escapeHtml(m.id_todos)}, Tel: ${escapeHtml(m.telefono || 'N/D')}${m.same_phone ? '' : `, Similitud: <strong>${m.similarity_pct}%</strong>`})</div>`
+        ).join('');
+
+        return `
+          <div class="conflict-card">
+            <div class="conflict-card-header">
+              <div>
+                <strong style="color:var(--accent-amber);">${escapeHtml(row.nombre)}</strong>
+                <span style="color:var(--wa-text-secondary); font-size:0.8rem;"> • ${escapeHtml(row.telefono)} ${row['género'] ? '• ' + escapeHtml(row['género']) : ''}</span>
+              </div>
+              <label style="font-size:0.82rem; color:#fff; display:flex; align-items:center; gap:6px; cursor:pointer;">
+                <input type="checkbox" class="upload-row-check conflict-check" data-idx="${idx}"> ¿Aún así lo quieres añadir?
+              </label>
+            </div>
+            <div style="font-size:0.8rem; color:var(--wa-text-secondary);">${matchesHtml}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleAllUploadConflicts(checked) {
+      document.querySelectorAll('.conflict-check').forEach(cb => { cb.checked = checked; });
+    }
+
+    async function commitResolvedUpload() {
+      const checks = Array.from(document.querySelectorAll('.upload-row-check'));
+      const selectedRows = checks
+        .filter(cb => cb.checked)
+        .map(cb => pendingUploadRows[Number(cb.getAttribute('data-idx'))])
+        .filter(Boolean);
+
+      if (!selectedRows.length) {
+        alert('Selecciona al menos un publicador para subir.');
+        return;
+      }
+
+      const btn = document.getElementById('btnCommitUploadResolved');
+      btn.disabled = true;
+      try {
+        const res = await fetch('/api/agenda/upload/commit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            sheet_id: getAgendaSheetId(),
+            mode: pendingUploadMode,
+            rows: selectedRows,
+          })
+        });
+        const json = await res.json();
+        if (!json.success) {
+          if (json.code === 'NO_WRITE_CREDENTIALS') openSheetsConfigModal();
+          throw new Error(json.error);
+        }
+        closeModal('uploadSimilarModal');
+        showToast(`✅ Se subieron ${json.data.inserted} publicadores a la hoja "todos".`);
+        await loadAgendaData();
+      } catch (err) {
+        alert('Error al guardar en la agenda: ' + err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    // ---- Modal Reutilizable Crear / Editar Publicador ----
+    function openPublisherModal(mode, idTodos = null) {
+      editingPublisherId = mode === 'edit' ? idTodos : null;
+      const isEdit = mode === 'edit';
+
+      document.getElementById('publisherModalTitle').textContent = isEdit
+        ? `Editar Publicador #${idTodos}`
+        : 'Nuevo Publicador';
+      document.getElementById('pubIdGroup').style.display = isEdit ? 'flex' : 'none';
+      document.getElementById('pubEstatusGroup').style.display = isEdit ? 'flex' : 'none';
+      document.getElementById('pubCreateHint').style.display = isEdit ? 'none' : 'block';
+      document.getElementById('btnSavePublisher').textContent = isEdit ? 'Guardar Cambios' : 'Agregar Publicador';
+
+      if (isEdit) {
+        const rec = agendaRecords.find(r => Number(r.id_todos) === Number(idTodos));
+        if (!rec) return;
+        document.getElementById('pubIdDisplay').value = rec.id_todos;
+        document.getElementById('pubNombre').value = rec.nombre || '';
+        document.getElementById('pubTelefono').value = rec.telefono || '';
+        document.getElementById('pubGenero').value = rec['género'] || '';
+        document.getElementById('pubEstatus').value = String(rec.estatus) === '0' ? '0' : '1';
+      } else {
+        document.getElementById('publisherForm').reset();
+      }
+
+      openModal('publisherModal');
+    }
+
+    async function submitPublisherForm(event, force = false) {
+      if (event) event.preventDefault();
+
+      const payload = {
+        sheet_id: getAgendaSheetId(),
+        nombre: document.getElementById('pubNombre').value.trim(),
+        telefono: document.getElementById('pubTelefono').value.trim(),
+        genero: document.getElementById('pubGenero').value,
+        estatus: editingPublisherId !== null ? document.getElementById('pubEstatus').value : '1',
+        force: force,
+      };
+      pendingPublisherPayload = payload;
+
+      const btn = document.getElementById('btnSavePublisher');
+      btn.disabled = true;
+      try {
+        const url = editingPublisherId !== null
+          ? `/api/agenda/publishers/${editingPublisherId}`
+          : '/api/agenda/publishers';
+        const method = editingPublisherId !== null ? 'PUT' : 'POST';
+
+        const res = await fetch(url, {
+          method,
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const json = await res.json();
+        if (!json.success) {
+          if (json.code === 'NO_WRITE_CREDENTIALS') openSheetsConfigModal();
+          throw new Error(json.error);
+        }
+
+        if (json.needs_confirmation) {
+          document.getElementById('similarConfirmMsg').textContent = json.message;
+          document.getElementById('similarMatchesList').innerHTML = (json.similar_matches || []).map(m => `
+            <div class="similar-item">
+              <strong>${escapeHtml(m.nombre)}</strong> (ID #${escapeHtml(m.id_todos)}) • <span style="color:var(--accent-amber);">${escapeHtml(m.reason || 'Similitud')}</span><br>
+              <span style="color:var(--wa-text-secondary);">Tel: ${escapeHtml(m.telefono || 'Sin teléfono')} • Género: ${escapeHtml(m['género'] || '—')} • Estatus: ${m.estatus === '1' ? 'Activo' : 'Inactivo'}${m.same_phone ? ' • <strong style="color:var(--accent-amber);">Teléfono coincidente</strong>' : ` • Similitud: <strong>${m.similarity_pct}%</strong>`}</span>
+            </div>
+          `).join('');
+          document.getElementById('btnForceSavePublisher').onclick = () => {
+            closeModal('similarConfirmModal');
+            submitPublisherForm(null, true);
+          };
+          openModal('similarConfirmModal');
+          return;
+        }
+
+        closeModal('publisherModal');
+        showToast(editingPublisherId !== null ? '✅ Publicador actualizado.' : '✅ Publicador agregado con estatus Activo (1).');
+        await loadAgendaData();
+      } catch (err) {
+        alert('Error: ' + err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    // ---- Modal Desactivar / Reactivar ----
+    function openStatusModal(idTodos) {
+      const rec = agendaRecords.find(r => Number(r.id_todos) === Number(idTodos));
+      if (!rec) return;
+      const isActive = String(rec.estatus) === '1';
+      const targetStatus = isActive ? '0' : '1';
+
+      document.getElementById('statusModalTitle').textContent = isActive ? 'Desactivar Publicador' : 'Reactivar Publicador';
+      document.getElementById('statusModalMsg').innerHTML = isActive
+        ? `¿Seguro que deseas desactivar a <strong>${escapeHtml(rec.nombre)}</strong> (ID #${rec.id_todos})? Su estatus cambiará a <strong>0 (Inactivo)</strong>.`
+        : `¿Deseas reactivar a <strong>${escapeHtml(rec.nombre)}</strong> (ID #${rec.id_todos})? Su estatus cambiará a <strong>1 (Activo)</strong>.`;
+
+      const btn = document.getElementById('btnConfirmStatusChange');
+      btn.textContent = isActive ? 'Desactivar (estatus = 0)' : 'Reactivar (estatus = 1)';
+      btn.className = isActive ? 'btn btn-warning' : 'btn btn-primary';
+      btn.onclick = async () => {
+        btn.disabled = true;
+        try {
+          const res = await fetch(`/api/agenda/publishers/${rec.id_todos}/status`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ sheet_id: getAgendaSheetId(), estatus: targetStatus })
+          });
+          const json = await res.json();
+          if (!json.success) {
+            if (json.code === 'NO_WRITE_CREDENTIALS') openSheetsConfigModal();
+            throw new Error(json.error);
+          }
+          closeModal('statusModal');
+          showToast(isActive ? '✅ Publicador desactivado (estatus = 0).' : '✅ Publicador reactivado (estatus = 1).');
+          await loadAgendaData();
+        } catch (err) {
+          alert('Error al cambiar estatus: ' + err.message);
+        } finally {
+          btn.disabled = false;
+        }
+      };
+
+      openModal('statusModal');
+    }
+
+    // ---- Modal Eliminar ----
+    function openDeleteModal(idTodos) {
+      const rec = agendaRecords.find(r => Number(r.id_todos) === Number(idTodos));
+      if (!rec) return;
+      document.getElementById('deleteModalMsg').innerHTML =
+        `¿Estás seguro de que deseas <strong>eliminar permanentemente</strong> a <strong>${escapeHtml(rec.nombre)}</strong> (ID #${rec.id_todos}) de la hoja <code>"todos"</code>? Esta acción no se puede deshacer.`;
+
+      const btn = document.getElementById('btnConfirmDeletePublisher');
+      btn.onclick = async () => {
+        btn.disabled = true;
+        try {
+          const res = await fetch(`/api/agenda/publishers/${rec.id_todos}?sheet_id=${encodeURIComponent(getAgendaSheetId())}`, {
+            method: 'DELETE'
+          });
+          const json = await res.json();
+          if (!json.success) {
+            if (json.code === 'NO_WRITE_CREDENTIALS') openSheetsConfigModal();
+            throw new Error(json.error);
+          }
+          closeModal('deletePublisherModal');
+          showToast('🗑️ Publicador eliminado de la agenda.');
+          await loadAgendaData();
+        } catch (err) {
+          alert('Error al eliminar publicador: ' + err.message);
+        } finally {
+          btn.disabled = false;
+        }
+      };
+
+      openModal('deletePublisherModal');
+    }
+
+    // ---- Modal Configuración Google Sheets ----
+    async function openSheetsConfigModal() {
+      try {
+        const res = await fetch('/api/agenda/write-status');
+        const json = await res.json();
+        cachedAppsScriptTemplate = json.apps_script_template || '';
+        document.getElementById('appsScriptCodeBlock').textContent = cachedAppsScriptTemplate;
+        const ws = json.write_status || {};
+        const statusEl = document.getElementById('sheetsConfigCurrentStatus');
+        if (ws.configured) {
+          statusEl.innerHTML = ws.mode === 'service_account'
+            ? `<span style="color:var(--wa-green);">✅ Conectado vía Service Account (<code>${escapeHtml(ws.service_account_email || '')}</code>). Recuerda compartir tu Google Sheet como Editor con ese correo.</span>`
+            : `<span style="color:var(--wa-green);">✅ Conectado vía Google Apps Script Web App.</span>`;
+        } else {
+          statusEl.innerHTML = `<span style="color:var(--accent-amber);">⚠️ Actualmente el sistema solo tiene acceso de lectura pública. Configura una de las siguientes opciones para guardar cambios directamente en la hoja "todos":</span>`;
+        }
+        openModal('sheetsConfigModal');
+      } catch (err) {
+        alert('Error al consultar configuración: ' + err.message);
+      }
+    }
+
+    function copyAppsScriptCode() {
+      navigator.clipboard.writeText(cachedAppsScriptTemplate);
+      showToast('📋 Código de Google Apps Script copiado.');
+    }
+
+    async function saveAppsScriptUrl() {
+      const url = document.getElementById('appsScriptUrlInput').value.trim();
+      try {
+        const res = await fetch('/api/agenda/config-apps-script', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ url })
+        });
+        const json = await res.json();
+        if (!json.success) throw new Error(json.error);
+        updateWriteStatusUI(json.write_status);
+        closeModal('sheetsConfigModal');
+        showToast('✅ Configuración de Google Apps Script guardada.');
+        loadAgendaData();
+      } catch (err) {
+        alert('Error al guardar URL: ' + err.message);
+      }
+    }
+
+    // ==========================================
+    // FORMULARIO INDIVIDUAL, SUBIDA PDF Y VISTA SEMANAL DE ASIGNACIONES
+    // ==========================================
+    let activePublishersCache = [];
+    let loadedAssignments = [];
+    let assignmentsScope = 'current_week';
+
+    function getAssignmentsSheetId() {
+      return document.getElementById('importSheetId').value.trim() || "{{ default_sheet_id }}";
+    }
+
+    async function loadActivePublishersForForm() {
+      try {
+        const res = await fetch(`/api/agenda?sheet_id=${encodeURIComponent(getAssignmentsSheetId())}&active_only=true`);
+        const json = await res.json();
+        if (!json.success) return;
+        activePublishersCache = json.records || [];
+
+        const optionsHtml = `<option value="">-- Selecciona publicador activo --</option>` +
+          activePublishersCache.map(r => `<option value="${escapeHtml(r.nombre)}">${escapeHtml(r.nombre)}${r['género'] ? ' (' + escapeHtml(r['género']) + ')' : ''}</option>`).join('');
+
+        const selTitular = document.getElementById('indTitular');
+        const selAyudante = document.getElementById('indAyudante');
+        const prevTit = selTitular.value;
+        const prevAyu = selAyudante.value;
+        selTitular.innerHTML = optionsHtml;
+        selAyudante.innerHTML = `<option value="">-- Selecciona ayudante activo --</option>` +
+          activePublishersCache.map(r => `<option value="${escapeHtml(r.nombre)}">${escapeHtml(r.nombre)}${r['género'] ? ' (' + escapeHtml(r['género']) + ')' : ''}</option>`).join('');
+        if (prevTit) selTitular.value = prevTit;
+        if (prevAyu) selAyudante.value = prevAyu;
+      } catch (err) {
+        console.warn('Error cargando publicadores activos:', err);
+      }
+    }
+
+    function getSelectedAssignmentTypeText() {
+      const sel = document.getElementById('indTipo').value;
+      if (sel === '__custom__') {
+        return document.getElementById('indTipoCustom').value.trim();
+      }
+      return sel;
+    }
+
+    function onAssignmentTypeChange() {
+      const sel = document.getElementById('indTipo').value;
+      const customGroup = document.getElementById('indTipoCustomGroup');
+      customGroup.style.display = sel === '__custom__' ? 'flex' : 'none';
+
+      const numInput = document.getElementById('indNumero');
+      if (sel === 'Lectura de la Biblia') {
+        numInput.value = '3';
+      } else if (sel === 'Empiece conversaciones' && numInput.value === '3') {
+        numInput.value = '4';
+      } else if (sel === 'Haga revisitas' && numInput.value === '3') {
+        numInput.value = '5';
+      } else if ((sel === 'Haga discípulos' || sel === 'Curso bíblico') && numInput.value === '3') {
+        numInput.value = '6';
+      }
+      updateAssistantControlState();
+    }
+
+    function updateAssistantControlState() {
+      const tipoText = getSelectedAssignmentTypeText().toLowerCase();
+      const isIndividualOnly = tipoText.includes('lectura') || tipoText.includes('discurso');
+      const radios = document.querySelectorAll('input[name="indHasAssistant"]');
+      const hint = document.getElementById('indAssistantHint');
+      const ayuGroup = document.getElementById('indAyudanteGroup');
+      const ayuSelect = document.getElementById('indAyudante');
+      const preview = document.getElementById('indPatternPreview');
+
+      if (isIndividualOnly) {
+        radios.forEach(r => {
+          r.checked = (r.value === 'no');
+          r.disabled = true;
+        });
+        hint.textContent = 'Lectura de la Biblia y Discurso solo permiten 1 publicador.';
+        ayuGroup.style.display = 'none';
+        ayuSelect.required = false;
+        ayuSelect.value = '';
+      } else {
+        radios.forEach(r => { r.disabled = false; });
+        hint.textContent = 'Elige si la asignación lleva ayudante o es individual.';
+        const selectedVal = document.querySelector('input[name="indHasAssistant"]:checked')?.value || 'no';
+        const showAyu = selectedVal === 'si';
+        ayuGroup.style.display = showAyu ? 'flex' : 'none';
+        ayuSelect.required = showAyu;
+        if (!showAyu) ayuSelect.value = '';
+      }
+
+      const hasAssistant = !isIndividualOnly && (document.querySelector('input[name="indHasAssistant"]:checked')?.value === 'si');
+      const numVal = document.getElementById('indNumero').value.trim();
+      const asigPreview = numVal && tipoText ? `${numVal} ${getSelectedAssignmentTypeText()}` : (getSelectedAssignmentTypeText() || 'Asignación');
+      preview.innerHTML = hasAssistant
+        ? `Patrón en <code>"Asignaciones"</code>: se insertarán <strong>2 filas consecutivas</strong> para <strong>${escapeHtml(asigPreview)}</strong> (Titular: <code>Sí</code> + Ayudante: <code>No</code>).`
+        : `Patrón en <code>"Asignaciones"</code>: se insertará <strong>1 fila</strong> para <strong>${escapeHtml(asigPreview)}</strong> (<code>Es titular = Sí</code>).`;
+    }
+
+    document.getElementById('indNumero').addEventListener('input', updateAssistantControlState);
+
+    async function submitIndividualAssignment(event) {
+      event.preventDefault();
+      const tipoText = getSelectedAssignmentTypeText();
+      if (!tipoText) {
+        alert('Escribe o selecciona el tipo de asignación.');
+        return;
+      }
+
+      const isIndividualOnly = tipoText.toLowerCase().includes('lectura') || tipoText.toLowerCase().includes('discurso');
+      const tieneAyudante = !isIndividualOnly && (document.querySelector('input[name="indHasAssistant"]:checked')?.value === 'si');
+      const titular = document.getElementById('indTitular').value;
+      const ayudante = document.getElementById('indAyudante').value;
+
+      if (tieneAyudante && titular === ayudante) {
+        alert('El ayudante debe ser un publicador distinto al titular.');
+        return;
+      }
+
+      const btn = document.getElementById('btnSaveIndividualAssignment');
+      const origText = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = 'Guardando...';
+
+      try {
+        const res = await fetch('/api/assignments/individual', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            sheet_id: getAssignmentsSheetId(),
+            fecha: document.getElementById('indFecha').value,
+            numero: document.getElementById('indNumero').value,
+            asignacion_tipo: tipoText,
+            sala: document.getElementById('indSala').value,
+            nombre_titular: titular,
+            tiene_ayudante: tieneAyudante,
+            nombre_ayudante: tieneAyudante ? ayudante : '',
+            comentarios: document.getElementById('indComentarios').value,
+            enlace: document.getElementById('indEnlace').value,
+          })
+        });
+        const json = await res.json();
+        if (!json.success) {
+          if (json.code === 'NO_WRITE_CREDENTIALS') openSheetsConfigModal();
+          throw new Error(json.error);
+        }
+        showToast(`✅ Asignación guardada (${json.inserted} fila${json.inserted > 1 ? 's' : ''} en "Asignaciones").`);
+        document.getElementById('indTitular').value = '';
+        document.getElementById('indAyudante').value = '';
+        document.getElementById('indComentarios').value = '';
+        document.getElementById('indEnlace').value = '';
+        await loadCurrentAssignments();
+      } catch (err) {
+        alert('Error al guardar asignación: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = origText;
+      }
+    }
+
+    // ---- Subida de tabla PDF/Foto directo a 'Asignaciones' (Append por defecto o Sobreescribir) ----
+    async function uploadBoardRowsToSheets(mode = '') {
+      if (!currentBoardRows.length) {
+        alert('No hay filas extraídas para subir.');
+        return;
+      }
+
+      const btn = document.getElementById('btnUploadBoardToSheets');
+      const origHTML = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = `<span class="spinner"></span> <span>Subiendo...</span>`;
+
+      try {
+        const res = await fetch('/api/assignments/upload', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            sheet_id: getAssignmentsSheetId(),
+            mode: mode,
+            rows: currentBoardRows,
+          })
+        });
+        const json = await res.json();
+        if (!json.success) {
+          if (json.code === 'NO_WRITE_CREDENTIALS') openSheetsConfigModal();
+          throw new Error(json.error);
+        }
+
+        if (json.step === 'choose_mode') {
+          document.getElementById('assignmentsUploadModeMsg').innerHTML =
+            `La hoja <strong>"Asignaciones"</strong> ya tiene <strong>${json.existing_count}</strong> filas y estás por subir <strong>${json.parsed_count}</strong> asignaciones nuevas.`;
+          openModal('assignmentsUploadModeModal');
+          return;
+        }
+
+        if (json.step === 'committed') {
+          showToast(`✅ Se subieron ${json.inserted} filas a "Asignaciones" (modo: ${json.mode}).`);
+          await loadCurrentAssignments();
+        }
+      } catch (err) {
+        alert('Error al subir a Asignaciones: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = origHTML;
+      }
+    }
+
+    function confirmAssignmentsUploadMode(mode) {
+      closeModal('assignmentsUploadModeModal');
+      uploadBoardRowsToSheets(mode);
+    }
+
+    // ---- Vista de Asignaciones Cargadas (Semana Actual) ----
+    async function loadCurrentAssignments() {
+      const tbody = document.getElementById('loadedAssignmentsBody');
+      tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; padding:26px; color:var(--wa-text-secondary);">Cargando asignaciones...</td></tr>`;
+      try {
+        const res = await fetch(`/api/assignments?sheet_id=${encodeURIComponent(getAssignmentsSheetId())}&scope=${encodeURIComponent(assignmentsScope)}`);
+        const json = await res.json();
+        if (!json.success) throw new Error(json.error);
+
+        loadedAssignments = json.records || [];
+        const badge = document.getElementById('currentWeekBadge');
+        if (assignmentsScope === 'current_week') {
+          badge.textContent = `Semana actual: ${json.week_label}`;
+        } else if (assignmentsScope === 'upcoming') {
+          badge.textContent = `Próximas (${json.filtered_count})`;
+        } else {
+          badge.textContent = `Todas (${json.total_in_sheet})`;
+        }
+        renderLoadedAssignmentsTable();
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; padding:26px; color:var(--accent-red);">Error al cargar asignaciones: ${escapeHtml(err.message)}</td></tr>`;
+      }
+    }
+
+    function renderLoadedAssignmentsTable() {
+      const tbody = document.getElementById('loadedAssignmentsBody');
+      const search = (document.getElementById('assignmentsSearchInput').value || '').trim().toLowerCase();
+
+      const filtered = loadedAssignments.filter(r => {
+        if (!search) return true;
+        return (
+          (r['Fecha'] || '').toLowerCase().includes(search) ||
+          (r['Asignación'] || '').toLowerCase().includes(search) ||
+          (r['Nombre'] || '').toLowerCase().includes(search) ||
+          (r['Sala'] || '').toLowerCase().includes(search)
+        );
+      });
+
+      if (!filtered.length) {
+        const emptyMsg = assignmentsScope === 'current_week'
+          ? 'No hay asignaciones cargadas para la semana actual. Puedes insertar una arriba o cambiar el filtro a "Próximas" o "Todas".'
+          : 'No hay asignaciones que coincidan con el filtro.';
+        tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; padding:30px; color:var(--wa-text-secondary);">${emptyMsg}</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(r => {
+        const isTitular = r['Es titular'] === 'Sí';
+        const isPrincipal = (r['Sala'] || '').toLowerCase().includes('principal');
+        return `
+          <tr>
+            <td>${escapeHtml(r['Fecha'])}</td>
+            <td style="font-weight:600; color:#fff;">${escapeHtml(r['Asignación'])}</td>
+            <td style="font-weight:600; color:var(--wa-green);">${escapeHtml(r['Nombre'])}</td>
+            <td>${r['Presentó'] ? escapeHtml(r['Presentó']) : '<span style="color:var(--wa-text-muted);">—</span>'}</td>
+            <td><span class="pill-badge ${isTitular ? 'si' : 'no'}">${escapeHtml(r['Es titular'])}</span></td>
+            <td><span class="pill-badge ${isPrincipal ? 'principal' : 'segunda'}">${escapeHtml(r['Sala'])}</span></td>
+            <td>${escapeHtml(r['Titulo en el Programa'])}</td>
+            <td>${r['¿Quién cubre?'] ? escapeHtml(r['¿Quién cubre?']) : '<span style="color:var(--wa-text-muted);">—</span>'}</td>
+            <td>${r['Comentarios'] ? escapeHtml(r['Comentarios']) : '<span style="color:var(--wa-text-muted);">—</span>'}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    document.querySelectorAll('#assignmentsScopeTabs .filter-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('#assignmentsScopeTabs .filter-tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        assignmentsScope = tab.getAttribute('data-asig-scope');
+        loadCurrentAssignments();
+      });
+    });
+    document.getElementById('assignmentsSearchInput').addEventListener('input', renderLoadedAssignmentsTable);
+
+    // Inicializar formulario individual y vista de semana actual al cargar la página
+    updateAssistantControlState();
+    loadActivePublishersForForm();
+    loadCurrentAssignments();
   </script>
 </body>
+
 </html>

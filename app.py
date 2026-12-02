@@ -1,10 +1,10 @@
 import base64
+import io
 import json
 import locale
 import os
 import re
 import time
-import unicodedata
 from calendar import WEDNESDAY
 from datetime import date, timedelta
 from urllib.parse import quote
@@ -13,7 +13,15 @@ import numpy as np
 import pandas as pd
 import pyautogui
 import requests
-from flask import Flask, jsonify, render_template, request
+from flask import Flask, jsonify, render_template, request, send_file
+
+import agenda_service
+import assignments_service
+from agenda_service import (
+    AgendaValidationError,
+    MissingWriteCredentialsError,
+    clean_text,
+)
 
 # Establecer configuración regional en español
 try:
@@ -45,36 +53,6 @@ CUSTOM_ALIASES = {
 
 
 # ==================== Normalización y Emparejamiento Inteligente ====================
-def clean_text(text: str) -> str:
-    """Normaliza texto: elimina acentos, signos de puntuación y expande abreviaturas comunes."""
-    if not isinstance(text, str):
-        return ''
-    text = unicodedata.normalize('NFKD', text).encode('ascii', 'ignore').decode('utf-8')
-    text = text.lower().strip()
-    abbreviations = {
-        r'\bhdez[a-z]*\.?\b': 'hernandez',
-        r'\bmtz[a-z]*\.?\b': 'martinez',
-        r'\brmrz[a-z]*\.?\b': 'ramirez',
-        r'\bglz[a-z]*\.?\b': 'gonzalez',
-        r'\bglez[a-z]*\.?\b': 'gonzalez',
-        r'\brdz[a-z]*\.?\b': 'rodriguez',
-        r'\blpz[a-z]*\.?\b': 'lopez',
-        r'\bdz[a-z]*\.?\b': 'diaz',
-        r'\bpz[a-z]*\.?\b': 'perez',
-        r'\bsnz[a-z]*\.?\b': 'sanchez',
-        r'\bgz[a-z]*\.?\b': 'gonzalez',
-        r'\bgtz[a-z]*\.?\b': 'gutierrez',
-        r'\bfls[a-z]*\.?\b': 'flores',
-        r'\bvmz[a-z]*\.?\b': 'vazquez',
-        r'\besc\.?\b': 'escobedo',
-        r'\breg\.?\b': 'regoita',
-    }
-    for pattern, repl in abbreviations.items():
-        text = re.sub(pattern, repl, text)
-    text = re.sub(r'[^a-z0-9\s]', ' ', text)
-    return ' '.join(text.split())
-
-
 def find_best_match(query: str, official_list: list, threshold: float = 0.65):
     """Encuentra el nombre oficial más cercano para un nombre dado."""
     from difflib import SequenceMatcher
@@ -146,11 +124,8 @@ def process_assignments(sheet_id=SHEET_ID_DEFAULT, start_date=None, end_date=Non
         'telefono': sup_tel or SUPERINTENDENTE_DEFAULT['telefono']
     }
 
-    url_asignaciones = f"https://docs.google.com/spreadsheets/d/{sheet_id}/gviz/tq?tqx=out:csv&sheet={SHEET_NAME_ASIGNACIONES}"
-    url_agenda = f"https://docs.google.com/spreadsheets/d/{sheet_id}/gviz/tq?tqx=out:csv&sheet={SHEET_NAME_AGENDA}"
-
-    df_asignaciones = pd.read_csv(url_asignaciones).rename(str.lower, axis='columns')
-    df_telefonos = pd.read_csv(url_agenda).rename(str.lower, axis='columns')
+    df_asignaciones = assignments_service.read_assignments_dataframe(sheet_id, SHEET_NAME_ASIGNACIONES).rename(str.lower, axis='columns')
+    df_telefonos = agenda_service.read_agenda_dataframe(sheet_id, SHEET_NAME_AGENDA).rename(str.lower, axis='columns')
 
     # Eliminar unnamed
     df_asignaciones.drop(columns=[col for col in df_asignaciones.columns if 'unnamed' in col], inplace=True, errors='ignore')
@@ -508,8 +483,7 @@ def extract_board_from_file(file_bytes: bytes, mime_type: str, sheet_id=SHEET_ID
     fecha_formateada = parse_date_to_mmddyyyy(fecha_cruda)
 
     # Descargar lista oficial de 'todos' de Google Sheets
-    url_agenda = f"https://docs.google.com/spreadsheets/d/{sheet_id}/gviz/tq?tqx=out:csv&sheet={SHEET_NAME_AGENDA}"
-    df_tel = pd.read_csv(url_agenda).rename(str.lower, axis='columns')
+    df_tel = agenda_service.read_agenda_dataframe(sheet_id, SHEET_NAME_AGENDA).rename(str.lower, axis='columns')
     official_names = [n for n in df_tel['nombre'].dropna().tolist() if n]
 
     rows = []
@@ -768,12 +742,277 @@ def api_official_names():
     """Retorna la lista de hermanos oficiales registrados en la pestaña 'todos'."""
     try:
         sheet_id = request.args.get('sheet_id', SHEET_ID_DEFAULT)
-        url_agenda = f"https://docs.google.com/spreadsheets/d/{sheet_id}/gviz/tq?tqx=out:csv&sheet={SHEET_NAME_AGENDA}"
-        df_tel = pd.read_csv(url_agenda).rename(str.lower, axis='columns')
-        names = sorted(list(set([str(n).strip() for n in df_tel['nombre'].dropna().tolist() if str(n).strip()])))
+        df_tel = agenda_service.read_agenda_dataframe(sheet_id, SHEET_NAME_AGENDA).rename(str.lower, axis='columns')
+        names = sorted(
+            list(set([str(n).strip() for n in df_tel['nombre'].dropna().tolist() if str(n).strip()])),
+            key=agenda_service.strip_accents_lower,
+        )
         return jsonify({'success': True, 'names': names})
     except Exception as e:
         return jsonify({'success': False, 'error': str(e)}), 500
+
+
+# ==================== Rutas CRUD y Carga de Agenda ('todos') ====================
+def _handle_agenda_error(exc: Exception):
+    """Formatea respuestas de error consistentes para los endpoints de la agenda."""
+    msg = str(exc).strip() or repr(exc)
+    if isinstance(exc, MissingWriteCredentialsError):
+        return jsonify({'success': False, 'code': 'NO_WRITE_CREDENTIALS', 'error': msg}), 400
+    if isinstance(exc, AgendaValidationError):
+        return jsonify({'success': False, 'code': 'VALIDATION_ERROR', 'error': msg}), 400
+    return jsonify({'success': False, 'error': msg}), 500
+
+
+@app.route('/api/agenda', methods=['GET'])
+def api_agenda_list():
+    """Lista los publicadores de la hoja 'todos' junto con estadísticas y estado de escritura."""
+    try:
+        sheet_id = request.args.get('sheet_id', SHEET_ID_DEFAULT).strip() or SHEET_ID_DEFAULT
+        active_only = str(request.args.get('active_only', 'false')).lower() == 'true'
+        records = agenda_service.read_agenda_records(sheet_id, SHEET_NAME_AGENDA)
+        records.sort(key=lambda r: agenda_service.strip_accents_lower(r.get('nombre', '')))
+        active_count = sum(1 for r in records if str(r.get('estatus', '1')) == '1')
+        inactive_count = len(records) - active_count
+        if active_only:
+            records = [r for r in records if str(r.get('estatus', '1')) == '1']
+        return jsonify({
+            'success': True,
+            'records': records,
+            'total': len(records),
+            'active_count': active_count,
+            'inactive_count': inactive_count,
+            'write_status': agenda_service.get_write_status(),
+        })
+    except Exception as e:
+        return _handle_agenda_error(e)
+
+
+@app.route('/api/agenda/write-status', methods=['GET'])
+def api_agenda_write_status():
+    """Informa el estado de credenciales de escritura y devuelve la plantilla de Apps Script."""
+    return jsonify({
+        'success': True,
+        'write_status': agenda_service.get_write_status(),
+        'apps_script_template': agenda_service.APPS_SCRIPT_TEMPLATE,
+    })
+
+
+@app.route('/api/agenda/config-apps-script', methods=['POST'])
+def api_agenda_config_apps_script():
+    """Guarda la URL del Web App de Google Apps Script en config.json."""
+    try:
+        data = request.get_json() or {}
+        url = str(data.get('url', '')).strip()
+        if url and not (url.startswith('https://script.google.com/') or url.startswith('https://')):
+            return jsonify({'success': False, 'error': 'La URL debe comenzar con https://'}), 400
+        agenda_service.save_config_updates({'GOOGLE_APPS_SCRIPT_URL': url})
+        return jsonify({'success': True, 'write_status': agenda_service.get_write_status()})
+    except Exception as e:
+        return _handle_agenda_error(e)
+
+
+@app.route('/api/agenda/template', methods=['GET'])
+def api_agenda_template():
+    """Descarga una plantilla de ejemplo (.xlsx o .csv) con las columnas permitidas."""
+    fmt = (request.args.get('format') or 'xlsx').lower().strip()
+    sample_df = pd.DataFrame([
+        {'nombre': 'Juan Perez Lopez', 'telefono': '2221234567', 'genero': 'Hno.'},
+        {'nombre': 'Maria Garcia Hernandez', 'telefono': '2229876543', 'genero': 'Hna.'},
+    ])
+    if fmt == 'csv':
+        buf = io.BytesIO(sample_df.to_csv(index=False).encode('utf-8-sig'))
+        return send_file(
+            buf,
+            mimetype='text/csv; charset=utf-8',
+            as_attachment=True,
+            download_name='plantilla_agenda_todos.csv',
+        )
+    buf = io.BytesIO()
+    with pd.ExcelWriter(buf, engine='openpyxl') as writer:
+        sample_df.to_excel(writer, sheet_name=SHEET_NAME_AGENDA, index=False)
+    buf.seek(0)
+    return send_file(
+        buf,
+        mimetype='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        as_attachment=True,
+        download_name='plantilla_agenda_todos.xlsx',
+    )
+
+
+@app.route('/api/agenda/upload/analyze', methods=['POST'])
+def api_agenda_upload_analyze():
+    """
+    Analiza un archivo Excel (.xlsx, .xls, .xlsm, .xlsb, .ods, etc.) o .csv para la hoja 'todos'.
+    Detecta si ya hay datos (para preguntar overwrite vs append) y nombres similares.
+    """
+    try:
+        if 'file' not in request.files:
+            return jsonify({'success': False, 'error': 'No se adjuntó ningún archivo.'}), 400
+        file = request.files['file']
+        sheet_id = (request.form.get('sheet_id') or SHEET_ID_DEFAULT).strip()
+        mode = (request.form.get('mode') or '').strip()
+        auto_commit = str(request.form.get('auto_commit', 'false')).lower() == 'true'
+
+        analysis = agenda_service.analyze_agenda_upload(
+            file_bytes=file.read(),
+            filename=file.filename or '',
+            sheet_id=sheet_id,
+            mode=mode,
+        )
+
+        if analysis['step'] == 'ready' and auto_commit:
+            commit_res = agenda_service.commit_agenda_upload(
+                sheet_id=sheet_id,
+                mode=analysis['mode'],
+                rows_to_upload=analysis['rows'],
+            )
+            return jsonify({'success': True, 'step': 'committed', 'data': commit_res})
+
+        return jsonify({'success': True, **analysis})
+    except Exception as e:
+        return _handle_agenda_error(e)
+
+
+@app.route('/api/agenda/upload/commit', methods=['POST'])
+def api_agenda_upload_commit():
+    """Confirma y escribe en la hoja 'todos' las filas aprobadas de una carga masiva."""
+    try:
+        data = request.get_json() or {}
+        sheet_id = (data.get('sheet_id') or SHEET_ID_DEFAULT).strip()
+        mode = data.get('mode', 'append')
+        rows = data.get('rows') or []
+        result = agenda_service.commit_agenda_upload(sheet_id=sheet_id, mode=mode, rows_to_upload=rows)
+        return jsonify({'success': True, 'data': result})
+    except Exception as e:
+        return _handle_agenda_error(e)
+
+
+@app.route('/api/agenda/publishers', methods=['POST'])
+def api_agenda_create_publisher():
+    """Da de alta un publicador desde el formulario con detección de nombres similares."""
+    try:
+        data = request.get_json() or {}
+        sheet_id = (data.get('sheet_id') or SHEET_ID_DEFAULT).strip()
+        result = agenda_service.create_publisher(
+            sheet_id=sheet_id,
+            nombre=data.get('nombre', ''),
+            telefono=data.get('telefono', ''),
+            genero=data.get('genero', data.get('género', '')),
+            force=bool(data.get('force', False)),
+        )
+        return jsonify({'success': True, **result})
+    except Exception as e:
+        return _handle_agenda_error(e)
+
+
+@app.route('/api/agenda/publishers/<int:id_todos>', methods=['PUT'])
+def api_agenda_update_publisher(id_todos: int):
+    """Edita un publicador existente (excepto su ID) con detección de nombres similares."""
+    try:
+        data = request.get_json() or {}
+        sheet_id = (data.get('sheet_id') or SHEET_ID_DEFAULT).strip()
+        result = agenda_service.update_publisher(
+            sheet_id=sheet_id,
+            id_todos=id_todos,
+            nombre=data.get('nombre', ''),
+            telefono=data.get('telefono', ''),
+            genero=data.get('genero', data.get('género', '')),
+            estatus=data.get('estatus', '1'),
+            force=bool(data.get('force', False)),
+        )
+        return jsonify({'success': True, **result})
+    except Exception as e:
+        return _handle_agenda_error(e)
+
+
+@app.route('/api/agenda/publishers/<int:id_todos>/status', methods=['PATCH'])
+def api_agenda_toggle_status(id_todos: int):
+    """Desactiva (estatus='0') o activa (estatus='1') un publicador."""
+    try:
+        data = request.get_json() or {}
+        sheet_id = (data.get('sheet_id') or SHEET_ID_DEFAULT).strip()
+        estatus = data.get('estatus', '0')
+        updated = agenda_service.set_publisher_status(
+            sheet_id=sheet_id,
+            id_todos=id_todos,
+            estatus=estatus,
+        )
+        return jsonify({'success': True, 'publisher': updated})
+    except Exception as e:
+        return _handle_agenda_error(e)
+
+
+@app.route('/api/agenda/publishers/<int:id_todos>', methods=['DELETE'])
+def api_agenda_delete_publisher(id_todos: int):
+    """Elimina permanentemente un publicador de la hoja 'todos'."""
+    try:
+        data = request.get_json(silent=True) or {}
+        sheet_id = (request.args.get('sheet_id') or data.get('sheet_id') or SHEET_ID_DEFAULT).strip()
+        deleted = agenda_service.delete_publisher(sheet_id=sheet_id, id_todos=id_todos)
+        return jsonify({'success': True, 'deleted': deleted})
+    except Exception as e:
+        return _handle_agenda_error(e)
+
+
+# ==================== Rutas de Asignaciones ('Asignaciones') ====================
+@app.route('/api/assignments', methods=['GET'])
+def api_assignments_list():
+    """Lista las asignaciones cargadas (por defecto de la semana actual)."""
+    try:
+        sheet_id = (request.args.get('sheet_id') or SHEET_ID_DEFAULT).strip()
+        scope = (request.args.get('scope') or 'current_week').strip()
+        result = assignments_service.list_assignments_view(
+            sheet_id=sheet_id,
+            scope=scope,
+            sheet_name=SHEET_NAME_ASIGNACIONES,
+        )
+        return jsonify({'success': True, **result})
+    except Exception as e:
+        return _handle_agenda_error(e)
+
+
+@app.route('/api/assignments/individual', methods=['POST'])
+def api_assignments_create_individual():
+    """Inserta una asignación individual (1 o 2 filas según tenga ayudante) en 'Asignaciones'."""
+    try:
+        data = request.get_json() or {}
+        sheet_id = (data.get('sheet_id') or SHEET_ID_DEFAULT).strip()
+        result = assignments_service.create_individual_assignment(
+            sheet_id=sheet_id,
+            fecha=data.get('fecha', ''),
+            asignacion_tipo=data.get('asignacion_tipo', ''),
+            numero=data.get('numero', ''),
+            sala=data.get('sala', 'Sala Principal'),
+            nombre_titular=data.get('nombre_titular', ''),
+            tiene_ayudante=bool(data.get('tiene_ayudante', False)),
+            nombre_ayudante=data.get('nombre_ayudante', ''),
+            comentarios=data.get('comentarios', ''),
+            enlace=data.get('enlace', ''),
+            titulo_programa=data.get('titulo_programa', ''),
+            sheet_name=SHEET_NAME_ASIGNACIONES,
+        )
+        return jsonify({'success': True, **result})
+    except Exception as e:
+        return _handle_agenda_error(e)
+
+
+@app.route('/api/assignments/upload', methods=['POST'])
+def api_assignments_upload_board():
+    """Sube asignaciones extraídas (PDF/Foto) a la hoja 'Asignaciones' con opción append/overwrite."""
+    try:
+        data = request.get_json() or {}
+        sheet_id = (data.get('sheet_id') or SHEET_ID_DEFAULT).strip()
+        rows = data.get('rows') or []
+        mode = (data.get('mode') or '').strip()
+        result = assignments_service.upload_board_assignments(
+            sheet_id=sheet_id,
+            rows=rows,
+            mode=mode,
+            sheet_name=SHEET_NAME_ASIGNACIONES,
+        )
+        return jsonify({'success': True, **result})
+    except Exception as e:
+        return _handle_agenda_error(e)
 
 
 @app.route('/api/send-single', methods=['POST'])

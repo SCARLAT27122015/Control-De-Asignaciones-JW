@@ -18,4 +18,5 @@ PyWhatKit_DB.txt
 
 # Archivos de configuración local y credenciales
 config.json
+credentials.json
 .env
