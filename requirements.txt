@@ -1,15 +1,25 @@
+# Servidor web y configuración
 Flask>=3.0.0
+python-dotenv>=1.0.0
+
+# Datos, Excel y hojas de cálculo
 pandas>=2.0.0
 numpy>=1.24.0
-Pillow>=10.0.0
-pyautogui>=0.9.54
-pywhatkit>=5.4
-pynput>=1.7.6
-requests>=2.31.0
-beautifulsoup4>=4.12.0
 openpyxl>=3.1.0
 xlrd>=2.0.1
 odfpy>=1.4.1
 pyxlsb>=1.0.10
+
+# Google Sheets API
 gspread>=6.0.0
 google-auth>=2.29.0
+
+# Red, lectura web (jw.org) e imágenes
+requests>=2.31.0
+beautifulsoup4>=4.12.0
+Pillow>=10.0.0
+
+# Envío automatizado en WhatsApp Web
+pyautogui>=0.9.54
+pywhatkit>=5.4
+pynput>=1.7.6

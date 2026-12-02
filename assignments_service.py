@@ -857,3 +857,136 @@ def set_assignment_cover(
         'presento': presento_final,
         'quien_cubre': cubre_clean,
     }
+
+
+class AssignmentsService:
+    """Servicio OOP para gestionar las asignaciones semanales ('Asignaciones')."""
+
+    def __init__(self, config=None, sheet_name: str | None = None):
+        if config is None:
+            from config_service import default_config
+            config = default_config
+        self.config = config
+        self.sheet_name = sheet_name or config.sheet_name_assignments
+
+    def _sheet_id(self, sheet_id: str | None) -> str:
+        return self.config.resolve_sheet_id(sheet_id)
+
+    def read_records(self, sheet_id: str | None = None) -> list[dict]:
+        return read_assignments_records(self._sheet_id(sheet_id), sheet_name=self.sheet_name)
+
+    def read_dataframe(self, sheet_id: str | None = None) -> pd.DataFrame:
+        return read_assignments_dataframe(self._sheet_id(sheet_id), sheet_name=self.sheet_name)
+
+    def list_view(
+        self,
+        sheet_id: str | None = None,
+        scope: str = 'current_week',
+        week: str = '',
+        page: int | None = None,
+        page_size: int = 50,
+    ) -> dict:
+        return list_assignments_view(
+            sheet_id=self._sheet_id(sheet_id),
+            scope=scope,
+            week=week,
+            page=page,
+            page_size=page_size,
+            sheet_name=self.sheet_name,
+        )
+
+    def create_individual(
+        self,
+        sheet_id: str | None,
+        fecha: str,
+        asignacion_tipo: str,
+        numero: str,
+        sala: str,
+        nombre_titular: str,
+        tiene_ayudante: bool = False,
+        nombre_ayudante: str = '',
+        comentarios: str = '',
+        enlace: str = '',
+        titulo_programa: str = '',
+    ) -> dict:
+        return create_individual_assignment(
+            sheet_id=self._sheet_id(sheet_id),
+            fecha=fecha,
+            asignacion_tipo=asignacion_tipo,
+            numero=numero,
+            sala=sala,
+            nombre_titular=nombre_titular,
+            tiene_ayudante=tiene_ayudante,
+            nombre_ayudante=nombre_ayudante,
+            comentarios=comentarios,
+            enlace=enlace,
+            titulo_programa=titulo_programa,
+            sheet_name=self.sheet_name,
+        )
+
+    def upload_board(
+        self,
+        sheet_id: str | None,
+        rows: list[dict],
+        mode: str = 'append',
+    ) -> dict:
+        return upload_board_assignments(
+            sheet_id=self._sheet_id(sheet_id),
+            rows=rows,
+            mode=mode,
+            sheet_name=self.sheet_name,
+        )
+
+    def set_cover(
+        self,
+        sheet_id: str | None,
+        row_num: int | None = None,
+        fecha: str = '',
+        asignacion: str = '',
+        nombre_original: str = '',
+        es_titular: str = '',
+        sala: str = '',
+        quien_cubre: str = '',
+        presento: str | None = None,
+    ) -> dict:
+        return set_assignment_cover(
+            sheet_id=self._sheet_id(sheet_id),
+            row_num=row_num,
+            fecha=fecha,
+            asignacion=asignacion,
+            nombre_original=nombre_original,
+            es_titular=es_titular,
+            sala=sala,
+            quien_cubre=quien_cubre,
+            presento=presento,
+            sheet_name=self.sheet_name,
+        )
+
+    def update_row(
+        self,
+        sheet_id: str | None,
+        row_num: int | None = None,
+        match_hint: dict | None = None,
+        updated_data: dict | None = None,
+    ) -> dict:
+        return update_assignment_row(
+            sheet_id=self._sheet_id(sheet_id),
+            row_num=row_num,
+            match_hint=match_hint,
+            updated_data=updated_data,
+            sheet_name=self.sheet_name,
+        )
+
+    def delete_row(
+        self,
+        sheet_id: str | None,
+        row_num: int | None = None,
+        match_hint: dict | None = None,
+    ) -> dict:
+        return delete_assignment_row(
+            sheet_id=self._sheet_id(sheet_id),
+            row_num=row_num,
+            match_hint=match_hint,
+            sheet_name=self.sheet_name,
+        )
+

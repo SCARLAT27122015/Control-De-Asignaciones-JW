@@ -316,6 +316,11 @@ def build_president_message(
     sup_nombre: str = 'Diego Francisco',
     sup_tel: str = '2227167508',
     match_fn=None,
+    sheet_name_assignments: str = 'Asignaciones',
+    sheet_name_agenda: str = 'todos',
+    sheet_name_presidents: str = SHEET_NAME_PRESIDENTES,
+    country_code: str = '52',
+    format_date_fn=None,
 ) -> dict:
     """
     Construye el recordatorio de WhatsApp para el presidente de sala de una semana/fecha dada,
@@ -336,7 +341,7 @@ def build_president_message(
 
     pres_tel = normalize_phone(telefono_presidente)
     if not pres_tel:
-        pres_records = read_presidents_records(sheet_id)
+        pres_records = read_presidents_records(sheet_id, sheet_name=sheet_name_presidents)
         found_p = next(
             (p for p in pres_records if strip_accents_lower(p['Nombre']) == strip_accents_lower(pres_name)),
             None,
@@ -345,8 +350,12 @@ def build_president_message(
             pres_tel = found_p['Telefono']
 
     # Leer Asignaciones y Agenda ('todos') en vivo
-    df_asig = assignments_service.read_assignments_dataframe(sheet_id, 'Asignaciones').rename(str.lower, axis='columns')
-    df_tel = agenda_service.read_agenda_dataframe(sheet_id, 'todos').rename(str.lower, axis='columns')
+    df_asig = assignments_service.read_assignments_dataframe(
+        sheet_id, sheet_name_assignments
+    ).rename(str.lower, axis='columns')
+    df_tel = agenda_service.read_agenda_dataframe(
+        sheet_id, sheet_name_agenda
+    ).rename(str.lower, axis='columns')
 
     if df_asig.empty:
         raise AgendaValidationError("No hay asignaciones registradas en la hoja 'Asignaciones'.")
@@ -417,7 +426,7 @@ def build_president_message(
             grouped.append((titulo, []))
         grouped[group_index[key]][1].append(entry)
 
-    fecha_friendly = _format_spanish_friendly_date(fecha_iso)
+    fecha_friendly = format_date_fn(fecha_iso) if format_date_fn else _format_spanish_friendly_date(fecha_iso)
     asignaciones_texto = ''
     resumen_items = []
 
@@ -496,7 +505,8 @@ def build_president_message(
     )
 
     tel_valido = bool(pres_tel and len(pres_tel) >= 10)
-    wa_url = f"https://web.whatsapp.com/send?phone=+52{pres_tel}&text={quote(message)}" if tel_valido else ""
+    cc = ''.join(ch for ch in str(country_code or '52') if ch.isdigit()) or '52'
+    wa_url = f"https://web.whatsapp.com/send?phone=+{cc}{pres_tel}&text={quote(message)}" if tel_valido else ""
 
     return {
         'fecha_iso': fecha_iso,
@@ -510,3 +520,98 @@ def build_president_message(
         'mensaje': message,
         'wa_url': wa_url,
     }
+
+
+class PresidentsService:
+    """Servicio OOP para el CRUD de presidentes y generación de sus recordatorios."""
+
+    def __init__(self, config=None, matcher=None):
+        if config is None:
+            from config_service import default_config
+            config = default_config
+        self.config = config
+        self.matcher = matcher
+
+    def _sheet_id(self, sheet_id: str | None) -> str:
+        return self.config.resolve_sheet_id(sheet_id)
+
+    def read_records(self, sheet_id: str | None = None) -> list[dict]:
+        return read_presidents_records(
+            self._sheet_id(sheet_id),
+            sheet_name=self.config.sheet_name_presidents,
+        )
+
+    def create(
+        self,
+        sheet_id: str | None,
+        nombre: str,
+        telefono: str,
+        force: bool = False,
+    ) -> dict:
+        return create_president(
+            sheet_id=self._sheet_id(sheet_id),
+            nombre=nombre,
+            telefono=telefono,
+            force=force,
+            sheet_name=self.config.sheet_name_presidents,
+        )
+
+    def update(
+        self,
+        sheet_id: str | None,
+        row_num: int | None,
+        match_hint: dict | None,
+        nombre: str,
+        telefono: str,
+        force: bool = False,
+    ) -> dict:
+        return update_president(
+            sheet_id=self._sheet_id(sheet_id),
+            row_num=row_num,
+            match_hint=match_hint,
+            nombre=nombre,
+            telefono=telefono,
+            force=force,
+            sheet_name=self.config.sheet_name_presidents,
+        )
+
+    def delete(
+        self,
+        sheet_id: str | None,
+        row_num: int | None,
+        match_hint: dict | None = None,
+    ) -> dict:
+        return delete_president(
+            sheet_id=self._sheet_id(sheet_id),
+            row_num=row_num,
+            match_hint=match_hint,
+            sheet_name=self.config.sheet_name_presidents,
+        )
+
+    def build_message(
+        self,
+        sheet_id: str | None,
+        fecha: str,
+        sala: str,
+        nombre_presidente: str,
+        telefono_presidente: str = '',
+        sup_nombre: str | None = None,
+        sup_tel: str | None = None,
+    ) -> dict:
+        match_fn = self.matcher.find_best_match if self.matcher is not None else None
+        return build_president_message(
+            sheet_id=self._sheet_id(sheet_id),
+            fecha=fecha,
+            sala=sala,
+            nombre_presidente=nombre_presidente,
+            telefono_presidente=telefono_presidente,
+            sup_nombre=sup_nombre or self.config.coordinator_name,
+            sup_tel=sup_tel or self.config.coordinator_phone,
+            match_fn=match_fn,
+            sheet_name_assignments=self.config.sheet_name_assignments,
+            sheet_name_agenda=self.config.sheet_name_agenda,
+            sheet_name_presidents=self.config.sheet_name_presidents,
+            country_code=self.config.whatsapp_country_code,
+            format_date_fn=self.config.format_friendly_date,
+        )
+

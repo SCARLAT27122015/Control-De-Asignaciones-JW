@@ -1078,6 +1078,125 @@ def delete_publisher(sheet_id: str, id_todos: int) -> dict:
     return current
 
 
+class AgendaService:
+    """Servicio OOP para gestionar el directorio oficial de publicadores ('todos')."""
+
+    def __init__(self, config=None, sheet_name: str | None = None):
+        if config is None:
+            from config_service import default_config
+            config = default_config
+        self.config = config
+        self.sheet_name = sheet_name or config.sheet_name_agenda
+
+    def _sheet_id(self, sheet_id: str | None) -> str:
+        return self.config.resolve_sheet_id(sheet_id)
+
+    def read_records(self, sheet_id: str | None = None) -> list[dict]:
+        return read_agenda_records(self._sheet_id(sheet_id), sheet_name=self.sheet_name)
+
+    def read_dataframe(self, sheet_id: str | None = None) -> pd.DataFrame:
+        return read_agenda_dataframe(self._sheet_id(sheet_id), sheet_name=self.sheet_name)
+
+    def get_official_names(self, sheet_id: str | None = None, only_active: bool = False) -> list[str]:
+        records = self.read_records(sheet_id)
+        if only_active:
+            names = [r['nombre'] for r in records if str(r.get('estatus', '1')) == '1' and r.get('nombre')]
+        else:
+            names = [r['nombre'] for r in records if r.get('nombre')]
+        return sorted(set(names), key=strip_accents_lower)
+
+    @staticmethod
+    def get_write_status() -> dict:
+        return get_write_status()
+
+    @staticmethod
+    def configure_apps_script(url: str) -> dict:
+        save_config_updates({'GOOGLE_APPS_SCRIPT_URL': url})
+        return get_write_status()
+
+    @staticmethod
+    def build_template_file(fmt: str = 'xlsx', sheet_name: str = 'todos') -> tuple[bytes, str, str]:
+        """Genera la plantilla descargable (.xlsx o .csv) para carga masiva de agenda."""
+        fmt_clean = (fmt or 'xlsx').lower().strip()
+        sample_df = pd.DataFrame([
+            {'nombre': 'Juan Perez Lopez', 'telefono': '2221234567', 'genero': 'Hno.'},
+            {'nombre': 'Maria Garcia Hernandez', 'telefono': '2229876543', 'genero': 'Hna.'},
+        ])
+        if fmt_clean == 'csv':
+            return (
+                sample_df.to_csv(index=False).encode('utf-8-sig'),
+                'text/csv; charset=utf-8',
+                'plantilla_agenda_todos.csv',
+            )
+        buf = io.BytesIO()
+        with pd.ExcelWriter(buf, engine='openpyxl') as writer:
+            sample_df.to_excel(writer, sheet_name=sheet_name, index=False)
+        return (
+            buf.getvalue(),
+            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            'plantilla_agenda_todos.xlsx',
+        )
+
+    def analyze_upload(
+        self,
+        file_bytes: bytes,
+        filename: str,
+        sheet_id: str | None = None,
+        mode: str = '',
+    ) -> dict:
+        return analyze_agenda_upload(file_bytes, filename, self._sheet_id(sheet_id), mode=mode)
+
+    def commit_upload(
+        self,
+        sheet_id: str | None = None,
+        mode: str = 'append',
+        rows_to_upload: list[dict] | None = None,
+    ) -> dict:
+        return commit_agenda_upload(self._sheet_id(sheet_id), mode, rows_to_upload or [])
+
+    def create_publisher(
+        self,
+        sheet_id: str | None,
+        nombre: str,
+        telefono: str,
+        genero: str = '',
+        force: bool = False,
+    ) -> dict:
+        return create_publisher(
+            sheet_id=self._sheet_id(sheet_id),
+            nombre=nombre,
+            telefono=telefono,
+            genero=genero,
+            force=force,
+        )
+
+    def update_publisher(
+        self,
+        sheet_id: str | None,
+        id_todos: int,
+        nombre: str,
+        telefono: str,
+        estatus: str,
+        genero: str,
+        force: bool = False,
+    ) -> dict:
+        return update_publisher(
+            sheet_id=self._sheet_id(sheet_id),
+            id_todos=id_todos,
+            nombre=nombre,
+            telefono=telefono,
+            estatus=estatus,
+            genero=genero,
+            force=force,
+        )
+
+    def set_status(self, sheet_id: str | None, id_todos: int, estatus: str = '0') -> dict:
+        return set_publisher_status(self._sheet_id(sheet_id), id_todos, estatus=estatus)
+
+    def delete_publisher(self, sheet_id: str | None, id_todos: int) -> dict:
+        return delete_publisher(self._sheet_id(sheet_id), id_todos)
+
+
 APPS_SCRIPT_TEMPLATE = r"""function doPost(e) {
   var lock = LockService.getScriptLock();
   lock.waitLock(15000);

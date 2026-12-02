@@ -676,6 +676,43 @@ def verify_and_enrich_rows(
     }
 
 
+class WolManifestService:
+    """Servicio OOP para sincronizar y consultar la guía oficial de actividades (jw.org)."""
+
+    def __init__(self, manifest_path: str = MANIFEST_PATH):
+        self.manifest_path = manifest_path
+
+    def get_summary(self) -> dict:
+        return get_manifest_summary(manifest_path=self.manifest_path)
+
+    def sync_range(self, start_date_str: str, end_date_str: str | None = None, force_refresh: bool = False) -> dict:
+        return sync_manifest_for_range(
+            start_date_str=start_date_str,
+            end_date_str=end_date_str,
+            force_refresh=force_refresh,
+            manifest_path=self.manifest_path,
+        )
+
+    def get_week_program(self, fecha_str: str, auto_fetch: bool = False) -> dict:
+        return get_week_program_for_date(
+            fecha_str=fecha_str,
+            auto_fetch=auto_fetch,
+            manifest_path=self.manifest_path,
+        )
+
+    @staticmethod
+    def match_assignment(asignacion_text: str, wol_assignments: list[dict], threshold: float = 0.62) -> dict | None:
+        return match_assignment_to_wol(asignacion_text, wol_assignments, threshold=threshold)
+
+    def verify_and_enrich_rows(self, fecha_str: str, rows: list[dict], auto_fetch: bool = False) -> dict:
+        return verify_and_enrich_rows(
+            fecha_str=fecha_str,
+            rows=rows,
+            auto_fetch=auto_fetch,
+            manifest_path=self.manifest_path,
+        )
+
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description='Genera o actualiza wol_manifest.json desde wol.jw.org')
     parser.add_argument('--start', required=True, help='Fecha inicio YYYY-MM-DD')
