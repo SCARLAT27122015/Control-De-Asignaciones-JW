@@ -1256,10 +1256,50 @@
         </svg>
         3. Agenda de Publicadores ("todos")
       </button>
+      <button class="nav-tab" id="navTabPresidents" onclick="switchNav('presidents')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+          <circle cx="12" cy="7" r="4" />
+        </svg>
+        4. Presidentes
+      </button>
     </nav>
 
     <!-- ==================== VISTA 1: IMPORTAR TABLERO A SHEETS ==================== -->
     <div id="viewImport" class="view-panel active">
+
+      <!-- Manifiesto Local WOL (jw.org) -->
+      <section class="glass-card" style="padding: 18px 24px;">
+        <div class="card-title-bar" style="margin-bottom: 12px; flex-wrap: wrap; gap: 10px;">
+          <h2>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10" />
+              <line x1="2" y1="12" x2="22" y2="12" />
+              <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+            </svg>
+            Manifiesto de Programas (wol.jw.org)
+          </h2>
+          <span id="wolManifestStatusBadge" class="write-badge connected">Cargando manifiesto...</span>
+        </div>
+        <div style="display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
+          <div style="display: flex; align-items: flex-end; gap: 10px; flex-wrap: wrap;">
+            <div class="form-group">
+              <label for="wolSyncStart">Desde fecha</label>
+              <input type="date" id="wolSyncStart" class="form-input" value="{{ default_start }}">
+            </div>
+            <div class="form-group">
+              <label for="wolSyncEnd">Hasta fecha</label>
+              <input type="date" id="wolSyncEnd" class="form-input" value="{{ default_end }}">
+            </div>
+            <button type="button" id="btnSyncWolManifest" class="btn btn-accent" style="height: 40px;" onclick="syncWolManifest(false)">
+              Sincronizar Manifiesto WOL
+            </button>
+          </div>
+          <p style="font-size: 0.78rem; color: var(--wa-text-secondary); max-width: 460px;">
+            Guarda localmente en <code>wol_manifest.json</code> los programas y enlaces de <strong>Lectura de la Biblia</strong> y <strong>Seamos Mejores Maestros</strong> para hacer double-check y llenar enlaces sin saturar el sitio web.
+          </p>
+        </div>
+      </section>
 
       <!-- Upload Card -->
       <section class="glass-card">
@@ -1351,6 +1391,19 @@
             <span id="boardAuditCount" style="font-size: 0.75rem; color: var(--wa-text-secondary);"></span>
           </div>
           <div id="boardAuditChips" class="audit-chips"></div>
+        </div>
+
+        <!-- Double-check contra Manifiesto WOL (jw.org) -->
+        <div id="boardWolBox" class="audit-box" style="display: none; background: rgba(37, 211, 102, 0.06); border-color: rgba(37, 211, 102, 0.25);">
+          <div class="audit-header" style="flex-wrap: wrap; gap: 8px;">
+            <div class="audit-title" id="boardWolTitle" style="color: var(--wa-green);">
+              Double-check contra wol.jw.org
+            </div>
+            <button type="button" id="btnFetchMissingWolBoard" class="btn btn-accent btn-sm" style="display: none;" onclick="verifyCurrentBoardWithWol(true)">
+              Descargar esta semana desde wol.jw.org y llenar enlaces
+            </button>
+          </div>
+          <div id="boardWolDetails" style="font-size: 0.82rem; color: var(--wa-text-secondary);"></div>
         </div>
 
         <!-- How to paste Instructions Callout -->
@@ -1453,10 +1506,15 @@
         </div>
 
         <form id="individualAssignmentForm" onsubmit="submitIndividualAssignment(event)">
-          <div class="form-grid" style="margin-bottom: 16px;">
+          <div class="form-grid" style="margin-bottom: 14px;">
             <div class="form-group">
               <label for="indFecha">Fecha de la reunión *</label>
-              <input type="date" id="indFecha" class="form-input" required value="{{ default_start }}">
+              <div style="display: flex; gap: 6px;">
+                <input type="date" id="indFecha" class="form-input" style="flex: 1;" required value="{{ default_start }}" onchange="lookupWolForIndividualForm(false)">
+                <button type="button" class="btn btn-accent btn-sm" onclick="lookupWolForIndividualForm(true)" title="Consultar programa oficial en wol_manifest.json / jw.org">
+                  WOL
+                </button>
+              </div>
             </div>
 
             <div class="form-group">
@@ -1469,9 +1527,13 @@
               <select id="indTipo" class="form-input" required onchange="onAssignmentTypeChange()">
                 <option value="Lectura de la Biblia">Lectura de la Biblia</option>
                 <option value="Discurso">Discurso</option>
+                <option value="Empecemos conversaciones">Empecemos conversaciones</option>
                 <option value="Empiece conversaciones">Empiece conversaciones</option>
+                <option value="Hagamos revisitas">Hagamos revisitas</option>
                 <option value="Haga revisitas">Haga revisitas</option>
+                <option value="Hagamos discípulos">Hagamos discípulos</option>
                 <option value="Haga discípulos">Haga discípulos</option>
+                <option value="Expliquemos nuestras creencias">Expliquemos nuestras creencias</option>
                 <option value="Explique sus creencias">Explique sus creencias</option>
                 <option value="Curso bíblico">Curso bíblico</option>
                 <option value="Escenificación">Escenificación</option>
@@ -1531,15 +1593,23 @@
               <input type="text" id="indComentarios" class="form-input" placeholder="Notas opcionales">
             </div>
 
-            <div class="form-group">
-              <label for="indEnlace">Enlace (opcional)</label>
-              <input type="url" id="indEnlace" class="form-input" placeholder="https://...">
+            <div class="form-group" style="grid-column: span 2;">
+              <label for="indEnlace">Enlace(s) (se auto-completa desde wol.jw.org)</label>
+              <textarea id="indEnlace" rows="2" class="form-input" placeholder="https://wol.jw.org/..."></textarea>
             </div>
 
             <div class="form-group" style="display: flex; align-items: flex-end;">
               <button type="submit" id="btnSaveIndividualAssignment" class="btn btn-primary" style="height: 42px; width: 100%;">
                 Guardar en "Asignaciones"
               </button>
+            </div>
+          </div>
+
+          <div id="indWolWeekBox" class="callout-box" style="display: none; margin-bottom: 12px; padding: 12px 16px;">
+            <div style="width: 100%;">
+              <h4 id="indWolWeekTitle" style="margin-bottom: 6px;">Programa WOL</h4>
+              <div id="indWolPills" style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px;"></div>
+              <div id="indWolCheckMsg" style="font-size: 0.78rem; color: var(--wa-text-secondary);"></div>
             </div>
           </div>
 
@@ -1567,16 +1637,25 @@
           </div>
         </div>
 
-        <div class="filter-bar">
-          <div class="filter-tabs" id="assignmentsScopeTabs">
-            <button type="button" class="filter-tab active" data-asig-scope="current_week">Semana Actual</button>
-            <button type="button" class="filter-tab" data-asig-scope="upcoming">Próximas</button>
-            <button type="button" class="filter-tab" data-asig-scope="all">Todas</button>
+        <div class="filter-bar" style="gap: 10px;">
+          <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+            <div class="filter-tabs" id="assignmentsScopeTabs">
+              <button type="button" class="filter-tab active" data-asig-scope="current_week">Semana Actual</button>
+              <button type="button" class="filter-tab" data-asig-scope="week">Por Semana</button>
+              <button type="button" class="filter-tab" data-asig-scope="upcoming">Próximas</button>
+              <button type="button" class="filter-tab" data-asig-scope="all">Todas</button>
+            </div>
+            <div id="assignmentsWeekControls" style="display: none; align-items: center; gap: 8px; flex-wrap: wrap;">
+              <select id="assignmentsWeekSelect" class="form-input" style="font-size: 0.82rem; padding: 7px 10px; min-width: 240px;" onchange="onWeekSelectChange()">
+                <option value="">-- Selecciona una semana --</option>
+              </select>
+              <input type="week" id="assignmentsWeekInput" class="form-input" style="font-size: 0.82rem; padding: 6px 10px;" onchange="onWeekInputChange()" title="Elegir semana en calendario">
+            </div>
           </div>
-          <input type="text" id="assignmentsSearchInput" class="form-input" placeholder="Buscar por nombre, asignación o sala..." style="min-width: 260px;">
+          <input type="text" id="assignmentsSearchInput" class="form-input" placeholder="Buscar por nombre, asignación o sala..." style="min-width: 240px;">
         </div>
 
-        <div class="table-container" style="max-height: 460px; overflow-y: auto; margin-bottom: 0;">
+        <div class="table-container" style="max-height: 520px; overflow-y: auto; margin-bottom: 0;">
           <table class="styled-table">
             <thead>
               <tr>
@@ -1589,16 +1668,29 @@
                 <th>Titulo en el Programa</th>
                 <th>¿Quién cubre?</th>
                 <th>Comentarios</th>
+                <th style="text-align: right;">Acción</th>
               </tr>
             </thead>
             <tbody id="loadedAssignmentsBody">
               <tr>
-                <td colspan="9" style="text-align: center; padding: 30px; color: var(--wa-text-secondary);">
+                <td colspan="10" style="text-align: center; padding: 30px; color: var(--wa-text-secondary);">
                   Cargando asignaciones de la semana actual...
                 </td>
               </tr>
             </tbody>
           </table>
+        </div>
+
+        <!-- Paginación (50 registros por página en vista "Todas") -->
+        <div id="assignmentsPaginationBar" style="display: none; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border-glass);">
+          <span id="assignmentsPaginationInfo" style="font-size: 0.82rem; color: var(--wa-text-secondary);"></span>
+          <div class="toolbar-group">
+            <button type="button" id="btnAsigPageFirst" class="btn btn-secondary btn-sm" onclick="goAssignmentsPage(1)">&laquo; Primera</button>
+            <button type="button" id="btnAsigPagePrev" class="btn btn-secondary btn-sm" onclick="goAssignmentsPage(assignmentsPage - 1)">&lsaquo; Anterior</button>
+            <span id="assignmentsPageIndicator" style="font-size: 0.82rem; color: #fff; font-weight: 600; padding: 0 6px;"></span>
+            <button type="button" id="btnAsigPageNext" class="btn btn-secondary btn-sm" onclick="goAssignmentsPage(assignmentsPage + 1)">Siguiente &rsaquo;</button>
+            <button type="button" id="btnAsigPageLast" class="btn btn-secondary btn-sm" onclick="goAssignmentsPage(assignmentsTotalPages)">Última &raquo;</button>
+          </div>
         </div>
       </section>
 
@@ -1901,6 +1993,123 @@
 
     </div>
 
+    <!-- ==================== VISTA 4: PRESIDENTES ==================== -->
+    <div id="viewPresidents" class="view-panel">
+
+      <!-- Card 1: Enviar Notificación a Presidente -->
+      <section class="glass-card">
+        <div class="card-title-bar" style="flex-wrap: wrap; gap: 10px;">
+          <h2>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2z" />
+            </svg>
+            Enviar Notificación a Presidente de Sala
+          </h2>
+          <span style="font-size: 0.8rem; color: var(--wa-text-secondary);">Lee asignaciones en vivo y resuelve sustituciones de "¿Quién cubre?"</span>
+        </div>
+
+        <form id="presidentMessageForm" onsubmit="generatePresidentMessage(event)">
+          <div class="form-grid" style="margin-bottom: 14px;">
+            <div class="form-group">
+              <label for="presWeekSelect">Semana con asignaciones</label>
+              <select id="presWeekSelect" class="form-input" onchange="onPresidentWeekSelect()">
+                <option value="">-- Elige una fecha de reunión --</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="presFecha">Fecha exacta de reunión *</label>
+              <input type="date" id="presFecha" class="form-input" required value="{{ default_start }}">
+            </div>
+
+            <div class="form-group">
+              <label for="presSala">Sala *</label>
+              <select id="presSala" class="form-input" required>
+                <option value="Sala Principal">Sala Principal</option>
+                <option value="Segunda Sala">Segunda Sala</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="presSelect">Presidente (Hoja "Presidentes") *</label>
+              <select id="presSelect" class="form-input" required>
+                <option value="">Cargando presidentes...</option>
+              </select>
+            </div>
+
+            <div class="form-group" style="display: flex; align-items: flex-end;">
+              <button type="submit" id="btnGenPresMsg" class="btn btn-primary" style="height: 42px; width: 100%;">
+                Generar Mensaje
+              </button>
+            </div>
+          </div>
+        </form>
+
+        <!-- Vista previa generada -->
+        <div id="presPreviewArea" style="display: none; margin-top: 18px; border-top: 1px solid var(--border-glass); padding-top: 18px;">
+          <div class="assignment-card" style="max-width: 720px;">
+            <div>
+              <div class="card-meta">
+                <span id="presPreviewSalaBadge" class="badge-sala principal">Sala Principal</span>
+                <span id="presPreviewDate" class="card-date"></span>
+              </div>
+              <h3 class="card-title" id="presPreviewName">Hno. Presidente</h3>
+              <div class="phone-tag valid" id="presPreviewPhone"></div>
+              <div id="presPreviewSummary" style="margin-top: 10px; font-size: 0.84rem; color: var(--wa-text-secondary);"></div>
+            </div>
+            <div class="card-actions" style="flex-wrap: wrap;">
+              <button type="button" class="btn btn-secondary btn-sm" onclick="openPresidentPreviewModal()">Ver Mensaje Completo</button>
+              <a id="presBtnOpenWA" class="btn btn-primary btn-sm" target="_blank" rel="noopener noreferrer">Abrir en WhatsApp Web</a>
+              <button type="button" id="presBtnSendAuto" class="btn btn-accent btn-sm" onclick="sendPresidentAutomated()">🚀 Enviar Automático</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Card 2: Directorio CRUD de Presidentes ('Presidentes') -->
+      <section class="glass-card">
+        <div class="card-title-bar" style="flex-wrap: wrap; gap: 12px;">
+          <h2>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+              <circle cx="12" cy="7" r="4" />
+            </svg>
+            Catálogo de Presidentes (Hoja "Presidentes")
+          </h2>
+          <div class="toolbar-group">
+            <button type="button" class="btn btn-primary btn-sm" onclick="openPresidentModal('create')">+ Nuevo Presidente</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="loadPresidentsData()">Recargar</button>
+          </div>
+        </div>
+
+        <div class="filter-bar">
+          <span id="presCountBadge" style="font-size: 0.84rem; color: var(--wa-text-secondary);">0 presidentes registrados</span>
+          <input type="text" id="presSearchInput" class="form-input" placeholder="Buscar presidente por nombre o teléfono..." style="min-width: 260px;">
+        </div>
+
+        <div class="table-container" style="max-height: 440px; overflow-y: auto; margin-bottom: 0;">
+          <table class="styled-table">
+            <thead>
+              <tr>
+                <th style="width: 60px;">#</th>
+                <th>Nombre</th>
+                <th>Telefono</th>
+                <th style="text-align: right;">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="presidentsTableBody">
+              <tr>
+                <td colspan="4" style="text-align: center; padding: 30px; color: var(--wa-text-secondary);">
+                  Cargando presidentes...
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+    </div>
+
   </div>
 
   <!-- Message Preview Modal -->
@@ -1911,15 +2120,19 @@
         <button id="modalClose" class="modal-close">&times;</button>
       </div>
       <div class="modal-body">
+        <div id="modalRecipientMeta" style="font-size: 0.82rem; color: var(--wa-text-secondary); margin-bottom: 10px;"></div>
         <div id="modalBubble" class="wa-bubble"></div>
       </div>
-      <div class="modal-footer">
+      <div class="modal-footer" style="flex-wrap: wrap;">
         <button id="modalCopy" class="btn btn-secondary">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
             <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
           </svg>
           Copiar Texto
+        </button>
+        <button id="modalSendAutomated" type="button" class="btn btn-accent" style="display: none;">
+          🚀 Enviar Automático
         </button>
         <a id="modalOpenWA" class="btn btn-primary" target="_blank" rel="noopener noreferrer">
           Abrir en WhatsApp Web
@@ -2127,6 +2340,189 @@
     </div>
   </div>
 
+  <!-- Modal: Asignar / Quitar ¿Quién cubre? -->
+  <div id="coverAssignmentModal" class="modal-backdrop">
+    <div class="modal-container" style="max-width: 520px;">
+      <div class="modal-header">
+        <h3>Asignar quién cubre la asignación</h3>
+        <button type="button" class="modal-close" onclick="closeModal('coverAssignmentModal')">&times;</button>
+      </div>
+      <form id="coverAssignmentForm" onsubmit="submitCoverAssignment(event)">
+        <div class="modal-body">
+          <div id="coverAssignmentContext" class="callout-box" style="margin-bottom: 14px;"></div>
+          <div class="modal-form-grid">
+            <div class="form-group">
+              <label for="coverQuienCubre">Publicador que cubre (Activos en "todos")</label>
+              <select id="coverQuienCubre" class="form-input" onchange="onCoverPublisherChange()">
+                <option value="">-- Sin reemplazo (dejar vacío / quitar cobertura) --</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="coverPresento">Valor en columna "Presentó"</label>
+              <select id="coverPresento" class="form-input">
+                <option value="No">No (canceló / será cubierto)</option>
+                <option value="">Vacío (sin marcar)</option>
+                <option value="Sí">Sí</option>
+              </select>
+            </div>
+            <p style="font-size: 0.78rem; color: var(--wa-text-secondary);">
+              Al guardar, se actualizarán las columnas <code>Presentó</code> y <code>¿Quién cubre?</code> en Google Sheets, y los recordatorios de WhatsApp se enviarán al reemplazo y se actualizará el contacto de su pareja.
+            </p>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('coverAssignmentModal')">Cancelar</button>
+          <button type="submit" id="btnSaveCoverAssignment" class="btn btn-primary">Guardar Cobertura</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Editar Asignación Cargada -->
+  <div id="editAssignmentModal" class="modal-backdrop">
+    <div class="modal-container" style="max-width: 640px;">
+      <div class="modal-header">
+        <h3>Editar Asignación</h3>
+        <button type="button" class="modal-close" onclick="closeModal('editAssignmentModal')">&times;</button>
+      </div>
+      <form id="editAssignmentForm" onsubmit="submitEditAssignment(event)">
+        <div class="modal-body">
+          <div class="form-grid" style="margin-bottom: 12px;">
+            <div class="form-group">
+              <label for="editAsigFecha">Fecha *</label>
+              <input type="date" id="editAsigFecha" class="form-input" required>
+            </div>
+            <div class="form-group">
+              <label for="editAsigSala">Sala *</label>
+              <select id="editAsigSala" class="form-input" required>
+                <option value="Sala Principal">Sala Principal</option>
+                <option value="Segunda Sala">Segunda Sala</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="editAsigEsTitular">Es titular *</label>
+              <select id="editAsigEsTitular" class="form-input" required>
+                <option value="Sí">Sí (Titular)</option>
+                <option value="No">No (Ayudante)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-grid" style="margin-bottom: 12px;">
+            <div class="form-group">
+              <label for="editAsigNombre">Asignación *</label>
+              <input type="text" id="editAsigNombre" class="form-input" required placeholder="Ej. 4 Empiece conversaciones">
+            </div>
+            <div class="form-group">
+              <label for="editAsigTitulo">Título en el Programa</label>
+              <input type="text" id="editAsigTitulo" class="form-input" placeholder="Ej. 4 Empiece conversaciones">
+            </div>
+          </div>
+
+          <div class="form-grid" style="margin-bottom: 12px;">
+            <div class="form-group">
+              <label for="editAsigPublicador">Nombre del Publicador *</label>
+              <select id="editAsigPublicador" class="form-input" required></select>
+            </div>
+            <div class="form-group">
+              <label for="editAsigPresento">Presentó</label>
+              <select id="editAsigPresento" class="form-input">
+                <option value="">Vacío</option>
+                <option value="Sí">Sí</option>
+                <option value="No">No</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-grid" style="margin-bottom: 12px;">
+            <div class="form-group">
+              <label for="editAsigCubre">¿Quién cubre? (opcional)</label>
+              <select id="editAsigCubre" class="form-input"></select>
+            </div>
+            <div class="form-group">
+              <label for="editAsigComentarios">Comentarios</label>
+              <input type="text" id="editAsigComentarios" class="form-input">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="editAsigEnlace">Enlace(s) (opcional)</label>
+            <textarea id="editAsigEnlace" rows="2" class="form-input" placeholder="https://wol.jw.org/..."></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('editAssignmentModal')">Cancelar</button>
+          <button type="submit" id="btnSaveEditAssignment" class="btn btn-primary">Guardar Cambios</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Confirmar Borrado de Asignación -->
+  <div id="deleteAssignmentModal" class="modal-backdrop">
+    <div class="modal-container" style="max-width: 480px;">
+      <div class="modal-header">
+        <h3>Eliminar Asignación</h3>
+        <button type="button" class="modal-close" onclick="closeModal('deleteAssignmentModal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p id="deleteAssignmentMsg" style="font-size: 0.92rem; line-height: 1.5;"></p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('deleteAssignmentModal')">Cancelar</button>
+        <button type="button" id="btnConfirmDeleteAssignment" class="btn btn-danger">Eliminar definitivamente</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Reutilizable: Crear / Editar Presidente -->
+  <div id="presidentModal" class="modal-backdrop">
+    <div class="modal-container" style="max-width: 480px;">
+      <div class="modal-header">
+        <h3 id="presidentModalTitle">Nuevo Presidente</h3>
+        <button type="button" class="modal-close" onclick="closeModal('presidentModal')">&times;</button>
+      </div>
+      <form id="presidentForm" onsubmit="submitPresidentForm(event)">
+        <div class="modal-body">
+          <div class="modal-form-grid">
+            <div class="form-group">
+              <label for="presModalNombre">Nombre *</label>
+              <input type="text" id="presModalNombre" list="officialNamesList" class="form-input" required placeholder="Ej. Josué Bautista" oninput="autofillPresidentPhoneFromAgenda()">
+            </div>
+            <div class="form-group">
+              <label for="presModalTelefono">Teléfono *</label>
+              <input type="text" id="presModalTelefono" class="form-input" required placeholder="Ej. 2227532059">
+            </div>
+            <p style="font-size: 0.78rem; color: var(--wa-text-secondary);">
+              Se guardará en la hoja <code>"Presidentes"</code> de Google Sheets (si el nombre está en <code>"todos"</code>, el teléfono se sugiere automáticamente).
+            </p>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('presidentModal')">Cancelar</button>
+          <button type="submit" id="btnSavePresident" class="btn btn-primary">Guardar Presidente</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Confirmar Borrado de Presidente -->
+  <div id="deletePresidentModal" class="modal-backdrop">
+    <div class="modal-container" style="max-width: 460px;">
+      <div class="modal-header">
+        <h3>Eliminar Presidente</h3>
+        <button type="button" class="modal-close" onclick="closeModal('deletePresidentModal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p id="deletePresidentMsg" style="font-size: 0.92rem; line-height: 1.5;"></p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('deletePresidentModal')">Cancelar</button>
+        <button type="button" id="btnConfirmDeletePresident" class="btn btn-danger">Eliminar definitivamente</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Modal: Configurar Escritura en Google Sheets -->
   <div id="sheetsConfigModal" class="modal-backdrop">
     <div class="modal-container" style="max-width: 680px;">
@@ -2228,6 +2624,7 @@
         import: { nav: 'navTabImport', view: 'viewImport' },
         reminders: { nav: 'navTabReminders', view: 'viewReminders' },
         agenda: { nav: 'navTabAgenda', view: 'viewAgenda' },
+        presidents: { nav: 'navTabPresidents', view: 'viewPresidents' },
       };
 
       Object.entries(tabs).forEach(([key, ids]) => {
@@ -2240,6 +2637,10 @@
       }
       if (tab === 'agenda' && !agendaLoadedOnce) {
         loadAgendaData();
+      }
+      if (tab === 'presidents' && !presidentsLoadedOnce) {
+        loadPresidentsData();
+        populatePresidentWeeks();
       }
     }
 
@@ -2346,6 +2747,7 @@
       }
 
       currentBoardRows = data.rows || [];
+      renderBoardWolVerification(data.wol_verification, data.fecha_formateada || data.fecha_cruda);
 
       // Estadísticas
       document.getElementById('statBoardDate').textContent = data.fecha_formateada || data.fecha_cruda || 'N/D';
@@ -2677,10 +3079,13 @@
               <div class="card-assignee">
                 <div class="assignee-header">
                   <span class="role-badge ${roleClass}">${roleLabel}</span>
-                  ${item.es_sustituto ? '<span class="role-badge" style="background:rgba(83,189,235,0.15); color:var(--accent-blue);">Sustituto</span>' : ''}
+                  ${item.sin_reemplazo
+                    ? '<span class="role-badge" style="background:rgba(245,158,11,0.2); color:var(--accent-amber);">Sin reemplazo</span>'
+                    : (item.es_sustituto ? '<span class="role-badge" style="background:rgba(83,189,235,0.15); color:var(--accent-blue);">Sustituto</span>' : '')}
                 </div>
-                <div class="assignee-name">${item.destinatario_nombre}</div>
-                ${item.nombre_original !== item.destinatario_nombre ? `<div class="assignee-orig">Anotado como: "${item.nombre_original}"</div>` : ''}
+                <div class="assignee-name">${escapeHtml(item.destinatario_nombre)}</div>
+                ${item.es_sustituto && !item.sin_reemplazo ? `<div class="assignee-orig">Cubre a: "${escapeHtml(item.nombre_asignado)}"</div>` : ''}
+                ${!item.es_sustituto && item.nombre_original !== item.destinatario_nombre ? `<div class="assignee-orig">Anotado como: "${escapeHtml(item.nombre_original)}"</div>` : ''}
 
                 <div class="phone-tag ${item.tel_valido ? 'valid' : 'invalid'}">
                   ${item.tel_valido ?
@@ -2690,9 +3095,12 @@
               </div>
             </div>
 
-            <div class="card-actions">
+            <div class="card-actions" style="flex-wrap: wrap;">
               <button class="btn btn-secondary btn-sm" onclick="openPreview(${item.index})">
                 Ver Mensaje
+              </button>
+              <button class="btn btn-warning btn-sm" onclick="openCoverModalFromReminder(${item.index})">
+                ${item.quien_cubre ? 'Cambiar Cubre' : '¿Quién cubre?'}
               </button>
               ${item.tel_valido ? `
                 <a href="${item.wa_url}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">
@@ -2720,22 +3128,39 @@
       });
     });
 
-    // Modal
-    function openPreview(index) {
-      const item = currentItems.find(i => i.index === index);
+    // Modal WhatsApp compartido (Recordatorios y Listado de Asignaciones)
+    function openWhatsAppItemModal(item) {
       if (!item) return;
+      const metaEl = document.getElementById('modalRecipientMeta');
+      const btnAuto = document.getElementById('modalSendAutomated');
 
       modalRecipient.textContent = `Mensaje para ${item.destinatario_nombre}`;
+      if (item.sin_reemplazo) {
+        metaEl.innerHTML = `<span style="color:var(--accent-amber);">⚠️ Esta asignación está marcada con Presentó = "No" y aún no tiene sustituto en "¿Quién cubre?".</span>`;
+      } else {
+        const subTag = item.es_sustituto ? ` • <span style="color:var(--accent-blue);">Sustituto de ${escapeHtml(item.nombre_asignado)}</span>` : '';
+        const telTag = item.tel_valido ? `+52 ${escapeHtml(item.destinatario_tel)}` : `<span style="color:var(--accent-amber);">Sin teléfono válido registrado</span>`;
+        metaEl.innerHTML = `<strong>${escapeHtml(item.titulo)}</strong> (${escapeHtml(item.sala)}) • Tel: ${telTag}${subTag}`;
+      }
+
       modalBubble.textContent = item.mensaje;
       modalOpenWA.href = item.wa_url || '#';
       modalOpenWA.style.display = item.tel_valido ? 'inline-flex' : 'none';
+      btnAuto.style.display = item.tel_valido ? 'inline-flex' : 'none';
 
       modalCopy.onclick = () => {
         navigator.clipboard.writeText(item.mensaje);
         showToast('¡Texto copiado al portapapeles!');
       };
 
+      btnAuto.onclick = () => sendAutomatedItem(item);
+
       msgModal.classList.add('show');
+    }
+
+    function openPreview(index) {
+      const item = currentItems.find(i => i.index === index);
+      openWhatsAppItemModal(item);
     }
 
     modalClose.addEventListener('click', () => msgModal.classList.remove('show'));
@@ -2744,9 +3169,8 @@
     });
 
     // Envío automatizado individual
-    async function sendAutomated(index) {
-      const item = currentItems.find(i => i.index === index);
-      if (!item) return;
+    async function sendAutomatedItem(item) {
+      if (!item || !item.tel_valido) return;
 
       if (!confirm(`¿Deseas abrir WhatsApp Web y enviar el mensaje automáticamente a ${item.destinatario_nombre}?`)) {
         return;
@@ -2770,6 +3194,11 @@
       } catch (err) {
         alert('Error al enviar: ' + err.message);
       }
+    }
+
+    function sendAutomated(index) {
+      const item = currentItems.find(i => i.index === index);
+      return sendAutomatedItem(item);
     }
 
     // Envío masivo automatizado
@@ -3446,6 +3875,13 @@
         return;
       }
 
+      const wolCheck = checkIndividualFormAgainstWol();
+      if (wolCheck && wolCheck.hasWarning) {
+        if (!confirm(`⚠️ Double-check WOL:\n${wolCheck.msg}\n\n¿Deseas guardar la asignación de todas formas?`)) {
+          return;
+        }
+      }
+
       const btn = document.getElementById('btnSaveIndividualAssignment');
       const origText = btn.textContent;
       btn.disabled = true;
@@ -3494,6 +3930,14 @@
         return;
       }
 
+      if (!mode && currentBoardWolWarnings.length > 0) {
+        const previewWarns = currentBoardWolWarnings.slice(0, 4).map(w => `• Fila #${w.index + 1}: ${w.msg}`).join('\n');
+        const extraNote = currentBoardWolWarnings.length > 4 ? `\n... y ${currentBoardWolWarnings.length - 4} más.` : '';
+        if (!confirm(`⚠️ Double-check WOL:\nAlgunas asignaciones extraídas del tablero no cuadran con wol.jw.org:\n\n${previewWarns}${extraNote}\n\n¿Deseas subirlas a Google Sheets de todas formas?`)) {
+          return;
+        }
+      }
+
       const btn = document.getElementById('btnUploadBoardToSheets');
       const origHTML = btn.innerHTML;
       btn.disabled = true;
@@ -3539,19 +3983,80 @@
       uploadBoardRowsToSheets(mode);
     }
 
-    // ---- Vista de Asignaciones Cargadas (Semana Actual) ----
+    // ---- Vista de Asignaciones Cargadas (Semana Actual, Filtro por Semana, Paginación, Editar y Borrar) ----
+    const ASSIGNMENTS_PAGE_SIZE = 50;
+    let selectedWeekFilter = '';
+    let availableWeeksCache = [];
+    let assignmentsPage = 1;
+    let assignmentsTotalPages = 1;
+    let pendingEditAssignmentTarget = null;
+    let pendingDeleteAssignmentTarget = null;
+
+    function updateWeekControlsVisibility() {
+      const ctrl = document.getElementById('assignmentsWeekControls');
+      ctrl.style.display = assignmentsScope === 'week' ? 'inline-flex' : 'none';
+    }
+
+    function populateWeekSelect(weeks) {
+      availableWeeksCache = weeks || [];
+      const sel = document.getElementById('assignmentsWeekSelect');
+      const prev = selectedWeekFilter || sel.value;
+      sel.innerHTML = `<option value="">-- Semana actual / elige una semana --</option>` +
+        availableWeeksCache.map(w =>
+          `<option value="${escapeHtml(w.week_start)}">${escapeHtml(w.dates_label)} (Sem. ${escapeHtml(w.label)} • ${w.count})</option>`
+        ).join('');
+      if (prev && availableWeeksCache.some(w => w.week_start === prev)) {
+        sel.value = prev;
+      }
+    }
+
+    function onWeekSelectChange() {
+      selectedWeekFilter = document.getElementById('assignmentsWeekSelect').value;
+      document.getElementById('assignmentsWeekInput').value = '';
+      assignmentsPage = 1;
+      loadCurrentAssignments();
+    }
+
+    function onWeekInputChange() {
+      const val = document.getElementById('assignmentsWeekInput').value;
+      selectedWeekFilter = val;
+      document.getElementById('assignmentsWeekSelect').value = '';
+      assignmentsPage = 1;
+      loadCurrentAssignments();
+    }
+
+    function goAssignmentsPage(page) {
+      if (page < 1) page = 1;
+      if (page > assignmentsTotalPages) page = assignmentsTotalPages;
+      assignmentsPage = page;
+      renderLoadedAssignmentsTable();
+    }
+
     async function loadCurrentAssignments() {
+      updateWeekControlsVisibility();
       const tbody = document.getElementById('loadedAssignmentsBody');
-      tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; padding:26px; color:var(--wa-text-secondary);">Cargando asignaciones...</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="10" style="text-align:center; padding:26px; color:var(--wa-text-secondary);">Cargando asignaciones...</td></tr>`;
       try {
-        const res = await fetch(`/api/assignments?sheet_id=${encodeURIComponent(getAssignmentsSheetId())}&scope=${encodeURIComponent(assignmentsScope)}`);
+        const params = new URLSearchParams({
+          sheet_id: getAssignmentsSheetId(),
+          scope: assignmentsScope,
+        });
+        if (assignmentsScope === 'week' && selectedWeekFilter) {
+          params.set('week', selectedWeekFilter);
+        }
+
+        const res = await fetch(`/api/assignments?${params.toString()}`);
         const json = await res.json();
         if (!json.success) throw new Error(json.error);
 
         loadedAssignments = json.records || [];
+        populateWeekSelect(json.available_weeks || []);
+
         const badge = document.getElementById('currentWeekBadge');
         if (assignmentsScope === 'current_week') {
           badge.textContent = `Semana actual: ${json.week_label}`;
+        } else if (assignmentsScope === 'week') {
+          badge.textContent = `Semana: ${json.week_label} (${json.filtered_count})`;
         } else if (assignmentsScope === 'upcoming') {
           badge.textContent = `Próximas (${json.filtered_count})`;
         } else {
@@ -3559,12 +4064,14 @@
         }
         renderLoadedAssignmentsTable();
       } catch (err) {
-        tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; padding:26px; color:var(--accent-red);">Error al cargar asignaciones: ${escapeHtml(err.message)}</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="10" style="text-align:center; padding:26px; color:var(--accent-red);">Error al cargar asignaciones: ${escapeHtml(err.message)}</td></tr>`;
+        document.getElementById('assignmentsPaginationBar').style.display = 'none';
       }
     }
 
     function renderLoadedAssignmentsTable() {
       const tbody = document.getElementById('loadedAssignmentsBody');
+      const pagBar = document.getElementById('assignmentsPaginationBar');
       const search = (document.getElementById('assignmentsSearchInput').value || '').trim().toLowerCase();
 
       const filtered = loadedAssignments.filter(r => {
@@ -3573,21 +4080,46 @@
           (r['Fecha'] || '').toLowerCase().includes(search) ||
           (r['Asignación'] || '').toLowerCase().includes(search) ||
           (r['Nombre'] || '').toLowerCase().includes(search) ||
+          (r['¿Quién cubre?'] || '').toLowerCase().includes(search) ||
           (r['Sala'] || '').toLowerCase().includes(search)
         );
       });
 
       if (!filtered.length) {
         const emptyMsg = assignmentsScope === 'current_week'
-          ? 'No hay asignaciones cargadas para la semana actual. Puedes insertar una arriba o cambiar el filtro a "Próximas" o "Todas".'
+          ? 'No hay asignaciones cargadas para la semana actual. Puedes insertar una arriba o cambiar el filtro a "Por Semana", "Próximas" o "Todas".'
           : 'No hay asignaciones que coincidan con el filtro.';
-        tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; padding:30px; color:var(--wa-text-secondary);">${emptyMsg}</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="10" style="text-align:center; padding:30px; color:var(--wa-text-secondary);">${emptyMsg}</td></tr>`;
+        pagBar.style.display = 'none';
         return;
       }
 
-      tbody.innerHTML = filtered.map(r => {
+      let rowsToRender = filtered;
+      if (assignmentsScope === 'all') {
+        assignmentsTotalPages = Math.max(1, Math.ceil(filtered.length / ASSIGNMENTS_PAGE_SIZE));
+        if (assignmentsPage > assignmentsTotalPages) assignmentsPage = assignmentsTotalPages;
+        const startIdx = (assignmentsPage - 1) * ASSIGNMENTS_PAGE_SIZE;
+        rowsToRender = filtered.slice(startIdx, startIdx + ASSIGNMENTS_PAGE_SIZE);
+
+        pagBar.style.display = 'flex';
+        const showFrom = startIdx + 1;
+        const showTo = startIdx + rowsToRender.length;
+        document.getElementById('assignmentsPaginationInfo').textContent =
+          `Mostrando ${showFrom}–${showTo} de ${filtered.length} registros (50 por página)`;
+        document.getElementById('assignmentsPageIndicator').textContent =
+          `Página ${assignmentsPage} de ${assignmentsTotalPages}`;
+        document.getElementById('btnAsigPageFirst').disabled = assignmentsPage <= 1;
+        document.getElementById('btnAsigPagePrev').disabled = assignmentsPage <= 1;
+        document.getElementById('btnAsigPageNext').disabled = assignmentsPage >= assignmentsTotalPages;
+        document.getElementById('btnAsigPageLast').disabled = assignmentsPage >= assignmentsTotalPages;
+      } else {
+        pagBar.style.display = 'none';
+      }
+
+      tbody.innerHTML = rowsToRender.map(r => {
         const isTitular = r['Es titular'] === 'Sí';
         const isPrincipal = (r['Sala'] || '').toLowerCase().includes('principal');
+        const hasCover = Boolean((r['¿Quién cubre?'] || '').trim());
         return `
           <tr>
             <td>${escapeHtml(r['Fecha'])}</td>
@@ -3597,11 +4129,329 @@
             <td><span class="pill-badge ${isTitular ? 'si' : 'no'}">${escapeHtml(r['Es titular'])}</span></td>
             <td><span class="pill-badge ${isPrincipal ? 'principal' : 'segunda'}">${escapeHtml(r['Sala'])}</span></td>
             <td>${escapeHtml(r['Titulo en el Programa'])}</td>
-            <td>${r['¿Quién cubre?'] ? escapeHtml(r['¿Quién cubre?']) : '<span style="color:var(--wa-text-muted);">—</span>'}</td>
+            <td>${hasCover ? `<span style="color:var(--accent-blue); font-weight:600;">${escapeHtml(r['¿Quién cubre?'])}</span>` : '<span style="color:var(--wa-text-muted);">—</span>'}</td>
             <td>${r['Comentarios'] ? escapeHtml(r['Comentarios']) : '<span style="color:var(--wa-text-muted);">—</span>'}</td>
+            <td style="text-align: right;">
+              <div class="action-btns-inline">
+                <button type="button" class="btn btn-primary btn-sm" onclick="openRowWhatsApp(${Number(r.row_num)})" title="Enviar mensaje de WhatsApp a este registro">
+                  WhatsApp
+                </button>
+                <button type="button" class="btn btn-warning btn-sm" onclick="openCoverModalFromTable(${Number(r.row_num)})">
+                  ${hasCover ? 'Editar Cubre' : 'Cubrir'}
+                </button>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="openEditAssignmentModal(${Number(r.row_num)})">
+                  Editar
+                </button>
+                <button type="button" class="btn btn-danger btn-sm" onclick="openDeleteAssignmentModal(${Number(r.row_num)})">
+                  Borrar
+                </button>
+              </div>
+            </td>
           </tr>
         `;
       }).join('');
+    }
+
+    // ---- Enviar WhatsApp a un registro específico del listado ----
+    async function openRowWhatsApp(rowNum) {
+      const rec = loadedAssignments.find(r => Number(r.row_num) === Number(rowNum));
+      if (!rec) return;
+
+      showToast(`Preparando mensaje para ${rec['¿Quién cubre?'] || rec['Nombre']}...`);
+      try {
+        const res = await fetch('/api/assignments/whatsapp-preview', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            sheet_id: getAssignmentsSheetId(),
+            row_num: rec.row_num,
+            fecha: rec['Fecha'],
+            fecha_iso: rec.fecha_iso,
+            asignacion: rec['Asignación'],
+            nombre: rec['Nombre'],
+            es_titular: rec['Es titular'],
+            sala: rec['Sala'],
+          })
+        });
+        const json = await res.json();
+        if (!json.success) throw new Error(json.error);
+        openWhatsAppItemModal(json.item);
+      } catch (err) {
+        alert('Error al generar mensaje de WhatsApp: ' + err.message);
+      }
+    }
+
+    // ---- Modal: Asignar / Quitar ¿Quién cubre? ----
+    let pendingCoverTarget = null;
+
+    function openCoverModalFromTable(rowNum) {
+      const rec = loadedAssignments.find(r => Number(r.row_num) === Number(rowNum));
+      if (!rec) return;
+      openCoverModal({
+        source: 'table',
+        sheet_id: getAssignmentsSheetId(),
+        row_num: rec.row_num,
+        fecha: rec['Fecha'],
+        asignacion: rec['Asignación'],
+        nombre_original: rec['Nombre'],
+        es_titular: rec['Es titular'],
+        sala: rec['Sala'],
+        presento: rec['Presentó'] || '',
+        quien_cubre: rec['¿Quién cubre?'] || '',
+      });
+    }
+
+    function openCoverModalFromReminder(itemIndex) {
+      const item = currentItems.find(i => i.index === itemIndex);
+      if (!item) return;
+      openCoverModal({
+        source: 'reminders',
+        sheet_id: document.getElementById('sheetId').value.trim() || getAssignmentsSheetId(),
+        row_num: item.row_num || null,
+        fecha: item.fecha_raw || item.fecha,
+        asignacion: item.asignacion || item.titulo,
+        nombre_original: item.nombre_original || item.nombre_asignado,
+        es_titular: item.es_titular,
+        sala: item.sala,
+        presento: item.presento || '',
+        quien_cubre: item.quien_cubre_original || item.quien_cubre || '',
+      });
+    }
+
+    async function openCoverModal(target) {
+      pendingCoverTarget = target;
+      if (!activePublishersCache.length) {
+        await loadActivePublishersForForm();
+      }
+
+      document.getElementById('coverAssignmentContext').innerHTML = `
+        <div>
+          <h4>${escapeHtml(target.asignacion)} • ${escapeHtml(target.sala)}</h4>
+          <p>
+            <strong>Fecha:</strong> ${escapeHtml(target.fecha)} &nbsp;|&nbsp;
+            <strong>Rol:</strong> ${target.es_titular === 'Sí' ? 'Titular' : 'Ayudante'}<br>
+            <strong>Publicador asignado:</strong> ${escapeHtml(target.nombre_original)}
+          </p>
+        </div>
+      `;
+
+      const selectCubre = document.getElementById('coverQuienCubre');
+      const origLower = (target.nombre_original || '').trim().toLowerCase();
+      selectCubre.innerHTML = `<option value="">-- Sin reemplazo (quitar cobertura) --</option>` +
+        activePublishersCache
+          .filter(r => (r.nombre || '').trim().toLowerCase() !== origLower)
+          .map(r => `<option value="${escapeHtml(r.nombre)}">${escapeHtml(r.nombre)}${r['género'] ? ' (' + escapeHtml(r['género']) + ')' : ''}</option>`)
+          .join('');
+
+      selectCubre.value = target.quien_cubre || '';
+      document.getElementById('coverPresento').value = target.quien_cubre
+        ? (target.presento || 'No')
+        : (target.presento || '');
+
+      openModal('coverAssignmentModal');
+    }
+
+    function onCoverPublisherChange() {
+      const val = document.getElementById('coverQuienCubre').value;
+      document.getElementById('coverPresento').value = val ? 'No' : '';
+    }
+
+    async function submitCoverAssignment(event) {
+      event.preventDefault();
+      if (!pendingCoverTarget) return;
+
+      const btn = document.getElementById('btnSaveCoverAssignment');
+      const origText = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = 'Guardando...';
+
+      try {
+        const quienCubre = document.getElementById('coverQuienCubre').value;
+        const presento = document.getElementById('coverPresento').value;
+
+        const res = await fetch('/api/assignments/cover', {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            sheet_id: pendingCoverTarget.sheet_id,
+            row_num: pendingCoverTarget.row_num,
+            fecha: pendingCoverTarget.fecha,
+            asignacion: pendingCoverTarget.asignacion,
+            nombre_original: pendingCoverTarget.nombre_original,
+            es_titular: pendingCoverTarget.es_titular,
+            sala: pendingCoverTarget.sala,
+            quien_cubre: quienCubre,
+            presento: presento,
+          })
+        });
+        const json = await res.json();
+        if (!json.success) {
+          if (json.code === 'NO_WRITE_CREDENTIALS') openSheetsConfigModal();
+          throw new Error(json.error);
+        }
+
+        closeModal('coverAssignmentModal');
+        showToast(quienCubre
+          ? `✅ Cobertura guardada: cubrirá ${quienCubre}.`
+          : '✅ Cobertura eliminada de la asignación.');
+
+        await loadCurrentAssignments();
+        if (pendingCoverTarget.source === 'reminders' || currentItems.length > 0) {
+          document.getElementById('btnLoad').click();
+        }
+      } catch (err) {
+        alert('Error al guardar cobertura: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = origText;
+      }
+    }
+
+    // ---- Modales: Editar y Borrar Asignación ----
+    async function openEditAssignmentModal(rowNum) {
+      const rec = loadedAssignments.find(r => Number(r.row_num) === Number(rowNum));
+      if (!rec) return;
+      if (!activePublishersCache.length) {
+        await loadActivePublishersForForm();
+      }
+
+      pendingEditAssignmentTarget = {
+        row_num: rec.row_num,
+        match_hint: {
+          fecha: rec['Fecha'],
+          asignacion: rec['Asignación'],
+          nombre: rec['Nombre'],
+          es_titular: rec['Es titular'],
+          sala: rec['Sala'],
+        }
+      };
+
+      document.getElementById('editAsigFecha').value = rec.fecha_iso || '';
+      document.getElementById('editAsigSala').value = rec['Sala'] || 'Sala Principal';
+      document.getElementById('editAsigEsTitular').value = rec['Es titular'] === 'No' ? 'No' : 'Sí';
+      document.getElementById('editAsigNombre').value = rec['Asignación'] || '';
+      document.getElementById('editAsigTitulo').value = rec['Titulo en el Programa'] || '';
+      document.getElementById('editAsigPresento').value = rec['Presentó'] || '';
+      document.getElementById('editAsigComentarios').value = rec['Comentarios'] || '';
+      document.getElementById('editAsigEnlace').value = rec['Enlace'] || '';
+
+      const selPub = document.getElementById('editAsigPublicador');
+      const currentName = rec['Nombre'] || '';
+      const activeNamesSet = new Set(activePublishersCache.map(p => p.nombre));
+      let pubOptions = activePublishersCache.map(p =>
+        `<option value="${escapeHtml(p.nombre)}">${escapeHtml(p.nombre)}${p['género'] ? ' (' + escapeHtml(p['género']) + ')' : ''}</option>`
+      ).join('');
+      if (currentName && !activeNamesSet.has(currentName)) {
+        pubOptions = `<option value="${escapeHtml(currentName)}">${escapeHtml(currentName)} (actual)</option>` + pubOptions;
+      }
+      selPub.innerHTML = pubOptions;
+      selPub.value = currentName;
+
+      const selCubre = document.getElementById('editAsigCubre');
+      selCubre.innerHTML = `<option value="">-- Sin reemplazo --</option>` +
+        activePublishersCache.map(p =>
+          `<option value="${escapeHtml(p.nombre)}">${escapeHtml(p.nombre)}${p['género'] ? ' (' + escapeHtml(p['género']) + ')' : ''}</option>`
+        ).join('');
+      selCubre.value = rec['¿Quién cubre?'] || '';
+
+      openModal('editAssignmentModal');
+    }
+
+    async function submitEditAssignment(event) {
+      event.preventDefault();
+      if (!pendingEditAssignmentTarget) return;
+
+      const btn = document.getElementById('btnSaveEditAssignment');
+      const origText = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = 'Guardando...';
+
+      try {
+        const res = await fetch('/api/assignments/row', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            sheet_id: getAssignmentsSheetId(),
+            row_num: pendingEditAssignmentTarget.row_num,
+            match_hint: pendingEditAssignmentTarget.match_hint,
+            updated_data: {
+              'Fecha': document.getElementById('editAsigFecha').value,
+              'Asignación': document.getElementById('editAsigNombre').value,
+              'Titulo en el Programa': document.getElementById('editAsigTitulo').value,
+              'Sala': document.getElementById('editAsigSala').value,
+              'Es titular': document.getElementById('editAsigEsTitular').value,
+              'Nombre': document.getElementById('editAsigPublicador').value,
+              'Presentó': document.getElementById('editAsigPresento').value,
+              '¿Quién cubre?': document.getElementById('editAsigCubre').value,
+              'Comentarios': document.getElementById('editAsigComentarios').value,
+              'Enlace': document.getElementById('editAsigEnlace').value,
+            }
+          })
+        });
+        const json = await res.json();
+        if (!json.success) {
+          if (json.code === 'NO_WRITE_CREDENTIALS') openSheetsConfigModal();
+          throw new Error(json.error);
+        }
+        closeModal('editAssignmentModal');
+        showToast('✅ Asignación actualizada en Google Sheets.');
+        await loadCurrentAssignments();
+        if (currentItems.length > 0) document.getElementById('btnLoad').click();
+      } catch (err) {
+        alert('Error al editar asignación: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = origText;
+      }
+    }
+
+    function openDeleteAssignmentModal(rowNum) {
+      const rec = loadedAssignments.find(r => Number(r.row_num) === Number(rowNum));
+      if (!rec) return;
+      pendingDeleteAssignmentTarget = {
+        row_num: rec.row_num,
+        match_hint: {
+          fecha: rec['Fecha'],
+          asignacion: rec['Asignación'],
+          nombre: rec['Nombre'],
+          es_titular: rec['Es titular'],
+          sala: rec['Sala'],
+        }
+      };
+
+      document.getElementById('deleteAssignmentMsg').innerHTML =
+        `¿Estás seguro de que deseas <strong>eliminar permanentemente</strong> la asignación <strong>${escapeHtml(rec['Asignación'])}</strong> de <strong>${escapeHtml(rec['Nombre'])}</strong> (${escapeHtml(rec['Fecha'])} • ${escapeHtml(rec['Sala'])} • ${rec['Es titular'] === 'Sí' ? 'Titular' : 'Ayudante'})?`;
+
+      const btn = document.getElementById('btnConfirmDeleteAssignment');
+      btn.onclick = async () => {
+        btn.disabled = true;
+        try {
+          const res = await fetch('/api/assignments/row', {
+            method: 'DELETE',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              sheet_id: getAssignmentsSheetId(),
+              row_num: pendingDeleteAssignmentTarget.row_num,
+              match_hint: pendingDeleteAssignmentTarget.match_hint,
+            })
+          });
+          const json = await res.json();
+          if (!json.success) {
+            if (json.code === 'NO_WRITE_CREDENTIALS') openSheetsConfigModal();
+            throw new Error(json.error);
+          }
+          closeModal('deleteAssignmentModal');
+          showToast('🗑️ Asignación eliminada de Google Sheets.');
+          await loadCurrentAssignments();
+          if (currentItems.length > 0) document.getElementById('btnLoad').click();
+        } catch (err) {
+          alert('Error al eliminar asignación: ' + err.message);
+        } finally {
+          btn.disabled = false;
+        }
+      };
+
+      openModal('deleteAssignmentModal');
     }
 
     document.querySelectorAll('#assignmentsScopeTabs .filter-tab').forEach(tab => {
@@ -3609,15 +4459,644 @@
         document.querySelectorAll('#assignmentsScopeTabs .filter-tab').forEach(t => t.classList.remove('active'));
         tab.classList.add('active');
         assignmentsScope = tab.getAttribute('data-asig-scope');
+        assignmentsPage = 1;
         loadCurrentAssignments();
       });
     });
-    document.getElementById('assignmentsSearchInput').addEventListener('input', renderLoadedAssignmentsTable);
+    document.getElementById('assignmentsSearchInput').addEventListener('input', () => {
+      assignmentsPage = 1;
+      renderLoadedAssignmentsTable();
+    });
 
     // Inicializar formulario individual y vista de semana actual al cargar la página
     updateAssistantControlState();
     loadActivePublishersForForm();
     loadCurrentAssignments();
+    loadWolManifestStatus();
+    lookupWolForIndividualForm(false);
+
+    // ==========================================
+    // MANIFIESTO LOCAL Y DOUBLE-CHECK WOL (jw.org)
+    // ==========================================
+    let currentIndWolWeek = null;
+    let currentBoardWolWarnings = [];
+
+    async function loadWolManifestStatus() {
+      const badge = document.getElementById('wolManifestStatusBadge');
+      try {
+        const res = await fetch('/api/wol/manifest');
+        const json = await res.json();
+        if (!json.success) throw new Error(json.error);
+        if (json.total_weeks > 0) {
+          badge.className = 'write-badge connected';
+          badge.textContent = `${json.total_weeks} semana${json.total_weeks > 1 ? 's' : ''} en wol_manifest.json`;
+        } else {
+          badge.className = 'write-badge readonly';
+          badge.textContent = 'Manifiesto vacío (sincroniza un rango)';
+        }
+      } catch (err) {
+        badge.className = 'write-badge readonly';
+        badge.textContent = 'Error leyendo manifiesto';
+      }
+    }
+
+    async function syncWolManifest(force = false) {
+      const startDate = document.getElementById('wolSyncStart').value;
+      const endDate = document.getElementById('wolSyncEnd').value || startDate;
+      if (!startDate) {
+        alert('Selecciona la fecha de inicio.');
+        return;
+      }
+
+      const btn = document.getElementById('btnSyncWolManifest');
+      const origText = btn.textContent;
+      btn.disabled = true;
+      btn.innerHTML = `<span class="spinner"></span> <span>Sincronizando WOL...</span>`;
+
+      try {
+        const res = await fetch('/api/wol/sync', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ start_date: startDate, end_date: endDate, force })
+        });
+        const json = await res.json();
+        if (!json.success) throw new Error(json.error);
+
+        showToast(`✅ Manifiesto actualizado: ${json.added} nuevas, ${json.skipped_cached} ya en caché (total: ${json.total_in_manifest} semanas).`);
+        await loadWolManifestStatus();
+        await lookupWolForIndividualForm(false);
+      } catch (err) {
+        alert('Error al sincronizar con wol.jw.org: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = origText;
+      }
+    }
+
+    function renderBoardWolVerification(wolVer, boardDate) {
+      const box = document.getElementById('boardWolBox');
+      const titleEl = document.getElementById('boardWolTitle');
+      const detailsEl = document.getElementById('boardWolDetails');
+      const fetchBtn = document.getElementById('btnFetchMissingWolBoard');
+      box.style.display = 'block';
+
+      if (!wolVer || !wolVer.manifest_found) {
+        currentBoardWolWarnings = [];
+        titleEl.style.color = 'var(--accent-amber)';
+        titleEl.textContent = `⚠️ La fecha ${boardDate || ''} no está aún en wol_manifest.json`;
+        detailsEl.textContent = 'Haz clic en el botón de la derecha para descargar esa semana desde wol.jw.org, hacer el double-check y llenar la columna Enlace.';
+        fetchBtn.style.display = 'inline-flex';
+        return;
+      }
+
+      fetchBtn.style.display = 'none';
+      const wk = wolVer.week || {};
+      const warnings = wolVer.warnings || [];
+      currentBoardWolWarnings = warnings;
+      titleEl.style.color = warnings.length ? 'var(--accent-amber)' : 'var(--wa-green)';
+      titleEl.innerHTML = `Double-check WOL (${escapeHtml(wk.week_title || '')}): ${wolVer.matched_count}/${currentBoardRows.length} verificadas • <a href="${escapeHtml(wk.week_url || '#')}" target="_blank" rel="noopener noreferrer" style="color:var(--accent-blue);">Ver en jw.org</a>`;
+
+      if (!warnings.length) {
+        detailsEl.innerHTML = `<span style="color:var(--wa-green);">✅ Todas las asignaciones coinciden con wol.jw.org y la columna <strong>Enlace</strong> se completó con los links correspondientes.</span>`;
+      } else {
+        detailsEl.innerHTML = warnings.map(w => `
+          <div style="margin-top:4px;">
+            ⚠️ Fila #${w.index + 1}: ${escapeHtml(w.msg)}
+            ${w.wol_asignacion ? `<button type="button" class="btn btn-secondary btn-sm" style="margin-left:8px; padding:2px 8px; font-size:0.74rem;" onclick="applyWolTitleToBoardRow(${w.index}, '${escapeHtml(w.wol_asignacion).replace(/'/g, "\\'")}')">Usar "${escapeHtml(w.wol_asignacion)}"</button>` : ''}
+          </div>
+        `).join('');
+      }
+    }
+
+    function applyWolTitleToBoardRow(idx, wolTitle) {
+      if (!currentBoardRows[idx]) return;
+      currentBoardRows[idx]['Asignación'] = wolTitle;
+      currentBoardRows[idx]['Titulo en el Programa'] = wolTitle;
+      currentBoardWolWarnings = currentBoardWolWarnings.filter(w => w.index !== idx);
+      renderBoardTable();
+      showToast(`Actualizado a "${wolTitle}".`);
+    }
+
+    async function verifyCurrentBoardWithWol(autoFetch = true) {
+      const boardDate = document.getElementById('statBoardDate').textContent.trim();
+      if (!boardDate || boardDate === 'N/D' || !currentBoardRows.length) return;
+      const btn = document.getElementById('btnFetchMissingWolBoard');
+      btn.disabled = true;
+      btn.textContent = 'Consultando wol.jw.org...';
+      try {
+        const res = await fetch('/api/wol/verify-rows', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ fecha: boardDate, rows: currentBoardRows, auto_fetch: autoFetch })
+        });
+        const json = await res.json();
+        if (!json.success) throw new Error(json.error);
+        currentBoardRows = json.rows || currentBoardRows;
+        renderBoardWolVerification({
+          manifest_found: json.manifest_found,
+          week: json.wol_week,
+          warnings: json.warnings,
+          matched_count: json.matched_count,
+        }, boardDate);
+        renderBoardTable();
+        loadWolManifestStatus();
+        showToast('✅ Asignaciones verificadas y enlaces completados desde wol.jw.org.');
+      } catch (err) {
+        alert('Error al verificar con wol.jw.org: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Descargar esta semana desde wol.jw.org y llenar enlaces';
+      }
+    }
+
+    async function lookupWolForIndividualForm(autoFetch = false) {
+      const fecha = document.getElementById('indFecha').value;
+      const box = document.getElementById('indWolWeekBox');
+      if (!fecha) {
+        box.style.display = 'none';
+        return;
+      }
+      try {
+        const res = await fetch('/api/wol/lookup', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ fecha, auto_fetch: autoFetch })
+        });
+        const json = await res.json();
+        if (!json.success) throw new Error(json.error);
+
+        if (!json.found || !json.week) {
+          currentIndWolWeek = null;
+          box.style.display = 'flex';
+          box.className = 'callout-box warning';
+          document.getElementById('indWolWeekTitle').textContent = 'Semana no encontrada en wol_manifest.json';
+          document.getElementById('indWolPills').innerHTML = '';
+          document.getElementById('indWolCheckMsg').innerHTML =
+            `Haz clic en el botón <strong>WOL</strong> junto a la fecha (o sincroniza arriba) para descargar esta semana desde wol.jw.org.`;
+          return;
+        }
+
+        currentIndWolWeek = json.week;
+        box.style.display = 'flex';
+        box.className = 'callout-box';
+        document.getElementById('indWolWeekTitle').innerHTML =
+          `Programa WOL: ${escapeHtml(json.week.week_title)} (<a href="${escapeHtml(json.week.week_url)}" target="_blank" rel="noopener noreferrer" style="color:var(--accent-blue);">ver en jw.org</a>)`;
+
+        const asigs = json.week.assignments || [];
+        document.getElementById('indWolPills').innerHTML = asigs.map((a, idx) => `
+          <button type="button" class="btn btn-secondary btn-sm" onclick="selectWolAssignmentInForm(${idx})" title="${escapeHtml(a.descripcion)}">
+            ${escapeHtml(a.asignacion)} (${a.sub_links.length + 1} enlaces)
+          </button>
+        `).join('');
+
+        checkIndividualFormAgainstWol();
+        if (autoFetch) {
+          loadWolManifestStatus();
+          showToast('✅ Programa de la semana guardado en wol_manifest.json.');
+        }
+      } catch (err) {
+        if (autoFetch) alert('Error consultando wol.jw.org: ' + err.message);
+      }
+    }
+
+    function selectWolAssignmentInForm(idx) {
+      if (!currentIndWolWeek || !currentIndWolWeek.assignments[idx]) return;
+      const wa = currentIndWolWeek.assignments[idx];
+      document.getElementById('indNumero').value = wa.numero || '';
+
+      const sel = document.getElementById('indTipo');
+      const matchOpt = Array.from(sel.options).find(o => o.value.toLowerCase() === wa.titulo.toLowerCase());
+      if (matchOpt) {
+        sel.value = matchOpt.value;
+        document.getElementById('indTipoCustomGroup').style.display = 'none';
+      } else {
+        sel.value = '__custom__';
+        document.getElementById('indTipoCustomGroup').style.display = 'flex';
+        document.getElementById('indTipoCustom').value = wa.titulo;
+      }
+
+      document.getElementById('indEnlace').value = wa.enlace_texto || wa.week_url || '';
+      updateAssistantControlState();
+      checkIndividualFormAgainstWol();
+    }
+
+    function normalizeAssignmentStr(s) {
+      return String(s || '')
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .replace(/^\s*\d+\.?\s*/, '')
+        .replace(/[^a-z0-9\s]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function fuzzyAssignmentScore(queryText, wolTitle) {
+      const q = normalizeAssignmentStr(queryText);
+      const w = normalizeAssignmentStr(wolTitle);
+      if (!q || !w) return 0;
+      if (q === w) return 1.0;
+
+      const canonical = (txt) => {
+        if (txt.includes('lectura')) return 'lectura';
+        if (txt.includes('discurso')) return 'discurso';
+        if (txt.includes('empiec') || txt.includes('empec') || txt.includes('empez')) return 'empiece';
+        if (txt.includes('revisita')) return 'revisitas';
+        if (txt.includes('discipulo')) return 'discipulos';
+        if (txt.includes('expliqu') || txt.includes('explic') || txt.includes('creencia')) return 'creencias';
+        if (txt.includes('curso')) return 'curso';
+        return txt;
+      };
+      if (canonical(q) === canonical(w)) return 0.96;
+
+      const stop = new Set(['de', 'la', 'el', 'las', 'los', 'sus', 'nuestras']);
+      const qTokens = q.split(' ').filter(t => !stop.has(t));
+      const wTokens = w.split(' ').filter(t => !stop.has(t));
+      const qt = qTokens.length ? qTokens : q.split(' ');
+      const wt = wTokens.length ? wTokens : w.split(' ');
+
+      let hits = 0;
+      for (const a of qt) {
+        if (wt.some(b => a === b || (a.length >= 3 && (b.startsWith(a) || a.startsWith(b))))) {
+          hits += 1;
+        }
+      }
+      const tokScore = hits / qt.length;
+      const contain = (q.includes(w) || w.includes(q)) ? 1.0 : 0.0;
+      return Math.min(0.99, tokScore * 0.8 + contain * 0.2);
+    }
+
+    function checkIndividualFormAgainstWol() {
+      const msgEl = document.getElementById('indWolCheckMsg');
+      if (!currentIndWolWeek) return { hasWarning: false, msg: '' };
+      const asigs = currentIndWolWeek.assignments || [];
+      const numVal = document.getElementById('indNumero').value.trim();
+      const tipoText = getSelectedAssignmentTypeText().trim();
+
+      let best = null;
+      let bestCombined = -1;
+      let bestTextSim = 0;
+      for (const a of asigs) {
+        const sim = fuzzyAssignmentScore(tipoText, a.titulo || a.asignacion);
+        const sameNum = Boolean(numVal && a.numero === numVal);
+        const combined = sim + (sameNum ? 0.2 : 0);
+        if (combined > bestCombined) {
+          bestCombined = combined;
+          bestTextSim = sim;
+          best = a;
+        }
+      }
+
+      if (!best || (bestTextSim < 0.55 && !(numVal && asigs.some(a => a.numero === numVal)))) {
+        const warnMsg = `No se encontró coincidencia para "${numVal ? numVal + ' ' : ''}${tipoText}" en el programa oficial de esta semana.`;
+        msgEl.innerHTML = `<span style="color:var(--accent-amber);">⚠️ ${escapeHtml(warnMsg)} Haz clic en una de las asignaciones arriba para seleccionarla.</span>`;
+        return { hasWarning: true, msg: warnMsg };
+      }
+
+      if (bestTextSim >= 0.55) {
+        const numMismatch = Boolean(numVal && best.numero && numVal !== best.numero);
+        const numNote = numMismatch ? ` (en WOL tiene el #${escapeHtml(best.numero)})` : '';
+        msgEl.innerHTML = `<span style="color:${numMismatch ? 'var(--accent-amber)' : 'var(--wa-green)'};">${numMismatch ? '⚠️' : '✅'} Coincide${bestTextSim < 1 ? ' (fuzzy)' : ''} con WOL: <strong>${escapeHtml(best.asignacion)}</strong>${numNote} — ${escapeHtml(best.descripcion)}</span>`;
+        if (!document.getElementById('indEnlace').value.trim()) {
+          document.getElementById('indEnlace').value = best.enlace_texto || best.week_url || '';
+        }
+        if (numMismatch) {
+          return {
+            hasWarning: true,
+            msg: `Capturaste #${numVal} "${tipoText}", pero en WOL esa asignación es #${best.numero} ("${best.asignacion}").`
+          };
+        }
+        return { hasWarning: false, msg: '' };
+      } else {
+        const byNum = asigs.find(a => a.numero === numVal);
+        const warnMsg = `En esta semana el #${numVal} en WOL es "${byNum.asignacion}" (no "${tipoText}").`;
+        msgEl.innerHTML = `<span style="color:var(--accent-amber);">⚠️ ${escapeHtml(warnMsg)}</span>`;
+        return { hasWarning: true, msg: warnMsg };
+      }
+    }
+
+    document.getElementById('indNumero').addEventListener('input', checkIndividualFormAgainstWol);
+    document.getElementById('indTipo').addEventListener('change', checkIndividualFormAgainstWol);
+
+    // ==========================================
+    // MÓDULO DE PRESIDENTES (CRUD + MENSAJE WHATSAPP)
+    // ==========================================
+    let presidentsRecords = [];
+    let presidentsLoadedOnce = false;
+    let editingPresidentTarget = null;
+    let currentPresidentPreview = null;
+
+    function getPresidentsSheetId() {
+      return document.getElementById('importSheetId').value.trim() || "{{ default_sheet_id }}";
+    }
+
+    async function parseJsonResponse(res) {
+      const raw = await res.text();
+      try {
+        return JSON.parse(raw);
+      } catch (_) {
+        const hint = res.status === 404
+          ? 'Ruta no encontrada en el servidor (HTTP 404). Reinicia "python app.py" para cargar las rutas nuevas.'
+          : `Respuesta no válida del servidor (HTTP ${res.status}).`;
+        throw new Error(hint);
+      }
+    }
+
+    async function loadPresidentsData() {
+      const tbody = document.getElementById('presidentsTableBody');
+      tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; padding:26px; color:var(--wa-text-secondary);">Cargando presidentes...</td></tr>`;
+      try {
+        const res = await fetch(`/api/presidents?sheet_id=${encodeURIComponent(getPresidentsSheetId())}`);
+        const json = await parseJsonResponse(res);
+        if (!json.success) throw new Error(json.error);
+
+        presidentsRecords = json.records || [];
+        presidentsLoadedOnce = true;
+        document.getElementById('presCountBadge').textContent = `${presidentsRecords.length} presidente${presidentsRecords.length === 1 ? '' : 's'} registrado${presidentsRecords.length === 1 ? '' : 's'}`;
+        renderPresidentsDropdown();
+        renderPresidentsTable();
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; padding:26px; color:var(--accent-red);">Error al cargar presidentes: ${escapeHtml(err.message)}</td></tr>`;
+      }
+    }
+
+    async function populatePresidentWeeks() {
+      try {
+        const res = await fetch(`/api/assignments?sheet_id=${encodeURIComponent(getPresidentsSheetId())}&scope=all`);
+        const json = await res.json();
+        if (!json.success) return;
+        const recs = json.records || [];
+        const dateMap = new Map();
+        for (const r of recs) {
+          if (r.fecha_iso && !dateMap.has(r.fecha_iso)) {
+            dateMap.set(r.fecha_iso, r['Fecha']);
+          }
+        }
+        const sortedDates = Array.from(dateMap.entries()).sort((a, b) => b[0].localeCompare(a[0]));
+        const sel = document.getElementById('presWeekSelect');
+        sel.innerHTML = `<option value="">-- Elige fecha de reunión --</option>` +
+          sortedDates.map(([iso, raw]) => `<option value="${escapeHtml(iso)}">${escapeHtml(raw)} (${escapeHtml(iso)})</option>`).join('');
+      } catch (err) {
+        console.warn('Error cargando fechas de reuniones:', err);
+      }
+    }
+
+    function onPresidentWeekSelect() {
+      const val = document.getElementById('presWeekSelect').value;
+      if (val) document.getElementById('presFecha').value = val;
+    }
+
+    function renderPresidentsDropdown() {
+      const sel = document.getElementById('presSelect');
+      const prev = sel.value;
+      if (!presidentsRecords.length) {
+        sel.innerHTML = `<option value="">-- Agrega primero un presidente abajo --</option>`;
+        return;
+      }
+      sel.innerHTML = `<option value="">-- Selecciona un presidente --</option>` +
+        presidentsRecords.map(p =>
+          `<option value="${escapeHtml(p.Nombre)}" data-tel="${escapeHtml(p.Telefono)}">${escapeHtml(p.Nombre)}${p.Telefono ? ' (' + escapeHtml(p.Telefono) + ')' : ''}</option>`
+        ).join('');
+      if (prev) sel.value = prev;
+    }
+
+    function renderPresidentsTable() {
+      const tbody = document.getElementById('presidentsTableBody');
+      const search = (document.getElementById('presSearchInput').value || '').trim().toLowerCase();
+      const filtered = presidentsRecords.filter(p => {
+        if (!search) return true;
+        return (p.Nombre || '').toLowerCase().includes(search) || (p.Telefono || '').toLowerCase().includes(search);
+      });
+
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; padding:30px; color:var(--wa-text-secondary);">No hay presidentes registrados. Haz clic en "+ Nuevo Presidente".</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map((p, idx) => `
+        <tr>
+          <td style="color:var(--wa-text-muted); font-weight:600;">${idx + 1}</td>
+          <td style="font-weight:600; color:#fff;">${escapeHtml(p.Nombre)}</td>
+          <td>${escapeHtml(p.Telefono)}</td>
+          <td style="text-align: right;">
+            <div class="action-btns-inline">
+              <button type="button" class="btn btn-secondary btn-sm" onclick="openPresidentModal('edit', ${Number(p.row_num)})">Editar</button>
+              <button type="button" class="btn btn-danger btn-sm" onclick="openDeletePresidentModal(${Number(p.row_num)})">Borrar</button>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    document.getElementById('presSearchInput').addEventListener('input', renderPresidentsTable);
+
+    async function autofillPresidentPhoneFromAgenda() {
+      const nom = document.getElementById('presModalNombre').value.trim().toLowerCase();
+      const telInput = document.getElementById('presModalTelefono');
+      if (!nom || telInput.value.trim()) return;
+      if (!activePublishersCache.length) {
+        await loadActivePublishersForForm();
+      }
+      const match = activePublishersCache.find(p => (p.nombre || '').trim().toLowerCase() === nom);
+      if (match && match.telefono) {
+        telInput.value = match.telefono;
+      }
+    }
+
+    function openPresidentModal(mode, rowNum = null) {
+      const isEdit = mode === 'edit';
+      document.getElementById('presidentModalTitle').textContent = isEdit ? 'Editar Presidente' : 'Nuevo Presidente';
+      document.getElementById('btnSavePresident').textContent = isEdit ? 'Guardar Cambios' : 'Agregar Presidente';
+
+      if (isEdit) {
+        const rec = presidentsRecords.find(p => Number(p.row_num) === Number(rowNum));
+        if (!rec) return;
+        editingPresidentTarget = { row_num: rec.row_num, match_hint: { nombre: rec.Nombre, telefono: rec.Telefono } };
+        document.getElementById('presModalNombre').value = rec.Nombre || '';
+        document.getElementById('presModalTelefono').value = rec.Telefono || '';
+      } else {
+        editingPresidentTarget = null;
+        document.getElementById('presidentForm').reset();
+      }
+      openModal('presidentModal');
+    }
+
+    async function submitPresidentForm(event, force = false) {
+      if (event) event.preventDefault();
+      const nombre = document.getElementById('presModalNombre').value.trim();
+      const telefono = document.getElementById('presModalTelefono').value.trim();
+
+      const btn = document.getElementById('btnSavePresident');
+      btn.disabled = true;
+      try {
+        const isEdit = editingPresidentTarget !== null;
+        const payload = isEdit
+          ? { sheet_id: getPresidentsSheetId(), row_num: editingPresidentTarget.row_num, match_hint: editingPresidentTarget.match_hint, nombre, telefono, force }
+          : { sheet_id: getPresidentsSheetId(), nombre, telefono, force };
+
+        const res = await fetch('/api/presidents', {
+          method: isEdit ? 'PUT' : 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const json = await parseJsonResponse(res);
+        if (!json.success) {
+          if (json.code === 'NO_WRITE_CREDENTIALS') openSheetsConfigModal();
+          throw new Error(json.error);
+        }
+
+        if (json.needs_confirmation) {
+          document.getElementById('similarConfirmMsg').textContent = json.message;
+          document.getElementById('similarMatchesList').innerHTML = (json.similar_matches || []).map(m => `
+            <div class="similar-item">
+              <strong>${escapeHtml(m.nombre)}</strong> • <span style="color:var(--accent-amber);">${escapeHtml(m.reason || 'Similitud')}</span><br>
+              <span style="color:var(--wa-text-secondary);">Tel: ${escapeHtml(m.telefono || 'N/D')}</span>
+            </div>
+          `).join('');
+          document.getElementById('btnForceSavePublisher').onclick = () => {
+            closeModal('similarConfirmModal');
+            submitPresidentForm(null, true);
+          };
+          openModal('similarConfirmModal');
+          return;
+        }
+
+        closeModal('presidentModal');
+        showToast(isEdit ? '✅ Presidente actualizado.' : '✅ Presidente agregado a "Presidentes".');
+        await loadPresidentsData();
+      } catch (err) {
+        alert('Error: ' + err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function openDeletePresidentModal(rowNum) {
+      const rec = presidentsRecords.find(p => Number(p.row_num) === Number(rowNum));
+      if (!rec) return;
+      document.getElementById('deletePresidentMsg').innerHTML =
+        `¿Seguro que deseas eliminar a <strong>${escapeHtml(rec.Nombre)}</strong> (Tel: ${escapeHtml(rec.Telefono)}) de la hoja <code>"Presidentes"</code>?`;
+
+      const btn = document.getElementById('btnConfirmDeletePresident');
+      btn.onclick = async () => {
+        btn.disabled = true;
+        try {
+          const res = await fetch('/api/presidents', {
+            method: 'DELETE',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              sheet_id: getPresidentsSheetId(),
+              row_num: rec.row_num,
+              match_hint: { nombre: rec.Nombre },
+            })
+          });
+          const json = await parseJsonResponse(res);
+          if (!json.success) {
+            if (json.code === 'NO_WRITE_CREDENTIALS') openSheetsConfigModal();
+            throw new Error(json.error);
+          }
+          closeModal('deletePresidentModal');
+          showToast('🗑️ Presidente eliminado.');
+          await loadPresidentsData();
+        } catch (err) {
+          alert('Error al eliminar presidente: ' + err.message);
+        } finally {
+          btn.disabled = false;
+        }
+      };
+      openModal('deletePresidentModal');
+    }
+
+    async function generatePresidentMessage(event) {
+      event.preventDefault();
+      const sel = document.getElementById('presSelect');
+      const nombrePres = sel.value;
+      if (!nombrePres) {
+        alert('Selecciona un presidente del listado.');
+        return;
+      }
+      const selectedOpt = sel.options[sel.selectedIndex];
+      const telPres = selectedOpt ? (selectedOpt.getAttribute('data-tel') || '') : '';
+
+      const btn = document.getElementById('btnGenPresMsg');
+      const origText = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = 'Generando...';
+
+      try {
+        const res = await fetch('/api/presidents/message-preview', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            sheet_id: getPresidentsSheetId(),
+            fecha: document.getElementById('presFecha').value,
+            sala: document.getElementById('presSala').value,
+            nombre_presidente: nombrePres,
+            telefono_presidente: telPres,
+          })
+        });
+        const json = await parseJsonResponse(res);
+        if (!json.success) throw new Error(json.error);
+
+        const d = json.data;
+        currentPresidentPreview = d;
+        document.getElementById('presPreviewArea').style.display = 'block';
+        const salaBadge = document.getElementById('presPreviewSalaBadge');
+        salaBadge.textContent = d.sala;
+        salaBadge.className = `badge-sala ${d.sala.toLowerCase().includes('principal') ? 'principal' : 'segunda'}`;
+        document.getElementById('presPreviewDate').textContent = d.fecha_friendly;
+        document.getElementById('presPreviewName').textContent = `Hno. ${d.nombre_presidente}`;
+
+        const phoneEl = document.getElementById('presPreviewPhone');
+        phoneEl.className = `phone-tag ${d.tel_valido ? 'valid' : 'invalid'}`;
+        phoneEl.textContent = d.tel_valido ? `+52 ${d.telefono_presidente}` : 'Teléfono inválido o no registrado';
+
+        const listHtml = (d.asignaciones || []).map(a => {
+          if (a.tipo === 'Individual') {
+            return `<div>• <strong>${escapeHtml(a.titulo)}:</strong> ${escapeHtml(a.titular)}${a.titular_modificado ? ' <em>(Sustituto)</em>' : ''}</div>`;
+          }
+          return `<div>• <strong>${escapeHtml(a.titulo)}:</strong> ${escapeHtml(a.titular)} / Ayudante: ${escapeHtml(a.ayudante)}${(a.titular_modificado || a.ayudante_modificado) ? ' <em>(Modificado)</em>' : ''}</div>`;
+        }).join('');
+        document.getElementById('presPreviewSummary').innerHTML =
+          `<strong>${d.total_asignaciones} asignación(es) encontrada(s):</strong>${listHtml}`;
+
+        const waBtn = document.getElementById('presBtnOpenWA');
+        waBtn.href = d.wa_url || '#';
+        waBtn.style.display = d.tel_valido ? 'inline-flex' : 'none';
+        document.getElementById('presBtnSendAuto').style.display = d.tel_valido ? 'inline-flex' : 'none';
+
+        showToast('✅ Mensaje para presidente listo.');
+      } catch (err) {
+        alert('Error al generar mensaje: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = origText;
+      }
+    }
+
+    function openPresidentPreviewModal() {
+      if (!currentPresidentPreview) return;
+      openWhatsAppItemModal({
+        destinatario_nombre: `Hno. ${currentPresidentPreview.nombre_presidente}`,
+        destinatario_tel: currentPresidentPreview.telefono_presidente,
+        tel_valido: currentPresidentPreview.tel_valido,
+        titulo: `Presidente • ${currentPresidentPreview.sala}`,
+        sala: currentPresidentPreview.fecha_friendly,
+        es_sustituto: false,
+        sin_reemplazo: false,
+        mensaje: currentPresidentPreview.mensaje,
+        wa_url: currentPresidentPreview.wa_url,
+      });
+    }
+
+    function sendPresidentAutomated() {
+      if (!currentPresidentPreview || !currentPresidentPreview.tel_valido) return;
+      sendAutomatedItem({
+        destinatario_nombre: `Hno. ${currentPresidentPreview.nombre_presidente}`,
+        destinatario_tel: currentPresidentPreview.telefono_presidente,
+        tel_valido: currentPresidentPreview.tel_valido,
+        mensaje: currentPresidentPreview.mensaje,
+      });
+    }
   </script>
 </body>
 

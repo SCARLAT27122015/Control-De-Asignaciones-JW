@@ -192,15 +192,16 @@ def read_assignments_records(sheet_id: str, sheet_name: str = 'Asignaciones') ->
 
 
 def read_assignments_dataframe(sheet_id: str, sheet_name: str = 'Asignaciones') -> pd.DataFrame:
-    """Devuelve un DataFrame compatible con process_assignments en app.py."""
+    """Devuelve un DataFrame compatible con process_assignments en app.py (incluyendo row_num)."""
     records = read_assignments_records(sheet_id, sheet_name)
+    cols = ASIGNACIONES_COLUMNS + ['row_num']
     if not records:
-        return pd.DataFrame(columns=ASIGNACIONES_COLUMNS)
+        return pd.DataFrame(columns=cols)
     df = pd.DataFrame(records)
-    for col in ASIGNACIONES_COLUMNS:
+    for col in cols:
         if col not in df.columns:
             df[col] = ''
-    return df[ASIGNACIONES_COLUMNS]
+    return df[cols]
 
 
 def get_current_week_bounds(ref_date: date | None = None) -> tuple[date, date]:
@@ -211,14 +212,77 @@ def get_current_week_bounds(ref_date: date | None = None) -> tuple[date, date]:
     return week_start, week_end
 
 
+def parse_week_bounds(week_str: str) -> tuple[date, date] | None:
+    """Convierte 'YYYY-Www' o 'YYYY-MM-DD' a los límites lunes-domingo de esa semana."""
+    raw = str(week_str or '').strip()
+    if not raw:
+        return None
+    if '-W' in raw.upper():
+        try:
+            year_s, week_s = raw.upper().split('-W', 1)
+            ws = date.fromisocalendar(int(year_s), int(week_s), 1)
+            return ws, ws + timedelta(days=6)
+        except Exception as exc:
+            raise AgendaValidationError(f"Semana inválida: '{raw}'.") from exc
+    for fmt in ('%Y-%m-%d', '%m/%d/%Y', '%d/%m/%Y'):
+        try:
+            d = datetime.strptime(raw, fmt).date()
+            return get_current_week_bounds(d)
+        except ValueError:
+            continue
+    raise AgendaValidationError(f"Formato de semana inválido: '{raw}'.")
+
+
+def _build_available_weeks(records: list[dict]) -> list[dict]:
+    """Agrupa las asignaciones existentes por semana (lunes-domingo) para el filtro semanal."""
+    buckets: dict[str, dict] = {}
+    for rec in records:
+        iso = rec.get('fecha_iso') or ''
+        if not iso:
+            continue
+        try:
+            d = datetime.strptime(iso, '%Y-%m-%d').date()
+        except ValueError:
+            continue
+        ws, we = get_current_week_bounds(d)
+        ws_iso = ws.strftime('%Y-%m-%d')
+        if ws_iso not in buckets:
+            buckets[ws_iso] = {
+                'week_start': ws_iso,
+                'week_end': we.strftime('%Y-%m-%d'),
+                'label': f"{ws.strftime('%d/%m/%Y')} - {we.strftime('%d/%m/%Y')}",
+                'count': 0,
+                'dates': set(),
+            }
+        buckets[ws_iso]['count'] += 1
+        buckets[ws_iso]['dates'].add(d.strftime('%d/%m/%Y'))
+
+    weeks = []
+    for ws_iso, info in buckets.items():
+        dates_sorted = sorted(info['dates'])
+        weeks.append({
+            'week_start': ws_iso,
+            'week_end': info['week_end'],
+            'label': info['label'],
+            'dates_label': ', '.join(dates_sorted),
+            'count': info['count'],
+        })
+    weeks.sort(key=lambda w: w['week_start'], reverse=True)
+    return weeks
+
+
 def list_assignments_view(
     sheet_id: str,
     scope: str = 'current_week',
+    week: str = '',
+    page: int | None = None,
+    page_size: int = 50,
     sheet_name: str = 'Asignaciones',
     ref_date: date | None = None,
 ) -> dict:
-    """Lista las asignaciones filtradas por semana actual, próximas o todas."""
+    """Lista las asignaciones filtradas por semana actual, semana específica, próximas o todas."""
     all_records = read_assignments_records(sheet_id, sheet_name)
+    available_weeks = _build_available_weeks(all_records)
     week_start, week_end = get_current_week_bounds(ref_date)
     ws_iso = week_start.strftime('%Y-%m-%d')
     we_iso = week_end.strftime('%Y-%m-%d')
@@ -226,21 +290,38 @@ def list_assignments_view(
     today_iso = today.strftime('%Y-%m-%d')
 
     scope_clean = (scope or 'current_week').strip().lower()
-    if scope_clean == 'current_week':
+    active_week_label = f"{week_start.strftime('%d/%m/%Y')} - {week_end.strftime('%d/%m/%Y')}"
+
+    if scope_clean == 'week':
+        parsed = parse_week_bounds(week) if week else None
+        target_ws, target_we = parsed if parsed else (week_start, week_end)
+        t_ws_iso = target_ws.strftime('%Y-%m-%d')
+        t_we_iso = target_we.strftime('%Y-%m-%d')
+        active_week_label = f"{target_ws.strftime('%d/%m/%Y')} - {target_we.strftime('%d/%m/%Y')}"
+        filtered = [r for r in all_records if t_ws_iso <= (r.get('fecha_iso') or '') <= t_we_iso]
+    elif scope_clean == 'current_week':
         filtered = [r for r in all_records if ws_iso <= (r.get('fecha_iso') or '') <= we_iso]
     elif scope_clean == 'upcoming':
         filtered = [r for r in all_records if (r.get('fecha_iso') or '') >= ws_iso]
     else:
         filtered = list(all_records)
 
+    total_filtered = len(filtered)
+    if page is not None and page >= 1 and page_size >= 1:
+        start_idx = (page - 1) * page_size
+        paged_records = filtered[start_idx:start_idx + page_size]
+    else:
+        paged_records = filtered
+
     return {
-        'records': filtered,
+        'records': paged_records,
         'total_in_sheet': len(all_records),
-        'filtered_count': len(filtered),
+        'filtered_count': total_filtered,
         'scope': scope_clean,
         'week_start': ws_iso,
         'week_end': we_iso,
-        'week_label': f"{week_start.strftime('%d/%m/%Y')} - {week_end.strftime('%d/%m/%Y')}",
+        'week_label': active_week_label,
+        'available_weeks': available_weeks,
         'today': today_iso,
     }
 
@@ -374,6 +455,18 @@ def create_individual_assignment(
 
     comentarios_clean = str(comentarios or '').strip()
     enlace_clean = str(enlace or '').strip()
+    if not enlace_clean:
+        try:
+            import wol_service
+            wk_lookup = wol_service.get_week_program_for_date(fecha_fmt, auto_fetch=False)
+            if wk_lookup.get('found') and wk_lookup.get('week'):
+                matched_wol = wol_service.match_assignment_to_wol(
+                    asignacion_full, wk_lookup['week'].get('assignments') or []
+                )
+                if matched_wol and matched_wol.get('match'):
+                    enlace_clean = matched_wol['match'].get('enlace_texto', '')
+        except Exception:
+            pass
 
     rows_to_insert = [
         {
@@ -476,4 +569,291 @@ def upload_board_assignments(
         'mode': effective_mode,
         'inserted': len(validated_rows),
         'rows': validated_rows,
+    }
+
+
+def _col_index_to_letter(col_idx_zero_based: int) -> str:
+    """Convierte índice 0-based de columna a letra de Google Sheets (0 -> A, 8 -> I)."""
+    num = col_idx_zero_based + 1
+    letters = ''
+    while num > 0:
+        num, rem = divmod(num - 1, 26)
+        letters = chr(65 + rem) + letters
+    return letters
+
+
+def _locate_assignment_row(
+    all_vals: list[list[str]],
+    target_row_num: int | None,
+    match_hint: dict,
+) -> tuple[int, dict]:
+    """Localiza el índice de fila (1-based) y las posiciones de columnas en 'Asignaciones'."""
+    if not all_vals:
+        raise AgendaValidationError("La hoja 'Asignaciones' está vacía.")
+
+    headers = [strip_accents_lower(h) for h in all_vals[0]]
+    col_idx = {
+        'fecha': next((i for i, h in enumerate(headers) if h == 'fecha'), 0),
+        'asignacion': next((i for i, h in enumerate(headers) if h == 'asignacion'), 1),
+        'nombre': next((i for i, h in enumerate(headers) if h == 'nombre'), 2),
+        'presento': next((i for i, h in enumerate(headers) if h == 'presento'), 3),
+        'es_titular': next((i for i, h in enumerate(headers) if h == 'es titular'), 4),
+        'sala': next((i for i, h in enumerate(headers) if h == 'sala'), 5),
+        'quien_cubre': next((i for i, h in enumerate(headers) if 'quien cubre' in h.replace('¿', '').replace('?', '')), 8),
+    }
+
+    def _row_matches(row_vals: list[str]) -> bool:
+        def cell(idx: int) -> str:
+            return str(row_vals[idx]).strip() if idx < len(row_vals) else ''
+
+        hint_nombre = strip_accents_lower(match_hint.get('nombre', ''))
+        hint_sala = strip_accents_lower(match_hint.get('sala', ''))
+        hint_tit = strip_accents_lower(match_hint.get('es_titular', ''))
+        hint_fecha_iso = parse_date_iso(match_hint.get('fecha', ''))
+        row_fecha_iso = parse_date_iso(cell(col_idx['fecha']))
+
+        if hint_nombre and strip_accents_lower(cell(col_idx['nombre'])) != hint_nombre:
+            return False
+        if hint_fecha_iso and row_fecha_iso and row_fecha_iso != hint_fecha_iso:
+            return False
+        if hint_sala and strip_accents_lower(cell(col_idx['sala'])) != hint_sala:
+            return False
+        if hint_tit and strip_accents_lower(cell(col_idx['es_titular'])) != hint_tit:
+            return False
+        hint_asig = strip_accents_lower(match_hint.get('asignacion', ''))
+        if hint_asig and strip_accents_lower(cell(col_idx['asignacion'])) != hint_asig:
+            return False
+        return True
+
+    resolved_row = None
+    if target_row_num and 2 <= int(target_row_num) <= len(all_vals):
+        if _row_matches(all_vals[int(target_row_num) - 1]):
+            resolved_row = int(target_row_num)
+
+    if resolved_row is None:
+        for r_idx, row_vals in enumerate(all_vals[1:], start=2):
+            if _row_matches(row_vals):
+                resolved_row = r_idx
+                break
+
+    if resolved_row is None:
+        raise AgendaValidationError(
+            "No se encontró la fila correspondiente en 'Asignaciones'. Recarga la lista e intenta de nuevo."
+        )
+    return resolved_row, col_idx
+
+
+def _write_assignment_cover_in_sheet(
+    sheet_id: str,
+    target_row_num: int | None,
+    match_hint: dict,
+    presento: str,
+    quien_cubre: str,
+    sheet_name: str = 'Asignaciones',
+) -> int:
+    """Actualiza las columnas 'Presentó' y '¿Quién cubre?' de una fila específica en 'Asignaciones'."""
+    write_status = agenda_service.get_write_status()
+    if not write_status['configured']:
+        raise MissingWriteCredentialsError(
+            "Para guardar cambios en Google Sheets, configura 'credentials.json' "
+            "o una URL de Google Apps Script."
+        )
+
+    if write_status['mode'] != 'service_account':
+        resp = agenda_service._call_apps_script({
+            'action': 'update_assignment_cover',
+            'sheet_id': sheet_id,
+            'sheet_name': sheet_name,
+            'row_num': target_row_num,
+            'match_hint': match_hint,
+            'presento': presento,
+            'quien_cubre': quien_cubre,
+        })
+        return int(resp.get('row_num') or target_row_num or 0)
+
+    ws = _open_assignments_worksheet(sheet_id, sheet_name)
+    resolved_row, col_idx = _locate_assignment_row(ws.get_all_values(), target_row_num, match_hint)
+
+    pres_cell = f"{_col_index_to_letter(col_idx['presento'])}{resolved_row}"
+    cubre_cell = f"{_col_index_to_letter(col_idx['quien_cubre'])}{resolved_row}"
+    ws.batch_update([
+        {'range': pres_cell, 'values': [[presento]]},
+        {'range': cubre_cell, 'values': [[quien_cubre]]},
+    ], value_input_option='USER_ENTERED')
+    return resolved_row
+
+
+def update_assignment_row(
+    sheet_id: str,
+    row_num: int | None,
+    match_hint: dict,
+    updated_data: dict,
+    sheet_name: str = 'Asignaciones',
+) -> dict:
+    """Edita todos los campos de una fila existente en 'Asignaciones'."""
+    write_status = agenda_service.get_write_status()
+    if not write_status['configured']:
+        raise MissingWriteCredentialsError(
+            "Para editar asignaciones en Google Sheets, configura 'credentials.json' "
+            "o una URL de Google Apps Script."
+        )
+
+    fecha_fmt = format_date_mmddyyyy(updated_data.get('Fecha', ''))
+    asignacion = ' '.join(str(updated_data.get('Asignación', '')).strip().split())
+    if not asignacion:
+        raise AgendaValidationError("El campo 'Asignación' es obligatorio.")
+
+    nombre = ' '.join(str(updated_data.get('Nombre', '')).strip().split())
+    if not nombre:
+        raise AgendaValidationError("El campo 'Nombre' es obligatorio.")
+
+    es_titular = str(updated_data.get('Es titular', 'Sí')).strip()
+    if es_titular not in ('Sí', 'No'):
+        raise AgendaValidationError("El campo 'Es titular' debe ser 'Sí' o 'No'.")
+
+    sala = str(updated_data.get('Sala', '')).strip()
+    if sala not in VALID_SALAS:
+        raise AgendaValidationError("La sala debe ser 'Sala Principal' o 'Segunda Sala'.")
+
+    presento = str(updated_data.get('Presentó', '') or '').strip()
+    if presento not in ('', 'Sí', 'No'):
+        raise AgendaValidationError("El campo 'Presentó' debe ser 'Sí', 'No' o vacío.")
+
+    titulo_prog = ' '.join(str(updated_data.get('Titulo en el Programa', '')).strip().split()) or asignacion
+    quien_cubre = ' '.join(str(updated_data.get('¿Quién cubre?', '') or '').strip().split())
+    comentarios = str(updated_data.get('Comentarios', '') or '').strip()
+    enlace = str(updated_data.get('Enlace', '') or '').strip()
+
+    if quien_cubre:
+        agenda_records = read_agenda_records(sheet_id)
+        active_names = {
+            r['nombre']
+            for r in agenda_records
+            if str(r.get('estatus', '1')) == '1' and r.get('nombre')
+        }
+        if quien_cubre not in active_names:
+            raise AgendaValidationError(
+                f"El publicador '{quien_cubre}' no figura como activo (estatus = 1) en la agenda 'todos'."
+            )
+        if strip_accents_lower(quien_cubre) == strip_accents_lower(nombre):
+            raise AgendaValidationError("Quien cubre no puede ser el mismo publicador asignado.")
+
+    row_dict = {
+        'Fecha': fecha_fmt,
+        'Asignación': asignacion,
+        'Nombre': nombre,
+        'Presentó': presento,
+        'Es titular': es_titular,
+        'Sala': sala,
+        'Comentarios': comentarios,
+        'Titulo en el Programa': titulo_prog,
+        '¿Quién cubre?': quien_cubre,
+        'Enlace': enlace,
+    }
+    row_values = [row_dict[col] for col in ASIGNACIONES_COLUMNS]
+
+    if write_status['mode'] != 'service_account':
+        resp = agenda_service._call_apps_script({
+            'action': 'update_assignment_row',
+            'sheet_id': sheet_id,
+            'sheet_name': sheet_name,
+            'row_num': row_num,
+            'match_hint': match_hint,
+            'row_values': row_values,
+        })
+        resolved_row = int(resp.get('row_num') or row_num or 0)
+    else:
+        ws = _open_assignments_worksheet(sheet_id, sheet_name)
+        resolved_row, _ = _locate_assignment_row(ws.get_all_values(), row_num, match_hint)
+        ws.update(f"A{resolved_row}:J{resolved_row}", [row_values], value_input_option='USER_ENTERED')
+
+    return {'row_num': resolved_row, 'record': row_dict}
+
+
+def delete_assignment_row(
+    sheet_id: str,
+    row_num: int | None,
+    match_hint: dict,
+    sheet_name: str = 'Asignaciones',
+) -> dict:
+    """Elimina permanentemente una fila de la hoja 'Asignaciones'."""
+    write_status = agenda_service.get_write_status()
+    if not write_status['configured']:
+        raise MissingWriteCredentialsError(
+            "Para eliminar asignaciones en Google Sheets, configura 'credentials.json' "
+            "o una URL de Google Apps Script."
+        )
+
+    if write_status['mode'] != 'service_account':
+        resp = agenda_service._call_apps_script({
+            'action': 'delete_assignment_row',
+            'sheet_id': sheet_id,
+            'sheet_name': sheet_name,
+            'row_num': row_num,
+            'match_hint': match_hint,
+        })
+        resolved_row = int(resp.get('row_num') or row_num or 0)
+    else:
+        ws = _open_assignments_worksheet(sheet_id, sheet_name)
+        resolved_row, _ = _locate_assignment_row(ws.get_all_values(), row_num, match_hint)
+        ws.delete_rows(resolved_row)
+
+    return {'deleted_row_num': resolved_row}
+
+
+def set_assignment_cover(
+    sheet_id: str,
+    row_num: int | None = None,
+    fecha: str = '',
+    asignacion: str = '',
+    nombre_original: str = '',
+    es_titular: str = '',
+    sala: str = '',
+    quien_cubre: str = '',
+    presento: str | None = None,
+    sheet_name: str = 'Asignaciones',
+) -> dict:
+    """
+    Asigna o limpia el reemplazo ('¿Quién cubre?' y 'Presentó') de una fila en 'Asignaciones'.
+    Valida que quien cubre sea un publicador activo ('estatus = 1') en la agenda 'todos'.
+    """
+    cubre_clean = ' '.join(str(quien_cubre or '').strip().split())
+    orig_clean = ' '.join(str(nombre_original or '').strip().split())
+
+    if cubre_clean:
+        agenda_records = read_agenda_records(sheet_id)
+        active_names = {
+            r['nombre']
+            for r in agenda_records
+            if str(r.get('estatus', '1')) == '1' and r.get('nombre')
+        }
+        if cubre_clean not in active_names:
+            raise AgendaValidationError(
+                f"El publicador '{cubre_clean}' no figura como activo (estatus = 1) en la agenda 'todos'."
+            )
+        if orig_clean and strip_accents_lower(cubre_clean) == strip_accents_lower(orig_clean):
+            raise AgendaValidationError("Quien cubre no puede ser la misma persona asignada originalmente.")
+        presento_final = 'No' if presento is None else str(presento).strip()
+    else:
+        presento_final = '' if presento is None else str(presento).strip()
+
+    match_hint = {
+        'fecha': fecha,
+        'asignacion': asignacion,
+        'nombre': orig_clean,
+        'es_titular': es_titular,
+        'sala': sala,
+    }
+    resolved_row = _write_assignment_cover_in_sheet(
+        sheet_id=sheet_id,
+        target_row_num=row_num,
+        match_hint=match_hint,
+        presento=presento_final,
+        quien_cubre=cubre_clean,
+        sheet_name=sheet_name,
+    )
+    return {
+        'row_num': resolved_row,
+        'presento': presento_final,
+        'quien_cubre': cubre_clean,
     }

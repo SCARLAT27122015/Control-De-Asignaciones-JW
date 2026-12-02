@@ -43,12 +43,14 @@ if (-not (Test-Path -LiteralPath $venvPython)) {
     Write-Host ""
     & $venvPython -m pip install --upgrade pip --quiet
     & $venvPython -m pip install -r requirements.txt
+    
     if ($LASTEXITCODE -ne 0) {
         Write-Host ""
         Write-Host "[ERROR] Ocurrió un error al instalar las dependencias con pip." -ForegroundColor Red
         Read-Host "Presiona Enter para salir..."
         exit 1
     }
+
     Write-Host "[OK] Librerías instaladas con éxito." -ForegroundColor Green
     Write-Host ""
 }

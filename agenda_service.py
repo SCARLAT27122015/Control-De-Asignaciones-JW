@@ -1173,6 +1173,60 @@ APPS_SCRIPT_TEMPLATE = r"""function doPost(e) {
       return jsonOut({ success: true });
     }
 
+    if (req.action === 'update_assignment_cover') {
+      var data = sheet.getDataRange().getValues();
+      var rNum = Number(req.row_num);
+      var hint = req.match_hint || {};
+      var targetRow = null;
+      if (rNum >= 2 && rNum <= data.length) {
+        if (!hint.nombre || String(data[rNum - 1][2]).trim().toLowerCase() === String(hint.nombre).trim().toLowerCase()) {
+          targetRow = rNum;
+        }
+      }
+      if (!targetRow) {
+        for (var i = 1; i < data.length; i++) {
+          if (String(data[i][2]).trim().toLowerCase() === String(hint.nombre || '').trim().toLowerCase() &&
+              String(data[i][1]).trim().toLowerCase() === String(hint.asignacion || '').trim().toLowerCase() &&
+              String(data[i][5]).trim().toLowerCase() === String(hint.sala || '').trim().toLowerCase()) {
+            targetRow = i + 1;
+            break;
+          }
+        }
+      }
+      if (!targetRow) return jsonOut({ success: false, error: 'Fila de asignación no encontrada' });
+      sheet.getRange(targetRow, 4).setValue(req.presento || '');
+      sheet.getRange(targetRow, 9).setValue(req.quien_cubre || '');
+      return jsonOut({ success: true, row_num: targetRow });
+    }
+
+    if (req.action === 'update_assignment_row' || req.action === 'delete_assignment_row') {
+      var data = sheet.getDataRange().getValues();
+      var rNum = Number(req.row_num);
+      var hint = req.match_hint || {};
+      var targetRow = null;
+      if (rNum >= 2 && rNum <= data.length &&
+          (!hint.nombre || String(data[rNum - 1][2]).trim().toLowerCase() === String(hint.nombre).trim().toLowerCase())) {
+        targetRow = rNum;
+      }
+      if (!targetRow) {
+        for (var i = 1; i < data.length; i++) {
+          if (String(data[i][2]).trim().toLowerCase() === String(hint.nombre || '').trim().toLowerCase() &&
+              String(data[i][1]).trim().toLowerCase() === String(hint.asignacion || '').trim().toLowerCase() &&
+              String(data[i][5]).trim().toLowerCase() === String(hint.sala || '').trim().toLowerCase()) {
+            targetRow = i + 1;
+            break;
+          }
+        }
+      }
+      if (!targetRow) return jsonOut({ success: false, error: 'Fila de asignación no encontrada' });
+      if (req.action === 'delete_assignment_row') {
+        sheet.deleteRow(targetRow);
+      } else {
+        sheet.getRange(targetRow, 1, 1, 10).setValues([req.row_values]);
+      }
+      return jsonOut({ success: true, row_num: targetRow });
+    }
+
     return jsonOut({ success: false, error: 'Acción no soportada: ' + req.action });
   } catch (err) {
     return jsonOut({ success: false, error: err.toString() });

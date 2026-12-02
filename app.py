@@ -17,6 +17,8 @@ from flask import Flask, jsonify, render_template, request, send_file
 
 import agenda_service
 import assignments_service
+import presidents_service
+import wol_service
 from agenda_service import (
     AgendaValidationError,
     MissingWriteCredentialsError,
@@ -115,6 +117,91 @@ def get_default_dates():
     return closest_wed.strftime('%Y-%m-%d'), last_wed.strftime('%Y-%m-%d')
 
 
+def _format_enlace_for_whatsapp(enlace: str) -> str:
+    """Formatea uno o múltiples enlaces (programa semanal + sub-enlaces) para WhatsApp."""
+    raw = str(enlace or '').strip()
+    if not raw:
+        return ''
+    lines = [ln.strip() for ln in raw.splitlines() if ln.strip()]
+    if len(lines) == 1:
+        return f" {lines[0]}"
+    first = lines[0]
+    rest = "\n".join(lines[1:])
+    if first.startswith('http'):
+        return f"\n• Programa semanal: {first}\n{rest}"
+    return "\n" + "\n".join(lines)
+
+
+def _enrich_enlace_from_manifest(fecha_iso: str, titulo: str, current_enlace: str) -> str:
+    """Si la fila no tiene enlace guardado, intenta completarlo localmente desde wol_manifest.json."""
+    if str(current_enlace or '').strip() or not fecha_iso:
+        return str(current_enlace or '').strip()
+    try:
+        lookup = wol_service.get_week_program_for_date(fecha_iso, auto_fetch=False)
+        if lookup.get('found') and lookup.get('week'):
+            matched = wol_service.match_assignment_to_wol(titulo, lookup['week'].get('assignments') or [])
+            if matched and matched.get('match'):
+                return matched['match'].get('enlace_texto', '')
+    except Exception:
+        pass
+    return ''
+
+
+def _find_partner_record(records: list, idx: int):
+    """Encuentra el registro pareja (Titular <-> Ayudante) de la misma fecha, sala y asignación."""
+    row = records[idx]
+    es_titular = str(row.get('es titular', '')).strip()
+    expected_partner_role = 'No' if es_titular == 'Sí' else 'Sí'
+    key_fecha = row.get('fecha_iso', '')
+    key_sala = str(row.get('sala', '')).strip().lower()
+    key_asig = str(row.get('asignación', '') or row.get('titulo en el programa', '')).strip().lower()
+
+    def _matches(cand: dict) -> bool:
+        if str(cand.get('es titular', '')).strip() != expected_partner_role:
+            return False
+        if cand.get('fecha_iso', '') != key_fecha:
+            return False
+        if str(cand.get('sala', '')).strip().lower() != key_sala:
+            return False
+        cand_asig = str(cand.get('asignación', '') or cand.get('titulo en el programa', '')).strip().lower()
+        return cand_asig == key_asig
+
+    neighbor_idx = idx + 1 if es_titular == 'Sí' else idx - 1
+    if 0 <= neighbor_idx < len(records) and _matches(records[neighbor_idx]):
+        return records[neighbor_idx]
+
+    for j, cand in enumerate(records):
+        if j != idx and _matches(cand):
+            return cand
+    return None
+
+
+def _effective_person(rec: dict) -> tuple[str, str, str, bool, bool]:
+    """
+    Devuelve (nombre_efectivo, telefono_efectivo, genero_efectivo, es_sustituto, falta_reemplazo)
+    considerando la columna '¿Quién cubre?' y 'Presentó'.
+    """
+    quien_cubre = str(rec.get('¿quién cubre?', '')).strip()
+    presento = str(rec.get('presentó', '')).strip().lower()
+    if quien_cubre:
+        return (
+            quien_cubre,
+            str(rec.get('telefono_quien_cubre', '')).strip(),
+            str(rec.get('género_quien_cubre', '')).strip(),
+            True,
+            False,
+        )
+    if presento == 'no':
+        return ('', '', '', True, True)
+    return (
+        str(rec.get('nombre', '')).strip(),
+        str(rec.get('telefono', '')).strip(),
+        str(rec.get('género_del_asignado', '')).strip(),
+        False,
+        False,
+    )
+
+
 def process_assignments(sheet_id=SHEET_ID_DEFAULT, start_date=None, end_date=None, sup_nombre=None, sup_tel=None):
     if not start_date or not end_date:
         start_date, end_date = get_default_dates()
@@ -171,12 +258,17 @@ def process_assignments(sheet_id=SHEET_ID_DEFAULT, start_date=None, end_date=Non
     df_asignaciones['quien_cubre_original'] = df_asignaciones['¿quién cubre?']
     df_asignaciones['¿quién cubre?'] = df_asignaciones['¿quién cubre?'].apply(lambda x: match_name(x, "¿Quién cubre?"))
 
-    # Merges
-    df_asignaciones["fecha"] = pd.to_datetime(df_asignaciones["fecha"])
+    # Merges (evitar filas duplicadas si la agenda tuviese nombres repetidos, priorizando activos)
+    df_asignaciones['fecha_raw'] = df_asignaciones['fecha'].fillna('').astype(str).str.strip()
+    df_asignaciones["fecha"] = pd.to_datetime(df_asignaciones["fecha"], errors='coerce')
     df_telefonos["telefono"] = df_telefonos["telefono"].astype('object')
+    if 'estatus' in df_telefonos.columns:
+        df_telefonos['_sort_estatus'] = df_telefonos['estatus'].astype(str).apply(lambda s: 0 if s.strip() == '1' else 1)
+        df_telefonos = df_telefonos.sort_values('_sort_estatus').drop(columns=['_sort_estatus'])
+    df_telefonos_unique = df_telefonos.drop_duplicates(subset=['nombre'], keep='first')
 
-    df_compilado = pd.merge(df_asignaciones, df_telefonos, on='nombre', how='left')
-    df_compilado['telefono'] = df_compilado['telefono'].apply(lambda x: str(x).replace('.0', ''))
+    df_compilado = pd.merge(df_asignaciones, df_telefonos_unique, on='nombre', how='left')
+    df_compilado['telefono'] = df_compilado['telefono'].apply(lambda x: '' if pd.isna(x) else str(x).replace('.0', ''))
 
     # Filtrar fechas
     dt_start = pd.to_datetime(start_date)
@@ -187,7 +279,7 @@ def process_assignments(sheet_id=SHEET_ID_DEFAULT, start_date=None, end_date=Non
     df_to_send['fecha_iso'] = df_to_send['fecha'].dt.strftime('%Y-%m-%d')
 
     df_to_send['¿quién cubre?'] = df_to_send['¿quién cubre?'].fillna('').astype(str).str.strip()
-    df_telefonos_cubre = df_telefonos[['nombre', 'género', 'telefono']].copy()
+    df_telefonos_cubre = df_telefonos_unique[['nombre', 'género', 'telefono']].copy()
     df_telefonos_cubre['nombre'] = df_telefonos_cubre['nombre'].fillna('').astype(str).str.strip()
 
     df_to_send = pd.merge(
@@ -205,7 +297,9 @@ def process_assignments(sheet_id=SHEET_ID_DEFAULT, start_date=None, end_date=Non
         'telefono_x': 'telefono',
         'telefono_y': 'telefono_quien_cubre'
     }, inplace=True)
-    df_to_send['telefono_quien_cubre'] = df_to_send['telefono_quien_cubre'].apply(lambda x: str(x).replace('.0', ''))
+    df_to_send['telefono_quien_cubre'] = df_to_send['telefono_quien_cubre'].apply(
+        lambda x: '' if pd.isna(x) else str(x).replace('.0', '')
+    )
     df_to_send = df_to_send.astype(object).fillna('')
 
     records = df_to_send.to_dict('records')
@@ -218,127 +312,123 @@ def process_assignments(sheet_id=SHEET_ID_DEFAULT, start_date=None, end_date=Non
         es_titular = row.get('es titular', '')
         presento = row.get('presentó', '')
         sala = row.get('sala', '')
-        tel = row.get('telefono', '')
-        genero = row.get('género_del_asignado', '')
-        tituloPrograma = row.get('titulo en el programa', '')
+        tituloPrograma = row.get('titulo en el programa', '') or row.get('asignación', '')
+        asignacion_col = row.get('asignación', '') or tituloPrograma
         quien_cubre = row.get('¿quién cubre?', '')
         quien_cubre_orig = row.get('quien_cubre_original', quien_cubre)
-        tel_quien_cubre = row.get('telefono_quien_cubre', '')
-        genero_quien_cubre = row.get('género_quien_cubre', '')
-        enlace = row.get('enlace', '')
+        enlace = _enrich_enlace_from_manifest(row.get('fecha_iso', ''), tituloPrograma, row.get('enlace', ''))
+        enlace_wa = _format_enlace_for_whatsapp(enlace)
 
         titulo_lower = tituloPrograma.lower()
-        destinatario_nombre = nombre
-        destinatario_tel = tel
-        destinatario_genero = genero
-        es_sustituto = False
+        destinatario_nombre, destinatario_tel, destinatario_genero, es_sustituto, sin_reemplazo = _effective_person(row)
+        partner = None if ('lectura' in titulo_lower or 'discurso' in titulo_lower) else _find_partner_record(records, i)
 
-        # Caso 1: Asignaciones individuales
-        if 'lectura' in titulo_lower or 'discurso' in titulo_lower:
+        # Caso 1: Asignaciones individuales (Lectura, Discurso, o asignación sin ayudante en hoja)
+        if 'lectura' in titulo_lower or 'discurso' in titulo_lower or partner is None:
             tipo_asignacion = 'Individual'
-            if presento == 'No':
-                destinatario_tel = tel_quien_cubre
-                destinatario_nombre = quien_cubre
-                destinatario_genero = genero_quien_cubre
-                es_sustituto = True
-                mensaje = (
-                    f"*Asunto: Recordatorio para cubrir asignación el {fecha_nueva}.* \n\n"
-                    f"Hola {genero_quien_cubre} {quien_cubre}. \n\n"
-                    f"El motivo de este mensaje es hacerle un recordatorio de su disponibilidad para cubrir a {nombre} al presentar en la *{sala}* la siguiente asignación:\n\n"
-                    f"*{tituloPrograma}* \n*Fecha:* {fecha_nueva}\n*Enlace a la asignación:*{enlace} \n\n"
-                    f"En caso de no poder presentar esta asignación, favor de avisarle al hermano {superintendente['nombre']} al  {superintendente['telefono']} para poder buscar el reemplazo correspondiente. \n\n"
-                    f"Muchas gracias y que Jehová le bendiga. "
-                )
+            if es_sustituto:
+                if sin_reemplazo:
+                    destinatario_nombre = f"Sin reemplazo asignado (cancela {nombre})"
+                    mensaje = (
+                        f"⚠️ {nombre} marcó que no presentará '{tituloPrograma}' el {fecha_nueva} ({sala}), "
+                        f"pero aún no se ha asignado quién cubre en la columna '¿Quién cubre?'."
+                    )
+                else:
+                    mensaje = (
+                        f"*Asunto: Recordatorio para cubrir asignación el {fecha_nueva}.* \n\n"
+                        f"Hola {destinatario_genero} {destinatario_nombre}. \n\n"
+                        f"El motivo de este mensaje es hacerle un recordatorio de su disponibilidad para cubrir a {nombre} al presentar en la *{sala}* la siguiente asignación:\n\n"
+                        f"*{tituloPrograma}* \n*Fecha:* {fecha_nueva}\n*Enlace a la asignación:*{enlace_wa} \n\n"
+                        f"En caso de no poder presentar esta asignación, favor de avisarle al hermano {superintendente['nombre']} al  {superintendente['telefono']} para poder buscar el reemplazo correspondiente. \n\n"
+                        f"Muchas gracias y que Jehová le bendiga. "
+                    )
             else:
                 mensaje = (
                     f"*Asunto: Recordatorio para presentar asignación el {fecha_nueva}.* \n\n"
-                    f"Hola {genero} {nombre}. \n\n"
+                    f"Hola {destinatario_genero} {destinatario_nombre}. \n\n"
                     f"El motivo de este mensaje es hacerle un recordatorio para presentar en la *{sala}* la siguiente asignación:\n\n"
-                    f"*{tituloPrograma}* \n*Fecha:* {fecha_nueva}\n*Enlace a la asignación:*{enlace} \n\n"
+                    f"*{tituloPrograma}* \n*Fecha:* {fecha_nueva}\n*Enlace a la asignación:*{enlace_wa} \n\n"
                     f"En caso de no poder presentar esta asignación, favor de avisarle al hermano {superintendente['nombre']} al  {superintendente['telefono']} para poder buscar el reemplazo correspondiente. \n\n"
                     f"Muchas gracias y que Jehová le bendiga. "
                 )
-        # Caso 2: Pareja
+        # Caso 2: Pareja (Titular y Ayudante; el contacto de pareja siempre apunta al efectivo: quien cubre si existe, si no al original)
         else:
             tipo_asignacion = 'Pareja'
+            rowPartner, rowPartnerTel, _, _, partner_sin_reemplazo = _effective_person(partner)
+            if partner_sin_reemplazo:
+                rowPartner = f"Reemplazo pendiente de {partner.get('nombre', '')}"
+                rowPartnerTel = ''
+
             if es_titular == 'Sí':
-                partner = records[i] if i == len(records) - 1 else records[i + 1]
-
-                if presento == 'No':
-                    destinatario_tel = tel_quien_cubre
-                    destinatario_nombre = quien_cubre
-                    destinatario_genero = genero_quien_cubre
-                    es_sustituto = True
-                    rowPartner = partner.get('¿quién cubre?', '')
-                    rowPartnerTel = partner.get('telefono_quien_cubre', '')
-                    mensaje = (
-                        f"*Asunto: Recordatorio para cubrir asignación el {fecha_nueva}.* \n\n"
-                        f"Hola {genero_quien_cubre} {quien_cubre}. \n\n "
-                        f"El motivo de este mensaje es hacerle un recordatorio de su disponibilidad para cubrir a {nombre} en la *{sala}* para presentar la siguiente asignación: \n\n"
-                        f"*{tituloPrograma}* \n*Fecha:* {fecha_nueva} \n*Ayudante:* {rowPartner}.\n*Enlace a la asignación:*{enlace}\n"
-                        f"Puede contactar a {rowPartner} en el siguiente *número:* {rowPartnerTel}. \n\n"
-                        f"En caso de no poder presentar esta asignación, favor de avisarle al hermano {superintendente['nombre']} al  {superintendente['telefono']}. \n\n"
-                        f"Muchas gracias por su apoyo al cubrir la asignación y que Jehová le bendiga. "
-                    )
-                else:
-                    if partner.get('presentó') == 'No':
-                        rowPartner = partner.get('¿quién cubre?', '')
-                        rowPartnerTel = partner.get('telefono_quien_cubre', '')
+                if es_sustituto:
+                    if sin_reemplazo:
+                        destinatario_nombre = f"Sin reemplazo asignado (cancela {nombre})"
+                        mensaje = (
+                            f"⚠️ {nombre} (Titular) marcó que no presentará '{tituloPrograma}' el {fecha_nueva} ({sala}), "
+                            f"pero aún no se ha asignado quién cubre."
+                        )
                     else:
-                        rowPartner = partner.get('nombre', '')
-                        rowPartnerTel = partner.get('telefono', '')
-
+                        mensaje = (
+                            f"*Asunto: Recordatorio para cubrir asignación el {fecha_nueva}.* \n\n"
+                            f"Hola {destinatario_genero} {destinatario_nombre}. \n\n "
+                            f"El motivo de este mensaje es hacerle un recordatorio de su disponibilidad para cubrir a {nombre} en la *{sala}* para presentar la siguiente asignación: \n\n"
+                            f"*{tituloPrograma}* \n*Fecha:* {fecha_nueva} \n*Ayudante:* {rowPartner}.\n*Enlace a la asignación:*{enlace_wa}\n"
+                            f"Puede contactar a {rowPartner} en el siguiente *número:* {rowPartnerTel}. \n\n"
+                            f"En caso de no poder presentar esta asignación, favor de avisarle al hermano {superintendente['nombre']} al  {superintendente['telefono']}. \n\n"
+                            f"Muchas gracias por su apoyo al cubrir la asignación y que Jehová le bendiga. "
+                        )
+                else:
                     mensaje = (
                         f"*Asunto: Recordatorio para presentar asignación el {fecha_nueva}.* \n\n"
-                        f"Hola {genero} {nombre}. \n\n"
+                        f"Hola {destinatario_genero} {destinatario_nombre}. \n\n"
                         f"El motivo de este mensaje es hacerle un recordatorio para presentar en la *{sala}* la siguiente asignación: \n\n"
-                        f"*{tituloPrograma}* \n*Fecha:* {fecha_nueva} \n*Ayudante:* {rowPartner}.\n*Enlace a la asignación:*{enlace} \n"
+                        f"*{tituloPrograma}* \n*Fecha:* {fecha_nueva} \n*Ayudante:* {rowPartner}.\n*Enlace a la asignación:*{enlace_wa} \n"
                         f"Puede contactar a {rowPartner} en el siguiente *número:* {rowPartnerTel}. \n\n"
                         f"En caso de no poder presentar esta asignación, favor de avisarle al hermano {superintendente['nombre']} al  {superintendente['telefono']} y a {rowPartner} con antelación _ya que dicho ayudante tendría que presentar la asignación por usted_. \n\n"
                         f"Muchas gracias por su apoyo al presentar la asignación y que Jehová le bendiga. "
                     )
             else:
-                partner = records[i - 1]
-
-                if presento == 'No' or quien_cubre != '':
-                    destinatario_tel = tel_quien_cubre
-                    destinatario_nombre = quien_cubre
-                    destinatario_genero = genero_quien_cubre
-                    es_sustituto = True
-                    rowPartner = partner.get('¿quién cubre?', '')
-                    rowPartnerTel = partner.get('telefono_quien_cubre', '')
-                    mensaje = (
-                        f"*Asunto: Recordatorio para cubrir asignación el {fecha_nueva}.* \n\n"
-                        f"Hola {genero_quien_cubre} {quien_cubre}. \n\n"
-                        f"El motivo de este mensaje es hacerle un recordatorio de su disponibilidad para cubrir como *AYUDANTE de {rowPartner}* para presentar la asignación: \n\n"
-                        f"*{tituloPrograma}* \n*Sala:* {sala}\n*Fecha:* {fecha_nueva}\n*Enlace a la asignación:*{enlace}\n\n"
-                        f"Puede contactar a {rowPartner} en el siguiente *número:* {rowPartnerTel}. \n\n"
-                        f"En caso de no poder presentar esta asignación, favor de avisarle al hermano {superintendente['nombre']} al  {superintendente['telefono']}. \n\n"
-                        f"Muchas gracias por su apoyo al cubrir la asignación y que Jehová le bendiga. "
-                    )
+                if es_sustituto:
+                    if sin_reemplazo:
+                        destinatario_nombre = f"Sin reemplazo asignado (cancela {nombre})"
+                        mensaje = (
+                            f"⚠️ {nombre} (Ayudante) marcó que no presentará '{tituloPrograma}' el {fecha_nueva} ({sala}), "
+                            f"pero aún no se ha asignado quién cubre."
+                        )
+                    else:
+                        mensaje = (
+                            f"*Asunto: Recordatorio para cubrir asignación el {fecha_nueva}.* \n\n"
+                            f"Hola {destinatario_genero} {destinatario_nombre}. \n\n"
+                            f"El motivo de este mensaje es hacerle un recordatorio de su disponibilidad para cubrir como *AYUDANTE de {rowPartner}* para presentar la asignación: \n\n"
+                            f"*{tituloPrograma}* \n*Sala:* {sala}\n*Fecha:* {fecha_nueva}\n*Enlace a la asignación:*{enlace_wa}\n\n"
+                            f"Puede contactar a {rowPartner} en el siguiente *número:* {rowPartnerTel}. \n\n"
+                            f"En caso de no poder presentar esta asignación, favor de avisarle al hermano {superintendente['nombre']} al  {superintendente['telefono']}. \n\n"
+                            f"Muchas gracias por su apoyo al cubrir la asignación y que Jehová le bendiga. "
+                        )
                 else:
-                    rowPartner = partner.get('nombre', '')
-                    rowPartnerTel = partner.get('telefono', '')
                     mensaje = (
                         f"*Asunto: Recordatorio para presentar asignación el {fecha_nueva}.* \n\n"
-                        f"Hola {genero} {nombre}. \n\n"
+                        f"Hola {destinatario_genero} {destinatario_nombre}. \n\n"
                         f"El motivo de este mensaje es hacerle un recordatorio de que se le ha asignado como *AYUDANTE de {rowPartner}* para presentar la asignación: \n\n"
                         f"*{tituloPrograma}* \n*Sala:* {sala}\n*Fecha:* {fecha_nueva}\n"
-                        f"Puede contactar a {rowPartner} en el siguiente *número:* {rowPartnerTel}.\n*Enlace a la asignación:*{enlace} \n\n"
+                        f"Puede contactar a {rowPartner} en el siguiente *número:* {rowPartnerTel}.\n*Enlace a la asignación:*{enlace_wa} \n\n"
                         f"En caso de no poder presentar esta asignación, favor de avisarle al hermano {superintendente['nombre']} al  {superintendente['telefono']} y a {rowPartner} con antelación para buscar el reemplazo correspondiente. \n\n"
                         f"Muchas gracias por su apoyo al presentar la asignación y que Jehová le bendiga. "
                     )
 
         destinatario_tel = str(destinatario_tel).strip()
-        tel_valido = bool(destinatario_tel and destinatario_tel != 'nan' and len(destinatario_tel) >= 10)
+        tel_valido = bool(not sin_reemplazo and destinatario_tel and destinatario_tel != 'nan' and len(destinatario_tel) >= 10)
         wa_url = f"https://web.whatsapp.com/send?phone=+52{destinatario_tel}&text={quote(mensaje)}" if tel_valido else ""
 
         items.append({
             'index': i,
+            'row_num': row.get('row_num', ''),
             'fecha': row.get('fecha_iso', ''),
+            'fecha_raw': row.get('fecha_raw', ''),
             'fecha_formato': fecha_nueva,
             'sala': sala,
             'tipo': tipo_asignacion,
+            'asignacion': asignacion_col,
             'titulo': tituloPrograma,
             'nombre_asignado': nombre,
             'nombre_original': nombre_orig,
@@ -351,6 +441,7 @@ def process_assignments(sheet_id=SHEET_ID_DEFAULT, start_date=None, end_date=Non
             'destinatario_tel': destinatario_tel,
             'tel_valido': tel_valido,
             'es_sustituto': es_sustituto,
+            'sin_reemplazo': sin_reemplazo,
             'enlace': enlace,
             'mensaje': mensaje,
             'wa_url': wa_url
@@ -591,6 +682,10 @@ def extract_board_from_file(file_bytes: bytes, mime_type: str, sheet_id=SHEET_ID
                     'Enlace': ''
                 })
 
+    # Double-check y enriquecimiento de enlaces contra manifiesto local de wol.jw.org
+    wol_check = wol_service.verify_and_enrich_rows(fecha_formateada, rows, auto_fetch=False)
+    rows = wol_check['rows']
+
     # Generar texto TSV listo para pegar directo en Google Sheets (Ctrl+V en celda A2)
     tsv_lines = []
     for r in rows:
@@ -615,7 +710,13 @@ def extract_board_from_file(file_bytes: bytes, mime_type: str, sheet_id=SHEET_ID
         'tsv': tsv_text,
         'audit_logs': audit_logs,
         'official_names': sorted(list(set(official_names))),
-        'total': len(rows)
+        'total': len(rows),
+        'wol_verification': {
+            'manifest_found': wol_check['manifest_found'],
+            'week': wol_check['wol_week'],
+            'warnings': wol_check['warnings'],
+            'matched_count': wol_check['matched_count'],
+        },
     }
 
 
@@ -957,13 +1058,21 @@ def api_agenda_delete_publisher(id_todos: int):
 # ==================== Rutas de Asignaciones ('Asignaciones') ====================
 @app.route('/api/assignments', methods=['GET'])
 def api_assignments_list():
-    """Lista las asignaciones cargadas (por defecto de la semana actual)."""
+    """Lista las asignaciones cargadas (semana actual, por semana, próximas o todas con paginación)."""
     try:
         sheet_id = (request.args.get('sheet_id') or SHEET_ID_DEFAULT).strip()
         scope = (request.args.get('scope') or 'current_week').strip()
+        week = (request.args.get('week') or '').strip()
+        page_arg = request.args.get('page')
+        page = int(page_arg) if page_arg and page_arg.isdigit() else None
+        page_size_arg = request.args.get('page_size')
+        page_size = int(page_size_arg) if page_size_arg and page_size_arg.isdigit() else 50
         result = assignments_service.list_assignments_view(
             sheet_id=sheet_id,
             scope=scope,
+            week=week,
+            page=page,
+            page_size=page_size,
             sheet_name=SHEET_NAME_ASIGNACIONES,
         )
         return jsonify({'success': True, **result})
@@ -1011,6 +1120,288 @@ def api_assignments_upload_board():
             sheet_name=SHEET_NAME_ASIGNACIONES,
         )
         return jsonify({'success': True, **result})
+    except Exception as e:
+        return _handle_agenda_error(e)
+
+
+@app.route('/api/assignments/cover', methods=['PATCH'])
+def api_assignments_set_cover():
+    """Asigna o quita el reemplazo ('¿Quién cubre?' y 'Presentó') en una fila de 'Asignaciones'."""
+    try:
+        data = request.get_json() or {}
+        sheet_id = (data.get('sheet_id') or SHEET_ID_DEFAULT).strip()
+        result = assignments_service.set_assignment_cover(
+            sheet_id=sheet_id,
+            row_num=data.get('row_num'),
+            fecha=data.get('fecha', ''),
+            asignacion=data.get('asignacion', ''),
+            nombre_original=data.get('nombre_original', ''),
+            es_titular=data.get('es_titular', ''),
+            sala=data.get('sala', ''),
+            quien_cubre=data.get('quien_cubre', ''),
+            presento=data.get('presento'),
+            sheet_name=SHEET_NAME_ASIGNACIONES,
+        )
+        return jsonify({'success': True, **result})
+    except Exception as e:
+        return _handle_agenda_error(e)
+
+
+@app.route('/api/assignments/row', methods=['PUT'])
+def api_assignments_update_row():
+    """Edita los campos de una fila existente en la hoja 'Asignaciones'."""
+    try:
+        data = request.get_json() or {}
+        sheet_id = (data.get('sheet_id') or SHEET_ID_DEFAULT).strip()
+        result = assignments_service.update_assignment_row(
+            sheet_id=sheet_id,
+            row_num=data.get('row_num'),
+            match_hint=data.get('match_hint') or {},
+            updated_data=data.get('updated_data') or data,
+            sheet_name=SHEET_NAME_ASIGNACIONES,
+        )
+        return jsonify({'success': True, **result})
+    except Exception as e:
+        return _handle_agenda_error(e)
+
+
+@app.route('/api/assignments/row', methods=['DELETE'])
+def api_assignments_delete_row():
+    """Elimina permanentemente una fila de la hoja 'Asignaciones'."""
+    try:
+        data = request.get_json(silent=True) or {}
+        sheet_id = (request.args.get('sheet_id') or data.get('sheet_id') or SHEET_ID_DEFAULT).strip()
+        row_num = request.args.get('row_num') or data.get('row_num')
+        row_num_int = int(row_num) if row_num is not None and str(row_num).strip() else None
+        match_hint = data.get('match_hint') or {
+            'fecha': request.args.get('fecha', ''),
+            'asignacion': request.args.get('asignacion', ''),
+            'nombre': request.args.get('nombre', ''),
+            'es_titular': request.args.get('es_titular', ''),
+            'sala': request.args.get('sala', ''),
+        }
+        result = assignments_service.delete_assignment_row(
+            sheet_id=sheet_id,
+            row_num=row_num_int,
+            match_hint=match_hint,
+            sheet_name=SHEET_NAME_ASIGNACIONES,
+        )
+        return jsonify({'success': True, **result})
+    except Exception as e:
+        return _handle_agenda_error(e)
+
+
+@app.route('/api/assignments/whatsapp-preview', methods=['POST'])
+def api_assignments_whatsapp_preview():
+    """Genera el mensaje de WhatsApp y datos del destinatario para una asignación específica."""
+    try:
+        data = request.get_json() or {}
+        sheet_id = (data.get('sheet_id') or SHEET_ID_DEFAULT).strip()
+        fecha_iso = assignments_service.parse_date_iso(data.get('fecha_iso') or data.get('fecha', ''))
+        if not fecha_iso:
+            raise AgendaValidationError("La asignación no tiene una fecha válida para generar el mensaje.")
+
+        processed = process_assignments(
+            sheet_id=sheet_id,
+            start_date=fecha_iso,
+            end_date=fecha_iso,
+            sup_nombre=data.get('sup_nombre'),
+            sup_tel=data.get('sup_tel'),
+        )
+        items = processed.get('items') or []
+        req_row_num = data.get('row_num')
+
+        matched_item = None
+        if req_row_num is not None and str(req_row_num).strip():
+            matched_item = next(
+                (it for it in items if str(it.get('row_num', '')).strip() == str(req_row_num).strip()),
+                None,
+            )
+
+        if matched_item is None:
+            req_nombre = agenda_service.strip_accents_lower(data.get('nombre', ''))
+            req_sala = agenda_service.strip_accents_lower(data.get('sala', ''))
+            req_tit = agenda_service.strip_accents_lower(data.get('es_titular', ''))
+            req_asig = agenda_service.strip_accents_lower(data.get('asignacion', ''))
+            for it in items:
+                it_nom = agenda_service.strip_accents_lower(it.get('nombre_original') or it.get('nombre_asignado', ''))
+                if req_nombre and it_nom != req_nombre:
+                    continue
+                if req_sala and agenda_service.strip_accents_lower(it.get('sala', '')) != req_sala:
+                    continue
+                if req_tit and agenda_service.strip_accents_lower(it.get('es_titular', '')) != req_tit:
+                    continue
+                if req_asig and agenda_service.strip_accents_lower(it.get('asignacion', '')) != req_asig:
+                    continue
+                matched_item = it
+                break
+
+        if matched_item is None:
+            raise AgendaValidationError("No se encontró la asignación para generar el mensaje de WhatsApp.")
+
+        return jsonify({'success': True, 'item': matched_item})
+    except Exception as e:
+        return _handle_agenda_error(e)
+
+
+# ==================== Rutas de Manifiesto WOL (jw.org) ====================
+@app.route('/api/wol/manifest', methods=['GET'])
+def api_wol_manifest():
+    """Devuelve el resumen de semanas guardadas en wol_manifest.json."""
+    try:
+        return jsonify({'success': True, **wol_service.get_manifest_summary()})
+    except Exception as e:
+        return _handle_agenda_error(e)
+
+
+@app.route('/api/wol/sync', methods=['POST'])
+def api_wol_sync():
+    """Genera o actualiza wol_manifest.json desde wol.jw.org para un rango de fechas."""
+    try:
+        data = request.get_json() or {}
+        start_date = str(data.get('start_date', '')).strip()
+        end_date = str(data.get('end_date', '')).strip() or start_date
+        force = bool(data.get('force', False))
+        if not start_date:
+            raise AgendaValidationError("Indica una fecha de inicio para sincronizar el manifiesto.")
+        res = wol_service.sync_manifest_for_range(start_date, end_date, force_refresh=force)
+        return jsonify({
+            'success': True,
+            'range': res['range'],
+            'added': res['added'],
+            'updated': res['updated'],
+            'skipped_cached': res['skipped_cached'],
+            'total_in_manifest': res['total_in_manifest'],
+            'matched_weeks': [
+                {
+                    'week_start': w['week_start'],
+                    'week_end': w['week_end'],
+                    'week_title': w['week_title'],
+                    'week_url': w['week_url'],
+                    'assignments_count': len(w.get('assignments') or []),
+                }
+                for w in res['matched_weeks']
+            ],
+        })
+    except Exception as e:
+        return _handle_agenda_error(e)
+
+
+@app.route('/api/wol/lookup', methods=['POST'])
+def api_wol_lookup():
+    """Consulta una fecha en wol_manifest.json (opcionalmente descargando esa semana si falta)."""
+    try:
+        data = request.get_json() or {}
+        fecha = str(data.get('fecha', '')).strip()
+        auto_fetch = bool(data.get('auto_fetch', False))
+        if not fecha:
+            raise AgendaValidationError("Indica una fecha para consultar en el manifiesto.")
+        res = wol_service.get_week_program_for_date(fecha, auto_fetch=auto_fetch)
+        return jsonify({'success': True, **res})
+    except Exception as e:
+        return _handle_agenda_error(e)
+
+
+@app.route('/api/wol/verify-rows', methods=['POST'])
+def api_wol_verify_rows():
+    """Verifica filas de asignaciones contra wol_manifest.json y completa sus enlaces."""
+    try:
+        data = request.get_json() or {}
+        fecha = str(data.get('fecha', '')).strip()
+        rows = data.get('rows') or []
+        auto_fetch = bool(data.get('auto_fetch', False))
+        if not fecha:
+            raise AgendaValidationError("Falta la fecha para verificar contra wol.jw.org.")
+        res = wol_service.verify_and_enrich_rows(fecha, rows, auto_fetch=auto_fetch)
+        return jsonify({'success': True, **res})
+    except Exception as e:
+        return _handle_agenda_error(e)
+
+
+# ==================== Rutas de Presidentes ('Presidentes') ====================
+@app.route('/api/presidents', methods=['GET'])
+def api_presidents_list():
+    """Lista los presidentes registrados en la hoja 'Presidentes'."""
+    try:
+        sheet_id = (request.args.get('sheet_id') or SHEET_ID_DEFAULT).strip()
+        records = presidents_service.read_presidents_records(sheet_id)
+        return jsonify({'success': True, 'records': records, 'total': len(records)})
+    except Exception as e:
+        return _handle_agenda_error(e)
+
+
+@app.route('/api/presidents', methods=['POST'])
+def api_presidents_create():
+    """Crea un presidente en la hoja 'Presidentes'."""
+    try:
+        data = request.get_json() or {}
+        sheet_id = (data.get('sheet_id') or SHEET_ID_DEFAULT).strip()
+        result = presidents_service.create_president(
+            sheet_id=sheet_id,
+            nombre=data.get('nombre', data.get('Nombre', '')),
+            telefono=data.get('telefono', data.get('Telefono', '')),
+            force=bool(data.get('force', False)),
+        )
+        return jsonify({'success': True, **result})
+    except Exception as e:
+        return _handle_agenda_error(e)
+
+
+@app.route('/api/presidents', methods=['PUT'])
+def api_presidents_update():
+    """Edita un presidente existente en la hoja 'Presidentes'."""
+    try:
+        data = request.get_json() or {}
+        sheet_id = (data.get('sheet_id') or SHEET_ID_DEFAULT).strip()
+        result = presidents_service.update_president(
+            sheet_id=sheet_id,
+            row_num=data.get('row_num'),
+            match_hint=data.get('match_hint') or {},
+            nombre=data.get('nombre', data.get('Nombre', '')),
+            telefono=data.get('telefono', data.get('Telefono', '')),
+            force=bool(data.get('force', False)),
+        )
+        return jsonify({'success': True, **result})
+    except Exception as e:
+        return _handle_agenda_error(e)
+
+
+@app.route('/api/presidents', methods=['DELETE'])
+def api_presidents_delete():
+    """Elimina un presidente de la hoja 'Presidentes'."""
+    try:
+        data = request.get_json(silent=True) or {}
+        sheet_id = (request.args.get('sheet_id') or data.get('sheet_id') or SHEET_ID_DEFAULT).strip()
+        row_num = request.args.get('row_num') or data.get('row_num')
+        row_num_int = int(row_num) if row_num is not None and str(row_num).strip() else None
+        match_hint = data.get('match_hint') or {'nombre': request.args.get('nombre', '')}
+        result = presidents_service.delete_president(
+            sheet_id=sheet_id,
+            row_num=row_num_int,
+            match_hint=match_hint,
+        )
+        return jsonify({'success': True, **result})
+    except Exception as e:
+        return _handle_agenda_error(e)
+
+
+@app.route('/api/presidents/message-preview', methods=['POST'])
+def api_presidents_message_preview():
+    """Genera el mensaje de WhatsApp para un presidente de sala en una fecha/semana dada."""
+    try:
+        data = request.get_json() or {}
+        sheet_id = (data.get('sheet_id') or SHEET_ID_DEFAULT).strip()
+        result = presidents_service.build_president_message(
+            sheet_id=sheet_id,
+            fecha=data.get('fecha', ''),
+            sala=data.get('sala', 'Sala Principal'),
+            nombre_presidente=data.get('nombre_presidente', ''),
+            telefono_presidente=data.get('telefono_presidente', ''),
+            sup_nombre=data.get('sup_nombre') or SUPERINTENDENTE_DEFAULT['nombre'],
+            sup_tel=data.get('sup_tel') or SUPERINTENDENTE_DEFAULT['telefono'],
+            match_fn=find_best_match,
+        )
+        return jsonify({'success': True, 'data': result})
     except Exception as e:
         return _handle_agenda_error(e)
 

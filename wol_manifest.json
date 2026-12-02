@@ -1,0 +1,988 @@
+{
+  "updated_at": "2026-12-02T14:16:09",
+  "source": "https://wol.jw.org/es/wol/library/r4/lp-s/biblioteca/gu%C3%ADa-de-actividades",
+  "total_weeks": 11,
+  "weeks": [
+    {
+      "week_start": "2026-10-19",
+      "week_end": "2026-10-25",
+      "week_title": "19-25 de octubre",
+      "week_heading": "19-25 DE OCTUBRE",
+      "year": 2026,
+      "bimester": "septiembre Guía de actividades para la reunión Vida y Ministerio Cristianos (septiembre y octubre de 2026)",
+      "bimester_url": "https://wol.jw.org/es/wol/library/r4/lp-s/biblioteca/guía-de-actividades/guía-de-actividades-2026/septiembre",
+      "week_url": "https://wol.jw.org/es/wol/d/r4/lp-s/202026258",
+      "assignments": [
+        {
+          "numero": "3",
+          "titulo": "Lectura de la Biblia",
+          "asignacion": "3 Lectura de la Biblia",
+          "canonical_key": "lectura",
+          "es_individual": true,
+          "seccion": "Tesoros de la Biblia",
+          "week_url": "https://wol.jw.org/es/wol/d/r4/lp-s/202026258",
+          "sub_links": [
+            {
+              "label": "Jer 46:13-24",
+              "url": "https://wol.jw.org/es/wol/b/r4/lp-s/nwtsty/24/46#v=24:46:13-24:46:24"
+            },
+            {
+              "label": "th lección 10",
+              "url": "https://wol.jw.org/es/wol/d/r4/lp-s/1102018450"
+            }
+          ],
+          "descripcion": "(4 mins.) Jer 46:13-24 ( th lección 10 ).",
+          "enlace_texto": "https://wol.jw.org/es/wol/d/r4/lp-s/202026258\n• Jer 46:13-24: https://wol.jw.org/es/wol/b/r4/lp-s/nwtsty/24/46#v=24:46:13-24:46:24\n• th lección 10: https://wol.jw.org/es/wol/d/r4/lp-s/1102018450"
+        },
+        {
+          "numero": "4",
+          "titulo": "Empiece conversaciones",
+          "asignacion": "4 Empiece conversaciones",
+          "canonical_key": "empiece",
+          "es_individual": false,
+          "seccion": "Seamos Mejores Maestros",
+          "week_url": "https://wol.jw.org/es/wol/d/r4/lp-s/202026258",
+          "sub_links": [
+            {
+              "label": "lmd lección 2 punto 3",
+              "url": "https://wol.jw.org/es/wol/d/r4/lp-s/1102023302#h=13:0-14:0"
+            }
+          ],
+          "descripcion": "(3 mins.) PREDICACIÓN INFORMAL. Empiece una conversación con alguien que parece estar contento ( lmd lección 2 punto 3 ).",
+          "enlace_texto": "https://wol.jw.org/es/wol/d/r4/lp-s/202026258\n• lmd lección 2 punto 3: https://wol.jw.org/es/wol/d/r4/lp-s/1102023302#h=13:0-14:0"
+        },
+        {
+          "numero": "5",
+          "titulo": "Empiece conversaciones",
+          "asignacion": "5 Empiece conversaciones",
+          "canonical_key": "empiece",
+          "es_individual": false,
+          "seccion": "Seamos Mejores Maestros",
+          "week_url": "https://wol.jw.org/es/wol/d/r4/lp-s/202026258",
+          "sub_links": [
+            {
+              "label": "lmd lección 4 punto 5",
+              "url": "https://wol.jw.org/es/wol/d/r4/lp-s/1102023304#h=15:0-15:343"
+            }
+          ],
+          "descripcion": "(2 mins.) DE CASA EN CASA. La persona está enojada ( lmd lección 4 punto 5 ).",
+          "enlace_texto": "https://wol.jw.org/es/wol/d/r4/lp-s/202026258\n• lmd lección 4 punto 5: https://wol.jw.org/es/wol/d/r4/lp-s/1102023304#h=15:0-15:343"
+        },
+        {
+          "numero": "6",
+          "titulo": "Empiece conversaciones",
+          "asignacion": "6 Empiece conversaciones",
+          "canonical_key": "empiece",
+          "es_individual": false,
+          "seccion": "Seamos Mejores Maestros",
+          "week_url": "https://wol.jw.org/es/wol/d/r4/lp-s/202026258",
+          "sub_links": [
+            {
+              "label": "lmd lección 2 punto 4",
+              "url": "https://wol.jw.org/es/wol/d/r4/lp-s/1102023302#h=14:0-15:0"
+            }
+          ],
+          "descripcion": "(2 mins.) DE CASA EN CASA. La persona que abre la puerta se ve triste ( lmd lección 2 punto 4 ).",
+          "enlace_texto": "https://wol.jw.org/es/wol/d/r4/lp-s/202026258\n• lmd lección 2 punto 4: https://wol.jw.org/es/wol/d/r4/lp-s/1102023302#h=14:0-15:0"
+        },
+        {
+          "numero": "7",
+          "titulo": "Discurso",
+          "asignacion": "7 Discurso",
+          "canonical_key": "discurso",
+          "es_individual": true,
+          "seccion": "Seamos Mejores Maestros",
+          "week_url": "https://wol.jw.org/es/wol/d/r4/lp-s/202026258",
+          "sub_links": [
+            {
+              "label": "lmd apéndice A punto 20",
+              "url": "https://wol.jw.org/es/wol/d/r4/lp-s/1102023316#h=37:0-38:0"
+            },
+            {
+              "label": "th lección 7",
+              "url": "https://wol.jw.org/es/wol/d/r4/lp-s/1102018447"
+            }
+          ],
+          "descripcion": "(4 mins.) lmd apéndice A punto 20 . Título: Jesús no es Dios ( th lección 7 ).",
+          "enlace_texto": "https://wol.jw.org/es/wol/d/r4/lp-s/202026258\n• lmd apéndice A punto 20: https://wol.jw.org/es/wol/d/r4/lp-s/1102023316#h=37:0-38:0\n• th lección 7: https://wol.jw.org/es/wol/d/r4/lp-s/1102018447"
+        }
+      ]
+    },
+    {
+      "week_start": "2026-10-26",
+      "week_end": "2026-11-01",
+      "week_title": "26 de octubre a 1 de noviembre",
+      "week_heading": "26 DE OCTUBRE A 1 DE NOVIEMBRE",
+      "year": 2026,
+      "bimester": "septiembre Guía de actividades para la reunión Vida y Ministerio Cristianos (septiembre y octubre de 2026)",
+      "bimester_url": "https://wol.jw.org/es/wol/library/r4/lp-s/biblioteca/guía-de-actividades/guía-de-actividades-2026/septiembre",
+      "week_url": "https://wol.jw.org/es/wol/d/r4/lp-s/202026259",
+      "assignments": [
+        {
+          "numero": "3",
+          "titulo": "Lectura de la Biblia",
+          "asignacion": "3 Lectura de la Biblia",
+          "canonical_key": "lectura",
+          "es_individual": true,
+          "seccion": "Tesoros de la Biblia",
+          "week_url": "https://wol.jw.org/es/wol/d/r4/lp-s/202026259",
+          "sub_links": [
+            {
+              "label": "Jer 48:1-13",
+              "url": "https://wol.jw.org/es/wol/b/r4/lp-s/nwtsty/24/48#v=24:48:1-24:48:13"
+            },
+            {
+              "label": "th lección 11",
+              "url": "https://wol.jw.org/es/wol/d/r4/lp-s/1102018451"
+            }
+          ],
+          "descripcion": "(4 mins.) Jer 48:1-13 ( th lección 11 ).",
+          "enlace_texto": "https://wol.jw.org/es/wol/d/r4/lp-s/202026259\n• Jer 48:1-13: https://wol.jw.org/es/wol/b/r4/lp-s/nwtsty/24/48#v=24:48:1-24:48:13\n• th lección 11: https://wol.jw.org/es/wol/d/r4/lp-s/1102018451"
+        },
+        {
+          "numero": "4",
+          "titulo": "Empiece conversaciones",
+          "asignacion": "4 Empiece conversaciones",
+          "canonical_key": "empiece",
+          "es_individual": false,
+          "seccion": "Seamos Mejores Maestros",
+          "week_url": "https://wol.jw.org/es/wol/d/r4/lp-s/202026259",
+          "sub_links": [
+            {
+              "label": "lmd lección 5 punto 4",
+              "url": "https://wol.jw.org/es/wol/d/r4/lp-s/1102023305#h=14:0-15:0"
+            }
+          ],
+          "descripcion": "(3 mins.) DE CASA EN CASA. ( lmd lección 5 punto 4 ).",
+          "enlace_texto": "https://wol.jw.org/es/wol/d/r4/lp-s/202026259\n• lmd lección 5 punto 4: https://wol.jw.org/es/wol/d/r4/lp-s/1102023305#h=14:0-15:0"
+        },
+        {
+          "numero": "5",
+          "titulo": "Haga revisitas",
+          "asignacion": "5 Haga revisitas",
+          "canonical_key": "revisitas",
+          "es_individual": false,
+          "seccion": "Seamos Mejores Maestros",
+          "week_url": "https://wol.jw.org/es/wol/d/r4/lp-s/202026259",
+          "sub_links": [
+            {
+              "label": "apéndice A",
+              "url": "https://wol.jw.org/es/wol/d/r4/lp-s/1102023316#h=1:0-63:0"
+            },
+            {
+              "label": "lmd lección 9 punto 5",
+              "url": "https://wol.jw.org/es/wol/d/r4/lp-s/1102023309#h=17:0-17:160"
+            }
+          ],
+          "descripcion": "(4 mins.) PREDICACIÓN INFORMAL. Utilice una de las verdades del apéndice A del folleto Una obra de amor ( lmd lección 9 punto 5 ).",
+          "enlace_texto": "https://wol.jw.org/es/wol/d/r4/lp-s/202026259\n• apéndice A: https://wol.jw.org/es/wol/d/r4/lp-s/1102023316#h=1:0-63:0\n• lmd lección 9 punto 5: https://wol.jw.org/es/wol/d/r4/lp-s/1102023309#h=17:0-17:160"
+        },
+        {
+          "numero": "6",
+          "titulo": "Haga discípulos",
+          "asignacion": "6 Haga discípulos",
+          "canonical_key": "discipulos",
+          "es_individual": false,
+          "seccion": "Seamos Mejores Maestros",
+          "week_url": "https://wol.jw.org/es/wol/d/r4/lp-s/202026259",
+          "sub_links": [
+            {
+              "label": "th lección 8",
+              "url": "https://wol.jw.org/es/wol/d/r4/lp-s/1102018448"
+            }
+          ],
+          "descripcion": "(5 mins.) Anime a su estudiante de la Biblia a orar con más frecuencia ( th lección 8 ).",
+          "enlace_texto": "https://wol.jw.org/es/wol/d/r4/lp-s/202026259\n• th lección 8: https://wol.jw.org/es/wol/d/r4/lp-s/1102018448"
+        }
+      ]
+    },
+    {
+      "week_start": "2026-11-02",
+      "week_end": "2026-11-08",
+      "week_title": "2-8 de noviembre",
+      "week_heading": "2-8 DE NOVIEMBRE",
+      "year": 2026,
+      "bimester": "noviembre Guía de actividades para la reunión Vida y Ministerio Cristianos (noviembre y diciembre de 2026)",
+      "bimester_url": "https://wol.jw.org/es/wol/library/r4/lp-s/biblioteca/guía-de-actividades/guía-de-actividades-2026/noviembre",
+      "week_url": "https://wol.jw.org/es/wol/d/r4/lp-s/202026401",
+      "assignments": [
+        {
+          "numero": "3",
+          "titulo": "Lectura de la Biblia",
+          "asignacion": "3 Lectura de la Biblia",
+          "canonical_key": "lectura",
+          "es_individual": true,
+          "seccion": "Tesoros de la Biblia",
+          "week_url": "https://wol.jw.org/es/wol/d/r4/lp-s/202026401",
+          "sub_links": [
+            {
+              "label": "Jer 50:24-40",
+              "url": "https://wol.jw.org/es/wol/b/r4/lp-s/nwtsty/24/50#v=24:50:24-24:50:40"
+            },
+            {
+              "label": "th lección 11",
+              "url": "https://wol.jw.org/es/wol/d/r4/lp-s/1102018451"
+            }
+          ],
+          "descripcion": "(4 mins.) Jer 50:24-40 ( th lección 11 ).",
+          "enlace_texto": "https://wol.jw.org/es/wol/d/r4/lp-s/202026401\n• Jer 50:24-40: https://wol.jw.org/es/wol/b/r4/lp-s/nwtsty/24/50#v=24:50:24-24:50:40\n• th lección 11: https://wol.jw.org/es/wol/d/r4/lp-s/1102018451"
+        },
+        {
+          "numero": "4",
+          "titulo": "Empecemos conversaciones",
+          "asignacion": "4 Empecemos conversaciones",
+          "canonical_key": "empiece",
+          "es_individual": false,
+          "seccion": "Seamos Mejores Maestros",
+          "week_url": "https://wol.jw.org/es/wol/d/r4/lp-s/202026401",
+          "sub_links": [
+            {
+              "label": "apéndice A",
+              "url": "https://wol.jw.org/es/wol/d/r4/lp-s/1102023316#h=1:0-63:0"
+            },
+            {
+              "label": "lmd lección 1 punto 5",
+              "url": "https://wol.jw.org/es/wol/d/r4/lp-s/1102023301#h=20:0-22:88"
+            }
+          ],
+          "descripcion": "(3 mins.) DE CASA EN CASA. Enseña una verdad bíblica. Si quieres, puedes utilizar una de las que aparecen en el apéndice A del folleto Una obra de amor ( lmd lección 1 punto 5 ).",
+          "enlace_texto": "https://wol.jw.org/es/wol/d/r4/lp-s/202026401\n• apéndice A: https://wol.jw.org/es/wol/d/r4/lp-s/1102023316#h=1:0-63:0\n• lmd lección 1 punto 5: https://wol.jw.org/es/wol/d/r4/lp-s/1102023301#h=20:0-22:88"
+        },
+        {
+          "numero": "5",
+          "titulo": "Hagamos revisitas",
+          "asignacion": "5 Hagamos revisitas",
+          "canonical_key": "revisitas",
+          "es_individual": false,
+          "seccion": "Seamos Mejores Maestros",
+          "week_url": "https://wol.jw.org/es/wol/d/r4/lp-s/202026401",
+          "sub_links": [
+            {
+              "label": "lmd lección 9 punto 3",
+              "url": "https://wol.jw.org/es/wol/d/r4/lp-s/1102023309#h=13:0-14:0"
+            }
+          ],
+          "descripcion": "(4 mins.) DE CASA EN CASA. Visitas a alguien para conversar sobre un tema, pero la persona quiere hablar de un tema distinto ( lmd lección 9 punto 3 ).",
+          "enlace_texto": "https://wol.jw.org/es/wol/d/r4/lp-s/202026401\n• lmd lección 9 punto 3: https://wol.jw.org/es/wol/d/r4/lp-s/1102023309#h=13:0-14:0"
+        },
+        {
+          "numero": "6",
+          "titulo": "Hagamos discípulos",
+          "asignacion": "6 Hagamos discípulos",
+          "canonical_key": "discipulos",
+          "es_individual": false,
+          "seccion": "Seamos Mejores Maestros",
+          "week_url": "https://wol.jw.org/es/wol/d/r4/lp-s/202026401",
+          "sub_links": [
+            {
+              "label": "lff lección 20 punto 4",
+              "url": "https://wol.jw.org/es/wol/d/r4/lp-s/1102021220#h=13:0-22:0"
+            },
+            {
+              "label": "lmd lección 11 punto 4",
+              "url": "https://wol.jw.org/es/wol/d/r4/lp-s/1102023311#h=14:0-15:0"
+            }
+          ],
+          "descripcion": "(5 mins.) lff lección 20 punto 4 ( lmd lección 11 punto 4 ).",
+          "enlace_texto": "https://wol.jw.org/es/wol/d/r4/lp-s/202026401\n• lff lección 20 punto 4: https://wol.jw.org/es/wol/d/r4/lp-s/1102021220#h=13:0-22:0\n• lmd lección 11 punto 4: https://wol.jw.org/es/wol/d/r4/lp-s/1102023311#h=14:0-15:0"
+        }
+      ]
+    },
+    {
+      "week_start": "2026-11-09",
+      "week_end": "2026-11-15",
+      "week_title": "9-15 de noviembre",
+      "week_heading": "9-15 DE NOVIEMBRE",
+      "year": 2026,
+      "bimester": "noviembre Guía de actividades para la reunión Vida y Ministerio Cristianos (noviembre y diciembre de 2026)",
+      "bimester_url": "https://wol.jw.org/es/wol/library/r4/lp-s/biblioteca/guía-de-actividades/guía-de-actividades-2026/noviembre",
+      "week_url": "https://wol.jw.org/es/wol/d/r4/lp-s/202026402",
+      "assignments": [
+        {
+          "numero": "3",
+          "titulo": "Lectura de la Biblia",
+          "asignacion": "3 Lectura de la Biblia",
+          "canonical_key": "lectura",
+          "es_individual": true,
+          "seccion": "Tesoros de la Biblia",
+          "week_url": "https://wol.jw.org/es/wol/d/r4/lp-s/202026402",
+          "sub_links": [
+            {
+              "label": "Jer 52:6-20",
+              "url": "https://wol.jw.org/es/wol/b/r4/lp-s/nwtsty/24/52#v=24:52:6-24:52:20"
+            },
+            {
+              "label": "th lección 5",
+              "url": "https://wol.jw.org/es/wol/d/r4/lp-s/1102018445"
+            }
+          ],
+          "descripcion": "(4 mins.) Jer 52:6-20 ( th lección 5 ).",
+          "enlace_texto": "https://wol.jw.org/es/wol/d/r4/lp-s/202026402\n• Jer 52:6-20: https://wol.jw.org/es/wol/b/r4/lp-s/nwtsty/24/52#v=24:52:6-24:52:20\n• th lección 5: https://wol.jw.org/es/wol/d/r4/lp-s/1102018445"
+        },
+        {
+          "numero": "4",
+          "titulo": "Empecemos conversaciones",
+          "asignacion": "4 Empecemos conversaciones",
+          "canonical_key": "empiece",
+          "es_individual": false,
+          "seccion": "Seamos Mejores Maestros",
+          "week_url": "https://wol.jw.org/es/wol/d/r4/lp-s/202026402",
+          "sub_links": [
+            {
+              "label": "lmd lección 3 punto 3",
+              "url": "https://wol.jw.org/es/wol/d/r4/lp-s/1102023303#h=13:0-16:0"
+            }
+          ],
+          "descripcion": "(3 mins.) DE CASA EN CASA. Ofrece un curso bíblico de forma directa ( lmd lección 3 punto 3 ).",
+          "enlace_texto": "https://wol.jw.org/es/wol/d/r4/lp-s/202026402\n• lmd lección 3 punto 3: https://wol.jw.org/es/wol/d/r4/lp-s/1102023303#h=13:0-16:0"
+        },
+        {
+          "numero": "5",
+          "titulo": "Empecemos conversaciones",
+          "asignacion": "5 Empecemos conversaciones",
+          "canonical_key": "empiece",
+          "es_individual": false,
+          "seccion": "Seamos Mejores Maestros",
+          "week_url": "https://wol.jw.org/es/wol/d/r4/lp-s/202026402",
+          "sub_links": [
+            {
+              "label": "lmd lección 3 punto 4",
+              "url": "https://wol.jw.org/es/wol/d/r4/lp-s/1102023303#h=16:0-17:0"
+            }
+          ],
+          "descripcion": "(4 mins.) DE CASA EN CASA. En la conversación, mencionas que Jesús es el Hijo de Dios. La persona te dice que no está de acuerdo ( lmd lección 3 punto 4 ).",
+          "enlace_texto": "https://wol.jw.org/es/wol/d/r4/lp-s/202026402\n• lmd lección 3 punto 4: https://wol.jw.org/es/wol/d/r4/lp-s/1102023303#h=16:0-17:0"
+        },
+        {
+          "numero": "6",
+          "titulo": "Discurso",
+          "asignacion": "6 Discurso",
+          "canonical_key": "discurso",
+          "es_individual": true,
+          "seccion": "Seamos Mejores Maestros",
+          "week_url": "https://wol.jw.org/es/wol/d/r4/lp-s/202026402",
+          "sub_links": [
+            {
+              "label": "lmd apéndice A punto 21",
+              "url": "https://wol.jw.org/es/wol/d/r4/lp-s/1102023316#h=39:0-40:0"
+            },
+            {
+              "label": "th lección 7",
+              "url": "https://wol.jw.org/es/wol/d/r4/lp-s/1102018447"
+            }
+          ],
+          "descripcion": "(5 mins.) lmd apéndice A punto 21 . Título: El Reino de Dios es un gobierno real que está en el cielo ( th lección 7 ).",
+          "enlace_texto": "https://wol.jw.org/es/wol/d/r4/lp-s/202026402\n• lmd apéndice A punto 21: https://wol.jw.org/es/wol/d/r4/lp-s/1102023316#h=39:0-40:0\n• th lección 7: https://wol.jw.org/es/wol/d/r4/lp-s/1102018447"
+        }
+      ]
+    },
+    {
+      "week_start": "2026-11-16",
+      "week_end": "2026-11-22",
+      "week_title": "16-22 de noviembre",
+      "week_heading": "16-22 DE NOVIEMBRE",
+      "year": 2026,
+      "bimester": "noviembre Guía de actividades para la reunión Vida y Ministerio Cristianos (noviembre y diciembre de 2026)",
+      "bimester_url": "https://wol.jw.org/es/wol/library/r4/lp-s/biblioteca/guía-de-actividades/guía-de-actividades-2026/noviembre",
+      "week_url": "https://wol.jw.org/es/wol/d/r4/lp-s/202026403",
+      "assignments": [
+        {
+          "numero": "3",
+          "titulo": "Lectura de la Biblia",
+          "asignacion": "3 Lectura de la Biblia",
+          "canonical_key": "lectura",
+          "es_individual": true,
+          "seccion": "Tesoros de la Biblia",
+          "week_url": "https://wol.jw.org/es/wol/d/r4/lp-s/202026403",
+          "sub_links": [
+            {
+              "label": "Lam 1:8-18",
+              "url": "https://wol.jw.org/es/wol/b/r4/lp-s/nwtsty/25/1#v=25:1:8-25:1:18"
+            },
+            {
+              "label": "th lección 10",
+              "url": "https://wol.jw.org/es/wol/d/r4/lp-s/1102018450"
+            }
+          ],
+          "descripcion": "(4 mins.) Lam 1:8-18 ( th lección 10 ).",
+          "enlace_texto": "https://wol.jw.org/es/wol/d/r4/lp-s/202026403\n• Lam 1:8-18: https://wol.jw.org/es/wol/b/r4/lp-s/nwtsty/25/1#v=25:1:8-25:1:18\n• th lección 10: https://wol.jw.org/es/wol/d/r4/lp-s/1102018450"
+        },
+        {
+          "numero": "4",
+          "titulo": "Empecemos conversaciones",
+          "asignacion": "4 Empecemos conversaciones",
+          "canonical_key": "empiece",
+          "es_individual": false,
+          "seccion": "Seamos Mejores Maestros",
+          "week_url": "https://wol.jw.org/es/wol/d/r4/lp-s/202026403",
+          "sub_links": [
+            {
+              "label": "lmd lección 2 punto 4",
+              "url": "https://wol.jw.org/es/wol/d/r4/lp-s/1102023302#h=14:0-15:0"
+            }
+          ],
+          "descripcion": "(3 mins.) PREDICACIÓN INFORMAL. Empieza una conversación amigable que termina antes de que puedas predicar ( lmd lección 2 punto 4 ).",
+          "enlace_texto": "https://wol.jw.org/es/wol/d/r4/lp-s/202026403\n• lmd lección 2 punto 4: https://wol.jw.org/es/wol/d/r4/lp-s/1102023302#h=14:0-15:0"
+        },
+        {
+          "numero": "5",
+          "titulo": "Hagamos revisitas",
+          "asignacion": "5 Hagamos revisitas",
+          "canonical_key": "revisitas",
+          "es_individual": false,
+          "seccion": "Seamos Mejores Maestros",
+          "week_url": "https://wol.jw.org/es/wol/d/r4/lp-s/202026403",
+          "sub_links": [
+            {
+              "label": "lmd lección 9 punto 4",
+              "url": "https://wol.jw.org/es/wol/d/r4/lp-s/1102023309#h=14:0-17:0"
+            }
+          ],
+          "descripcion": "(4 mins.) PREDICACIÓN PÚBLICA. Presenta y analiza un video del kit de enseñanza y ofrece un curso de la Biblia ( lmd lección 9 punto 4 ).",
+          "enlace_texto": "https://wol.jw.org/es/wol/d/r4/lp-s/202026403\n• lmd lección 9 punto 4: https://wol.jw.org/es/wol/d/r4/lp-s/1102023309#h=14:0-17:0"
+        },
+        {
+          "numero": "6",
+          "titulo": "¿Qué dirías?",
+          "asignacion": "6 ¿Qué dirías?",
+          "canonical_key": "que dirias?",
+          "es_individual": false,
+          "seccion": "Seamos Mejores Maestros",
+          "week_url": "https://wol.jw.org/es/wol/d/r4/lp-s/202026403",
+          "sub_links": [
+            {
+              "label": "Una obra de amor lección 1 punto 4b",
+              "url": "https://wol.jw.org/es/wol/d/r4/lp-s/1102023301#h=18:0-19:0"
+            }
+          ],
+          "descripcion": "(5 mins.) Análisis con el auditorio. DE CASA EN CASA. Repasa brevemente Una obra de amor lección 1 punto 4b . Menciona la imagen y luego pregunta: Según lo que vemos en la imagen, ¿qué pregunta podrías hacer para empezar una conversación? ¿Qué texto mostrarías?",
+          "enlace_texto": "https://wol.jw.org/es/wol/d/r4/lp-s/202026403\n• Una obra de amor lección 1 punto 4b: https://wol.jw.org/es/wol/d/r4/lp-s/1102023301#h=18:0-19:0"
+        }
+      ]
+    },
+    {
+      "week_start": "2026-11-23",
+      "week_end": "2026-11-29",
+      "week_title": "23-29 de noviembre",
+      "week_heading": "23-29 DE NOVIEMBRE",
+      "year": 2026,
+      "bimester": "noviembre Guía de actividades para la reunión Vida y Ministerio Cristianos (noviembre y diciembre de 2026)",
+      "bimester_url": "https://wol.jw.org/es/wol/library/r4/lp-s/biblioteca/guía-de-actividades/guía-de-actividades-2026/noviembre",
+      "week_url": "https://wol.jw.org/es/wol/d/r4/lp-s/202026404",
+      "assignments": [
+        {
+          "numero": "3",
+          "titulo": "Lectura de la Biblia",
+          "asignacion": "3 Lectura de la Biblia",
+          "canonical_key": "lectura",
+          "es_individual": true,
+          "seccion": "Tesoros de la Biblia",
+          "week_url": "https://wol.jw.org/es/wol/d/r4/lp-s/202026404",
+          "sub_links": [
+            {
+              "label": "Lam 3:19-42",
+              "url": "https://wol.jw.org/es/wol/b/r4/lp-s/nwtsty/25/3#v=25:3:19-25:3:42"
+            },
+            {
+              "label": "th lección 12",
+              "url": "https://wol.jw.org/es/wol/d/r4/lp-s/1102018452"
+            }
+          ],
+          "descripcion": "(4 mins.) Lam 3:19-42 ( th lección 12 ).",
+          "enlace_texto": "https://wol.jw.org/es/wol/d/r4/lp-s/202026404\n• Lam 3:19-42: https://wol.jw.org/es/wol/b/r4/lp-s/nwtsty/25/3#v=25:3:19-25:3:42\n• th lección 12: https://wol.jw.org/es/wol/d/r4/lp-s/1102018452"
+        },
+        {
+          "numero": "4",
+          "titulo": "Empecemos conversaciones",
+          "asignacion": "4 Empecemos conversaciones",
+          "canonical_key": "empiece",
+          "es_individual": false,
+          "seccion": "Seamos Mejores Maestros",
+          "week_url": "https://wol.jw.org/es/wol/d/r4/lp-s/202026404",
+          "sub_links": [
+            {
+              "label": "apéndice A",
+              "url": "https://wol.jw.org/es/wol/d/r4/lp-s/1102023316#h=1:0-63:0"
+            },
+            {
+              "label": "lmd lección 5 punto 4",
+              "url": "https://wol.jw.org/es/wol/d/r4/lp-s/1102023305#h=14:0-15:0"
+            }
+          ],
+          "descripcion": "(3 mins.) DE CASA EN CASA. Enseña una verdad bíblica. Si quieres, puedes utilizar una de las que aparecen en el apéndice A del folleto Una obra de amor ( lmd lección 5 punto 4 ).",
+          "enlace_texto": "https://wol.jw.org/es/wol/d/r4/lp-s/202026404\n• apéndice A: https://wol.jw.org/es/wol/d/r4/lp-s/1102023316#h=1:0-63:0\n• lmd lección 5 punto 4: https://wol.jw.org/es/wol/d/r4/lp-s/1102023305#h=14:0-15:0"
+        },
+        {
+          "numero": "5",
+          "titulo": "Empecemos conversaciones",
+          "asignacion": "5 Empecemos conversaciones",
+          "canonical_key": "empiece",
+          "es_individual": false,
+          "seccion": "Seamos Mejores Maestros",
+          "week_url": "https://wol.jw.org/es/wol/d/r4/lp-s/202026404",
+          "sub_links": [
+            {
+              "label": "lmd lección 4 punto 3",
+              "url": "https://wol.jw.org/es/wol/d/r4/lp-s/1102023304#h=13:0-14:0"
+            }
+          ],
+          "descripcion": "(4 mins.) PREDICACIÓN INFORMAL. Ofrece un tratado ( lmd lección 4 punto 3 ).",
+          "enlace_texto": "https://wol.jw.org/es/wol/d/r4/lp-s/202026404\n• lmd lección 4 punto 3: https://wol.jw.org/es/wol/d/r4/lp-s/1102023304#h=13:0-14:0"
+        },
+        {
+          "numero": "6",
+          "titulo": "Discurso",
+          "asignacion": "6 Discurso",
+          "canonical_key": "discurso",
+          "es_individual": true,
+          "seccion": "Seamos Mejores Maestros",
+          "week_url": "https://wol.jw.org/es/wol/d/r4/lp-s/202026404",
+          "sub_links": [
+            {
+              "label": "w25.12 26-30",
+              "url": "https://wol.jw.org/es/wol/d/r4/lp-s/2025686#h=1:0-37:0"
+            },
+            {
+              "label": "th lección 16",
+              "url": "https://wol.jw.org/es/wol/d/r4/lp-s/1102018456"
+            }
+          ],
+          "descripcion": "(5 mins.) w25.12 26-30 . Título: Los mayores son un tesoro para la congregación ( th lección 16 ).",
+          "enlace_texto": "https://wol.jw.org/es/wol/d/r4/lp-s/202026404\n• w25.12 26-30: https://wol.jw.org/es/wol/d/r4/lp-s/2025686#h=1:0-37:0\n• th lección 16: https://wol.jw.org/es/wol/d/r4/lp-s/1102018456"
+        }
+      ]
+    },
+    {
+      "week_start": "2026-11-30",
+      "week_end": "2026-12-06",
+      "week_title": "30 de noviembre a 6 de diciembre",
+      "week_heading": "30 DE NOVIEMBRE A 6 DE DICIEMBRE",
+      "year": 2026,
+      "bimester": "noviembre Guía de actividades para la reunión Vida y Ministerio Cristianos (noviembre y diciembre de 2026)",
+      "bimester_url": "https://wol.jw.org/es/wol/library/r4/lp-s/biblioteca/guía-de-actividades/guía-de-actividades-2026/noviembre",
+      "week_url": "https://wol.jw.org/es/wol/d/r4/lp-s/202026405",
+      "assignments": [
+        {
+          "numero": "3",
+          "titulo": "Lectura de la Biblia",
+          "asignacion": "3 Lectura de la Biblia",
+          "canonical_key": "lectura",
+          "es_individual": true,
+          "seccion": "Tesoros de la Biblia",
+          "week_url": "https://wol.jw.org/es/wol/d/r4/lp-s/202026405",
+          "sub_links": [
+            {
+              "label": "Eze 2:1-10",
+              "url": "https://wol.jw.org/es/wol/b/r4/lp-s/nwtsty/26/2#v=26:2:1-26:2:10"
+            },
+            {
+              "label": "th lección 2",
+              "url": "https://wol.jw.org/es/wol/d/r4/lp-s/1102018442"
+            }
+          ],
+          "descripcion": "(4 mins.) Eze 2:1-10 ( th lección 2 ).",
+          "enlace_texto": "https://wol.jw.org/es/wol/d/r4/lp-s/202026405\n• Eze 2:1-10: https://wol.jw.org/es/wol/b/r4/lp-s/nwtsty/26/2#v=26:2:1-26:2:10\n• th lección 2: https://wol.jw.org/es/wol/d/r4/lp-s/1102018442"
+        },
+        {
+          "numero": "4",
+          "titulo": "Empecemos conversaciones",
+          "asignacion": "4 Empecemos conversaciones",
+          "canonical_key": "empiece",
+          "es_individual": false,
+          "seccion": "Seamos Mejores Maestros",
+          "week_url": "https://wol.jw.org/es/wol/d/r4/lp-s/202026405",
+          "sub_links": [
+            {
+              "label": "lmd lección 3 punto 3",
+              "url": "https://wol.jw.org/es/wol/d/r4/lp-s/1102023303#h=13:0-16:0"
+            }
+          ],
+          "descripcion": "(3 mins.) DE CASA EN CASA. Ofrece un curso de la Biblia ( lmd lección 3 punto 3 ).",
+          "enlace_texto": "https://wol.jw.org/es/wol/d/r4/lp-s/202026405\n• lmd lección 3 punto 3: https://wol.jw.org/es/wol/d/r4/lp-s/1102023303#h=13:0-16:0"
+        },
+        {
+          "numero": "5",
+          "titulo": "Hagamos discípulos",
+          "asignacion": "5 Hagamos discípulos",
+          "canonical_key": "discipulos",
+          "es_individual": false,
+          "seccion": "Seamos Mejores Maestros",
+          "week_url": "https://wol.jw.org/es/wol/d/r4/lp-s/202026405",
+          "sub_links": [
+            {
+              "label": "lmd lección 11 punto 5",
+              "url": "https://wol.jw.org/es/wol/d/r4/lp-s/1102023311#h=15:0-18:78"
+            }
+          ],
+          "descripcion": "(5 mins.) Anima a un estudiante de la Biblia que está afrontando oposición de la familia ( lmd lección 11 punto 5 ).",
+          "enlace_texto": "https://wol.jw.org/es/wol/d/r4/lp-s/202026405\n• lmd lección 11 punto 5: https://wol.jw.org/es/wol/d/r4/lp-s/1102023311#h=15:0-18:78"
+        },
+        {
+          "numero": "6",
+          "titulo": "Discurso",
+          "asignacion": "6 Discurso",
+          "canonical_key": "discurso",
+          "es_individual": true,
+          "seccion": "Seamos Mejores Maestros",
+          "week_url": "https://wol.jw.org/es/wol/d/r4/lp-s/202026405",
+          "sub_links": [
+            {
+              "label": "lmd apéndice A punto 22",
+              "url": "https://wol.jw.org/es/wol/d/r4/lp-s/1102023316#h=40:0-41:0"
+            },
+            {
+              "label": "th lección 6",
+              "url": "https://wol.jw.org/es/wol/d/r4/lp-s/1102018446"
+            }
+          ],
+          "descripcion": "(4 mins.) lmd apéndice A punto 22 . Título: El Reino de Dios reemplazará a todos los gobiernos humanos ( th lección 6 ).",
+          "enlace_texto": "https://wol.jw.org/es/wol/d/r4/lp-s/202026405\n• lmd apéndice A punto 22: https://wol.jw.org/es/wol/d/r4/lp-s/1102023316#h=40:0-41:0\n• th lección 6: https://wol.jw.org/es/wol/d/r4/lp-s/1102018446"
+        }
+      ]
+    },
+    {
+      "week_start": "2026-12-07",
+      "week_end": "2026-12-13",
+      "week_title": "7-13 de diciembre",
+      "week_heading": "7-13 DE DICIEMBRE",
+      "year": 2026,
+      "bimester": "noviembre Guía de actividades para la reunión Vida y Ministerio Cristianos (noviembre y diciembre de 2026)",
+      "bimester_url": "https://wol.jw.org/es/wol/library/r4/lp-s/biblioteca/guía-de-actividades/guía-de-actividades-2026/noviembre",
+      "week_url": "https://wol.jw.org/es/wol/d/r4/lp-s/202026406",
+      "assignments": [
+        {
+          "numero": "3",
+          "titulo": "Lectura de la Biblia",
+          "asignacion": "3 Lectura de la Biblia",
+          "canonical_key": "lectura",
+          "es_individual": true,
+          "seccion": "Tesoros de la Biblia",
+          "week_url": "https://wol.jw.org/es/wol/d/r4/lp-s/202026406",
+          "sub_links": [
+            {
+              "label": "Eze 3:16-27",
+              "url": "https://wol.jw.org/es/wol/b/r4/lp-s/nwtsty/26/3#v=26:3:16-26:3:27"
+            },
+            {
+              "label": "th lección 2",
+              "url": "https://wol.jw.org/es/wol/d/r4/lp-s/1102018442"
+            }
+          ],
+          "descripcion": "(4 mins.) Eze 3:16-27 ( th lección 2 ).",
+          "enlace_texto": "https://wol.jw.org/es/wol/d/r4/lp-s/202026406\n• Eze 3:16-27: https://wol.jw.org/es/wol/b/r4/lp-s/nwtsty/26/3#v=26:3:16-26:3:27\n• th lección 2: https://wol.jw.org/es/wol/d/r4/lp-s/1102018442"
+        },
+        {
+          "numero": "4",
+          "titulo": "Empecemos conversaciones",
+          "asignacion": "4 Empecemos conversaciones",
+          "canonical_key": "empiece",
+          "es_individual": false,
+          "seccion": "Seamos Mejores Maestros",
+          "week_url": "https://wol.jw.org/es/wol/d/r4/lp-s/202026406",
+          "sub_links": [
+            {
+              "label": "apéndice A",
+              "url": "https://wol.jw.org/es/wol/d/r4/lp-s/1102023316#h=1:0-63:0"
+            },
+            {
+              "label": "lmd lección 1 punto 5",
+              "url": "https://wol.jw.org/es/wol/d/r4/lp-s/1102023301#h=20:0-22:88"
+            }
+          ],
+          "descripcion": "(3 mins.) DE CASA EN CASA. Enseña una verdad bíblica. Si quieres, puedes utilizar una de las que aparecen en el apéndice A del folleto Una obra de amor ( lmd lección 1 punto 5 ).",
+          "enlace_texto": "https://wol.jw.org/es/wol/d/r4/lp-s/202026406\n• apéndice A: https://wol.jw.org/es/wol/d/r4/lp-s/1102023316#h=1:0-63:0\n• lmd lección 1 punto 5: https://wol.jw.org/es/wol/d/r4/lp-s/1102023301#h=20:0-22:88"
+        },
+        {
+          "numero": "5",
+          "titulo": "Empecemos conversaciones",
+          "asignacion": "5 Empecemos conversaciones",
+          "canonical_key": "empiece",
+          "es_individual": false,
+          "seccion": "Seamos Mejores Maestros",
+          "week_url": "https://wol.jw.org/es/wol/d/r4/lp-s/202026406",
+          "sub_links": [
+            {
+              "label": "lmd lección 4 punto 4",
+              "url": "https://wol.jw.org/es/wol/d/r4/lp-s/1102023304#h=14:0-15:0"
+            }
+          ],
+          "descripcion": "(4 mins.) PREDICACIÓN PÚBLICA. La persona ha oído que los testigos de Jehová son una secta ( lmd lección 4 punto 4 ).",
+          "enlace_texto": "https://wol.jw.org/es/wol/d/r4/lp-s/202026406\n• lmd lección 4 punto 4: https://wol.jw.org/es/wol/d/r4/lp-s/1102023304#h=14:0-15:0"
+        },
+        {
+          "numero": "6",
+          "titulo": "Hagamos discípulos",
+          "asignacion": "6 Hagamos discípulos",
+          "canonical_key": "discipulos",
+          "es_individual": false,
+          "seccion": "Seamos Mejores Maestros",
+          "week_url": "https://wol.jw.org/es/wol/d/r4/lp-s/202026406",
+          "sub_links": [
+            {
+              "label": "lmd lección 12 punto 4",
+              "url": "https://wol.jw.org/es/wol/d/r4/lp-s/1102023312#h=17:0-22:0"
+            }
+          ],
+          "descripcion": "(5 mins.) Habla con tu estudiante sobre la limpieza o la higiene personal ( lmd lección 12 punto 4 ).",
+          "enlace_texto": "https://wol.jw.org/es/wol/d/r4/lp-s/202026406\n• lmd lección 12 punto 4: https://wol.jw.org/es/wol/d/r4/lp-s/1102023312#h=17:0-22:0"
+        }
+      ]
+    },
+    {
+      "week_start": "2026-12-14",
+      "week_end": "2026-12-20",
+      "week_title": "14-20 de diciembre",
+      "week_heading": "14-20 DE DICIEMBRE",
+      "year": 2026,
+      "bimester": "noviembre Guía de actividades para la reunión Vida y Ministerio Cristianos (noviembre y diciembre de 2026)",
+      "bimester_url": "https://wol.jw.org/es/wol/library/r4/lp-s/biblioteca/guía-de-actividades/guía-de-actividades-2026/noviembre",
+      "week_url": "https://wol.jw.org/es/wol/d/r4/lp-s/202026407",
+      "assignments": [
+        {
+          "numero": "3",
+          "titulo": "Lectura de la Biblia",
+          "asignacion": "3 Lectura de la Biblia",
+          "canonical_key": "lectura",
+          "es_individual": true,
+          "seccion": "Tesoros de la Biblia",
+          "week_url": "https://wol.jw.org/es/wol/d/r4/lp-s/202026407",
+          "sub_links": [
+            {
+              "label": "Eze 6:1-10",
+              "url": "https://wol.jw.org/es/wol/b/r4/lp-s/nwtsty/26/6#v=26:6:1-26:6:10"
+            },
+            {
+              "label": "th lección 5",
+              "url": "https://wol.jw.org/es/wol/d/r4/lp-s/1102018445"
+            }
+          ],
+          "descripcion": "(4 mins.) Eze 6:1-10 ( th lección 5 ).",
+          "enlace_texto": "https://wol.jw.org/es/wol/d/r4/lp-s/202026407\n• Eze 6:1-10: https://wol.jw.org/es/wol/b/r4/lp-s/nwtsty/26/6#v=26:6:1-26:6:10\n• th lección 5: https://wol.jw.org/es/wol/d/r4/lp-s/1102018445"
+        },
+        {
+          "numero": "4",
+          "titulo": "Empecemos conversaciones",
+          "asignacion": "4 Empecemos conversaciones",
+          "canonical_key": "empiece",
+          "es_individual": false,
+          "seccion": "Seamos Mejores Maestros",
+          "week_url": "https://wol.jw.org/es/wol/d/r4/lp-s/202026407",
+          "sub_links": [
+            {
+              "label": "lmd lección 4 punto 5",
+              "url": "https://wol.jw.org/es/wol/d/r4/lp-s/1102023304#h=15:0-15:343"
+            }
+          ],
+          "descripcion": "(3 mins.) PREDICACIÓN PÚBLICA. La persona quiere discutir ( lmd lección 4 punto 5 ).",
+          "enlace_texto": "https://wol.jw.org/es/wol/d/r4/lp-s/202026407\n• lmd lección 4 punto 5: https://wol.jw.org/es/wol/d/r4/lp-s/1102023304#h=15:0-15:343"
+        },
+        {
+          "numero": "5",
+          "titulo": "Hagamos revisitas",
+          "asignacion": "5 Hagamos revisitas",
+          "canonical_key": "revisitas",
+          "es_individual": false,
+          "seccion": "Seamos Mejores Maestros",
+          "week_url": "https://wol.jw.org/es/wol/d/r4/lp-s/202026407",
+          "sub_links": [
+            {
+              "label": "lmd lección 9 punto 4",
+              "url": "https://wol.jw.org/es/wol/d/r4/lp-s/1102023309#h=14:0-17:0"
+            }
+          ],
+          "descripcion": "(4 mins.) DE CASA EN CASA. Ofrécele a la persona una revista sobre el tema del que hablaron en la visita anterior ( lmd lección 9 punto 4 ).",
+          "enlace_texto": "https://wol.jw.org/es/wol/d/r4/lp-s/202026407\n• lmd lección 9 punto 4: https://wol.jw.org/es/wol/d/r4/lp-s/1102023309#h=14:0-17:0"
+        },
+        {
+          "numero": "6",
+          "titulo": "¿Qué dirías?",
+          "asignacion": "6 ¿Qué dirías?",
+          "canonical_key": "que dirias?",
+          "es_individual": false,
+          "seccion": "Seamos Mejores Maestros",
+          "week_url": "https://wol.jw.org/es/wol/d/r4/lp-s/202026407",
+          "sub_links": [
+            {
+              "label": "Una obra de amor lección 1 punto 4b",
+              "url": "https://wol.jw.org/es/wol/d/r4/lp-s/1102023301#h=18:0-19:0"
+            }
+          ],
+          "descripcion": "(5 mins.) Análisis con el auditorio. DE CASA EN CASA. Repasa brevemente Una obra de amor lección 1 punto 4b . Menciona la imagen y luego pregunta: Según lo que vemos en la imagen, ¿qué podrías decir para empezar una conversación? ¿Qué texto mostrarías?",
+          "enlace_texto": "https://wol.jw.org/es/wol/d/r4/lp-s/202026407\n• Una obra de amor lección 1 punto 4b: https://wol.jw.org/es/wol/d/r4/lp-s/1102023301#h=18:0-19:0"
+        }
+      ]
+    },
+    {
+      "week_start": "2026-12-21",
+      "week_end": "2026-12-27",
+      "week_title": "21-27 de diciembre",
+      "week_heading": "21-27 DE DICIEMBRE",
+      "year": 2026,
+      "bimester": "noviembre Guía de actividades para la reunión Vida y Ministerio Cristianos (noviembre y diciembre de 2026)",
+      "bimester_url": "https://wol.jw.org/es/wol/library/r4/lp-s/biblioteca/guía-de-actividades/guía-de-actividades-2026/noviembre",
+      "week_url": "https://wol.jw.org/es/wol/d/r4/lp-s/202026408",
+      "assignments": [
+        {
+          "numero": "3",
+          "titulo": "Lectura de la Biblia",
+          "asignacion": "3 Lectura de la Biblia",
+          "canonical_key": "lectura",
+          "es_individual": true,
+          "seccion": "Tesoros de la Biblia",
+          "week_url": "https://wol.jw.org/es/wol/d/r4/lp-s/202026408",
+          "sub_links": [
+            {
+              "label": "Eze 8:7-18",
+              "url": "https://wol.jw.org/es/wol/b/r4/lp-s/nwtsty/26/8#v=26:8:7-26:8:18"
+            },
+            {
+              "label": "th lección 2",
+              "url": "https://wol.jw.org/es/wol/d/r4/lp-s/1102018442"
+            }
+          ],
+          "descripcion": "(4 mins.) Eze 8:7-18 ( th lección 2 ).",
+          "enlace_texto": "https://wol.jw.org/es/wol/d/r4/lp-s/202026408\n• Eze 8:7-18: https://wol.jw.org/es/wol/b/r4/lp-s/nwtsty/26/8#v=26:8:7-26:8:18\n• th lección 2: https://wol.jw.org/es/wol/d/r4/lp-s/1102018442"
+        },
+        {
+          "numero": "4",
+          "titulo": "Empecemos conversaciones",
+          "asignacion": "4 Empecemos conversaciones",
+          "canonical_key": "empiece",
+          "es_individual": false,
+          "seccion": "Seamos Mejores Maestros",
+          "week_url": "https://wol.jw.org/es/wol/d/r4/lp-s/202026408",
+          "sub_links": [
+            {
+              "label": "lmd lección 1 punto 4",
+              "url": "https://wol.jw.org/es/wol/d/r4/lp-s/1102023301#h=16:0-20:0"
+            }
+          ],
+          "descripcion": "(3 mins.) DE CASA EN CASA. ( lmd lección 1 punto 4 ).",
+          "enlace_texto": "https://wol.jw.org/es/wol/d/r4/lp-s/202026408\n• lmd lección 1 punto 4: https://wol.jw.org/es/wol/d/r4/lp-s/1102023301#h=16:0-20:0"
+        },
+        {
+          "numero": "5",
+          "titulo": "Hagamos revisitas",
+          "asignacion": "5 Hagamos revisitas",
+          "canonical_key": "revisitas",
+          "es_individual": false,
+          "seccion": "Seamos Mejores Maestros",
+          "week_url": "https://wol.jw.org/es/wol/d/r4/lp-s/202026408",
+          "sub_links": [
+            {
+              "label": "lmd lección 9 punto 3",
+              "url": "https://wol.jw.org/es/wol/d/r4/lp-s/1102023309#h=13:0-14:0"
+            }
+          ],
+          "descripcion": "(4 mins.) DE CASA EN CASA. Vuelves a visitar a una persona, pero no está en casa. Aprovechas la oportunidad para hablar con otro miembro de la familia ( lmd lección 9 punto 3 ).",
+          "enlace_texto": "https://wol.jw.org/es/wol/d/r4/lp-s/202026408\n• lmd lección 9 punto 3: https://wol.jw.org/es/wol/d/r4/lp-s/1102023309#h=13:0-14:0"
+        },
+        {
+          "numero": "6",
+          "titulo": "Hagamos discípulos",
+          "asignacion": "6 Hagamos discípulos",
+          "canonical_key": "discipulos",
+          "es_individual": false,
+          "seccion": "Seamos Mejores Maestros",
+          "week_url": "https://wol.jw.org/es/wol/d/r4/lp-s/202026408",
+          "sub_links": [
+            {
+              "label": "lmd lección 12 punto 3",
+              "url": "https://wol.jw.org/es/wol/d/r4/lp-s/1102023312#h=13:0-17:0"
+            }
+          ],
+          "descripcion": "(5 mins.) Ayuda a tu estudiante a prepararse para predicarle a un familiar ( lmd lección 12 punto 3 ).",
+          "enlace_texto": "https://wol.jw.org/es/wol/d/r4/lp-s/202026408\n• lmd lección 12 punto 3: https://wol.jw.org/es/wol/d/r4/lp-s/1102023312#h=13:0-17:0"
+        }
+      ]
+    },
+    {
+      "week_start": "2026-12-28",
+      "week_end": "2027-01-03",
+      "week_title": "28 de diciembre de 2026 a 3 de enero de 2027",
+      "week_heading": "28 DE DICIEMBRE DE 2026 A 3 DE ENERO DE 2027",
+      "year": 2026,
+      "bimester": "noviembre Guía de actividades para la reunión Vida y Ministerio Cristianos (noviembre y diciembre de 2026)",
+      "bimester_url": "https://wol.jw.org/es/wol/library/r4/lp-s/biblioteca/guía-de-actividades/guía-de-actividades-2026/noviembre",
+      "week_url": "https://wol.jw.org/es/wol/d/r4/lp-s/202026409",
+      "assignments": [
+        {
+          "numero": "3",
+          "titulo": "Lectura de la Biblia",
+          "asignacion": "3 Lectura de la Biblia",
+          "canonical_key": "lectura",
+          "es_individual": true,
+          "seccion": "Tesoros de la Biblia",
+          "week_url": "https://wol.jw.org/es/wol/d/r4/lp-s/202026409",
+          "sub_links": [
+            {
+              "label": "Eze 9:1-11",
+              "url": "https://wol.jw.org/es/wol/b/r4/lp-s/nwtsty/26/9#v=26:9:1-26:9:11"
+            },
+            {
+              "label": "th lección 5",
+              "url": "https://wol.jw.org/es/wol/d/r4/lp-s/1102018445"
+            }
+          ],
+          "descripcion": "(4 mins.) Eze 9:1-11 ( th lección 5 ).",
+          "enlace_texto": "https://wol.jw.org/es/wol/d/r4/lp-s/202026409\n• Eze 9:1-11: https://wol.jw.org/es/wol/b/r4/lp-s/nwtsty/26/9#v=26:9:1-26:9:11\n• th lección 5: https://wol.jw.org/es/wol/d/r4/lp-s/1102018445"
+        },
+        {
+          "numero": "4",
+          "titulo": "Empecemos conversaciones",
+          "asignacion": "4 Empecemos conversaciones",
+          "canonical_key": "empiece",
+          "es_individual": false,
+          "seccion": "Seamos Mejores Maestros",
+          "week_url": "https://wol.jw.org/es/wol/d/r4/lp-s/202026409",
+          "sub_links": [
+            {
+              "label": "lmd lección 3 punto 5",
+              "url": "https://wol.jw.org/es/wol/d/r4/lp-s/1102023303#h=17:0-17:152"
+            }
+          ],
+          "descripcion": "(3 mins.) DE CASA EN CASA. Presenta y analiza un video del kit de enseñanza, pero no lo pongas ( lmd lección 3 punto 5 ).",
+          "enlace_texto": "https://wol.jw.org/es/wol/d/r4/lp-s/202026409\n• lmd lección 3 punto 5: https://wol.jw.org/es/wol/d/r4/lp-s/1102023303#h=17:0-17:152"
+        },
+        {
+          "numero": "5",
+          "titulo": "Hagamos revisitas",
+          "asignacion": "5 Hagamos revisitas",
+          "canonical_key": "revisitas",
+          "es_individual": false,
+          "seccion": "Seamos Mejores Maestros",
+          "week_url": "https://wol.jw.org/es/wol/d/r4/lp-s/202026409",
+          "sub_links": [
+            {
+              "label": "lmd lección 9 punto 5",
+              "url": "https://wol.jw.org/es/wol/d/r4/lp-s/1102023309#h=17:0-17:160"
+            }
+          ],
+          "descripcion": "(4 mins.) DE CASA EN CASA. La persona tiene una pregunta. Para responderle, presenta y analiza un video, pero no lo pongas ( lmd lección 9 punto 5 ).",
+          "enlace_texto": "https://wol.jw.org/es/wol/d/r4/lp-s/202026409\n• lmd lección 9 punto 5: https://wol.jw.org/es/wol/d/r4/lp-s/1102023309#h=17:0-17:160"
+        },
+        {
+          "numero": "6",
+          "titulo": "Expliquemos nuestras creencias",
+          "asignacion": "6 Expliquemos nuestras creencias",
+          "canonical_key": "creencias",
+          "es_individual": false,
+          "seccion": "Seamos Mejores Maestros",
+          "week_url": "https://wol.jw.org/es/wol/d/r4/lp-s/202026409",
+          "sub_links": [
+            {
+              "label": "¿Lo diseñó alguien?",
+              "url": "https://www.jw.org/finder?prefer=content&wtlocale=S&pub=ijwwd"
+            },
+            {
+              "label": "th lección 2",
+              "url": "https://wol.jw.org/es/wol/d/r4/lp-s/1102018442"
+            }
+          ],
+          "descripcion": "(5 mins.) Escenificación. Para ayudar a un familiar a entender por qué crees en la creación, presenta y analiza un video de la serie “ ¿Lo diseñó alguien? ”, pero no lo pongas ( th lección 2 ).",
+          "enlace_texto": "https://wol.jw.org/es/wol/d/r4/lp-s/202026409\n• ¿Lo diseñó alguien?: https://www.jw.org/finder?prefer=content&wtlocale=S&pub=ijwwd\n• th lección 2: https://wol.jw.org/es/wol/d/r4/lp-s/1102018442"
+        }
+      ]
+    }
+  ]
+}
