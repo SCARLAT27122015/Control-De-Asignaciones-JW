@@ -8,8 +8,8 @@ Esta aplicación fue pensada para ayudarte cada semana a llevar en orden las asi
 ## 🖥️ ¿Cómo abrir el programa?
 
 1. Entra a la carpeta del programa en tu computadora.
-2. Haz **doble clic en el archivo `iniciar_programa.bat`**.
-3. Se abrirá una ventana azul o negra que prepara todo automáticamente. No la cierres mientras estés trabajando.
+2. Haz **clic con el botón derecho del mouse sobre el archivo `iniciar_programa.ps1`** y elige la opción **"Run with PowerShell"** (*Ejecutar con PowerShell*).
+3. Se abrirá una ventana azul que prepara todo automáticamente. No la cierres mientras estés trabajando.
 4. En unos segundos se abrirá tu navegador de internet con la pantalla del organizador.
 
 > 💡 **Importante:** Para enviar mensajes automáticamente, ten abierta tu sesión de **WhatsApp Web** en tu navegador antes de empezar.

@@ -130,7 +130,7 @@ sequenceDiagram
 ## 🚀 Instalación y Ejecución
 
 ### Windows (Automático)
-Haz doble clic en **`iniciar_programa.bat`** (o ejecuta `iniciar_programa.ps1`). Crea `.venv`, instala `requirements.txt`, levanta Flask en `http://127.0.0.1:5000` y abre el navegador.
+Haz clic derecho en **`iniciar_programa.ps1`** y selecciona **Run with PowerShell**. Crea `.venv`, instala `requirements.txt`, levanta Flask en `http://127.0.0.1:5000` y abre el navegador.
 
 ### Manual (Terminal)
 ```powershell
