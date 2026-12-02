@@ -31,9 +31,12 @@ class TestAppRoutes(unittest.TestCase):
         idx_import = html.index('id="navTabImport"')
         idx_reminders = html.index('id="navTabReminders"')
         idx_presidents = html.index('id="navTabPresidents"')
+        idx_analytics = html.index('id="navTabAnalytics"')
         self.assertLess(idx_agenda, idx_import)
         self.assertLess(idx_import, idx_reminders)
         self.assertLess(idx_reminders, idx_presidents)
+        self.assertLess(idx_presidents, idx_analytics)
+        self.assertIn('id="viewAnalytics"', html)
 
         # No exponer campos visibles de ID de Google Sheets en las vistas principales
         self.assertIn('<input type="hidden" id="importSheetId"', html)
@@ -67,6 +70,12 @@ class TestAppRoutes(unittest.TestCase):
             r_pres = self.client.get('/api/presidents')
             self.assertEqual(r_pres.status_code, 200)
             self.assertEqual(r_pres.get_json()['total'], 1)
+
+        with patch.object(flask_app.analytics_svc, 'build_dashboard_data', return_value={'kpis': {'total': 5}, 'charts': {}, 'records': []}) as m_an:
+            r_an = self.client.get('/api/analytics?sala=Sala+Principal')
+            self.assertEqual(r_an.status_code, 200)
+            self.assertEqual(r_an.get_json()['data']['kpis']['total'], 5)
+            m_an.assert_called_once()
 
 
 if __name__ == '__main__':

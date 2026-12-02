@@ -97,6 +97,16 @@ Al final, avísale al hermano que presidirá cada sala con el resumen definitivo
 
 ---
 
+### 5. Historial y Gráficas (Consultas)
+
+En la última opción del menú lateral puedes consultar estadísticas claras de todas las asignaciones sin salir de la aplicación:
+
+- **Filtros sencillos:** Filtra por un hermano específico, por rango de fechas, por sala (*Sala Principal* o *Segunda Sala*), por rol (*Responsable* o *Ayudante*) o por estado (*Presentada*, *No Presentada*, *Por Presentar*).
+- **Indicadores y gráficas:** Ve rápidamente cuántas partes se presentaron, cuáles faltan por presentar, participaciones por tipo de parte y quiénes han apoyado cubriendo asignaciones.
+- **Marcar si se presentó:** En la tabla inferior (*Detalle de Asignaciones*) puedes pulsar **Sí**, **No** o **—** para actualizar al instante si el hermano presentó su parte, y exportar la tabla a Excel/CSV con el botón **"Exportar CSV"**.
+
+---
+
 ## ⚙️ Ajustes Generales (Botón en la esquina superior derecha)
 
 Si en algún momento cambia el coordinador, el día habitual de la reunión de entre semana o el nombre de la congregación:

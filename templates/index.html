@@ -1283,7 +1283,54 @@
       color: var(--accent-amber);
       border-color: #FCD34D;
     }
+
+    /* Historial y Gráficas (Analytics) */
+    .kpi-section-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.86rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--jw-purple);
+      background: var(--jw-purple-soft);
+      border-left: 3px solid var(--jw-purple);
+      padding: 7px 12px;
+      border-radius: 6px;
+      margin: 14px 0 12px;
+    }
+
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+      gap: 18px;
+      margin-bottom: 22px;
+    }
+
+    .chart-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border-glass);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .chart-card h3 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: var(--wa-text-primary);
+    }
+
+    .chart-canvas-wrap {
+      position: relative;
+      height: 260px;
+      width: 100%;
+    }
   </style>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
 </head>
 
 <body>
@@ -1383,12 +1430,27 @@
         </div>
       </button>
 
+      <div class="nav-section-label" style="margin-top: 8px;">Consultas</div>
+
+      <button class="nav-tab" id="navTabAnalytics" onclick="switchNav('analytics')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="18" y1="20" x2="18" y2="10" />
+          <line x1="12" y1="20" x2="12" y2="4" />
+          <line x1="6" y1="20" x2="6" y2="14" />
+        </svg>
+        <div>
+          <span>5. Historial y Gráficas</span>
+          <span class="nav-step-sub">Estadísticas y detalle</span>
+        </div>
+      </button>
+
       <div class="sidebar-help-box">
         <strong>¿Cómo funciona?</strong>
         1. Revisa que los hermanos tengan teléfono en <em>Agenda</em>.<br>
         2. Sube o registra el programa en <em>Asignaciones</em>.<br>
         3. Envía los mensajes en <em>Recordatorios</em>.<br>
-        4. Envía el resumen a los <em>Presidentes</em>.
+        4. Envía el resumen a los <em>Presidentes</em>.<br>
+        5. Consulta estadísticas en <em>Historial</em>.
       </div>
     </nav>
 
@@ -2118,6 +2180,7 @@
           <h3>Paso 4 · Enviar resumen a los Presidentes de Sala</h3>
           <p>Una vez confirmados o cubiertos los recordatorios de la semana, envía al presidente el listado final de su sala con teléfonos y reemplazos.</p>
         </div>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="switchNav('analytics')">Ver Historial y Gráficas &rarr;</button>
       </div>
 
       <!-- Card 1: Enviar Notificación a Presidente -->
@@ -2225,6 +2288,199 @@
               <tr>
                 <td colspan="4" style="text-align: center; padding: 30px; color: var(--wa-text-secondary);">
                   Cargando presidentes...
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- ==================== PASO 5: HISTORIAL Y GRÁFICAS ==================== -->
+    <div id="viewAnalytics" class="view-panel">
+
+      <div class="step-banner">
+        <div>
+          <h3>Historial de Asignaciones y Gráficas</h3>
+          <p>Visualiza el resumen por publicador, estado de presentación, salas, roles (responsable o ayudante) y coberturas en tiempo real.</p>
+        </div>
+        <div class="toolbar-group">
+          <button type="button" class="btn btn-secondary btn-sm" onclick="exportAnalyticsCsv()">Exportar CSV</button>
+          <button type="button" class="btn btn-primary btn-sm" onclick="loadAnalyticsData()">Actualizar Gráficas</button>
+        </div>
+      </div>
+
+      <!-- Filtros interactivos -->
+      <section class="glass-card" style="padding: 18px 22px;">
+        <div class="form-grid" style="grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));">
+          <div class="form-group" style="grid-column: span 2;">
+            <label for="anFilterNombre">Selecciona un asignado</label>
+            <select id="anFilterNombre" class="form-input" onchange="loadAnalyticsData()">
+              <option value="">Todos los publicadores</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="anFilterStart">Desde fecha</label>
+            <input type="date" id="anFilterStart" class="form-input" onchange="loadAnalyticsData()">
+          </div>
+          <div class="form-group">
+            <label for="anFilterEnd">Hasta fecha</label>
+            <input type="date" id="anFilterEnd" class="form-input" onchange="loadAnalyticsData()">
+          </div>
+          <div class="form-group">
+            <label for="anFilterSala">Sala</label>
+            <select id="anFilterSala" class="form-input" onchange="loadAnalyticsData()">
+              <option value="">Todas las salas</option>
+              <option value="Sala Principal">Sala Principal</option>
+              <option value="Segunda Sala">Segunda Sala</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="anFilterRol">Rol</label>
+            <select id="anFilterRol" class="form-input" onchange="loadAnalyticsData()">
+              <option value="">Todos los roles</option>
+              <option value="Responsable">Responsable (Titular)</option>
+              <option value="Ayudante">Ayudante</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="anFilterEstado">Estado</label>
+            <select id="anFilterEstado" class="form-input" onchange="loadAnalyticsData()">
+              <option value="">Todos</option>
+              <option value="Presentada">Presentada</option>
+              <option value="No Presentada">No Presentada</option>
+              <option value="Por Presentar">Por Presentar</option>
+            </select>
+          </div>
+          <div class="form-group" style="display: flex; align-items: flex-end;">
+            <button type="button" class="btn btn-secondary" style="height: 40px; width: 100%;" onclick="resetAnalyticsFilters()">
+              Limpiar filtros
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- KPIs Generales -->
+      <div class="stats-row">
+        <div class="stat-card purple">
+          <span class="label">Total de Asignaciones</span>
+          <span id="anKpiTotal" class="val">0</span>
+        </div>
+        <div class="stat-card blue">
+          <span class="label">Publicadores Participantes</span>
+          <span id="anKpiDistinct" class="val">0</span>
+        </div>
+        <div class="stat-card amber">
+          <span class="label">Con Reemplazo / Cobertura</span>
+          <span id="anKpiCovered" class="val">0</span>
+        </div>
+      </div>
+
+      <!-- Desglose por Estado -->
+      <div class="kpi-section-title">Desglose por Asignaciones Presentadas, No Presentadas y Por Presentar</div>
+      <div class="stats-row">
+        <div class="stat-card green">
+          <span class="label">Presentadas</span>
+          <span id="anKpiPresentadas" class="val">0</span>
+        </div>
+        <div class="stat-card" style="border-left: 3px solid var(--accent-red);">
+          <span class="label">No Presentadas</span>
+          <span id="anKpiNoPresentadas" class="val" style="color: var(--accent-red);">0</span>
+        </div>
+        <div class="stat-card blue">
+          <span class="label">Por Presentar</span>
+          <span id="anKpiPorPresentar" class="val">0</span>
+        </div>
+      </div>
+
+      <!-- Desglose por Sala y Rol -->
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; margin-bottom: 18px;">
+        <div>
+          <div class="kpi-section-title">Desglose por Sala</div>
+          <div class="stats-row" style="margin-bottom: 0;">
+            <div class="stat-card blue">
+              <span class="label">Sala Principal</span>
+              <span id="anKpiSalaPrincipal" class="val">0</span>
+            </div>
+            <div class="stat-card purple">
+              <span class="label">Segunda Sala</span>
+              <span id="anKpiSegundaSala" class="val">0</span>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="kpi-section-title">Desglose como Responsable y Ayudante</div>
+          <div class="stats-row" style="margin-bottom: 0;">
+            <div class="stat-card green">
+              <span class="label">Responsable (Titular)</span>
+              <span id="anKpiResponsable" class="val">0</span>
+            </div>
+            <div class="stat-card amber">
+              <span class="label">Ayudante</span>
+              <span id="anKpiAyudante" class="val">0</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Gráficas interactivas -->
+      <div class="charts-grid">
+        <div class="chart-card">
+          <h3>Estado de Asignaciones</h3>
+          <div class="chart-canvas-wrap"><canvas id="chartStatus"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <h3>Participaciones por Tipo de Asignación</h3>
+          <div class="chart-canvas-wrap"><canvas id="chartAssignmentType"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <h3>Distribución por Sala y Rol</h3>
+          <div class="chart-canvas-wrap"><canvas id="chartRoomRole"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <h3>Tendencia por Fecha de Reunión</h3>
+          <div class="chart-canvas-wrap"><canvas id="chartByDate"></canvas></div>
+        </div>
+      </div>
+
+      <div class="chart-card" style="margin-bottom: 22px;">
+        <h3>Participación por Publicador (Responsable, Ayudante y Coberturas)</h3>
+        <div class="chart-canvas-wrap" style="height: 320px;"><canvas id="chartTopPublishers"></canvas></div>
+      </div>
+
+      <!-- Detalle de Asignaciones -->
+      <section class="glass-card">
+        <div class="card-title-bar">
+          <h2>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect width="18" height="18" x="3" y="4" rx="2" ry="2" />
+              <line x1="3" x2="21" y1="10" y2="10" />
+            </svg>
+            Detalle de Asignaciones (<span id="anDetailCount">0</span>)
+          </h2>
+          <span style="font-size: 0.78rem; color: var(--wa-text-secondary);">Puedes marcar rápidamente si el hermano presentó o no su asignación</span>
+        </div>
+
+        <div class="table-container" style="max-height: 480px; overflow-y: auto; margin-bottom: 0;">
+          <table class="styled-table">
+            <thead>
+              <tr>
+                <th>Fecha</th>
+                <th>Asignación</th>
+                <th>Publicador</th>
+                <th>Rol</th>
+                <th>Sala</th>
+                <th>Estado</th>
+                <th>¿Quién cubre?</th>
+                <th>Comentarios</th>
+                <th style="text-align: right;">Marcar Presentó</th>
+              </tr>
+            </thead>
+            <tbody id="analyticsDetailBody">
+              <tr>
+                <td colspan="9" style="text-align: center; padding: 30px; color: var(--wa-text-secondary);">
+                  Cargando historial de asignaciones...
                 </td>
               </tr>
             </tbody>
@@ -2823,13 +3079,14 @@
       document.getElementById(id).classList.remove('show');
     }
 
-    // Navegación de pestañas principales (Flujo 1 -> 4)
+    // Navegación de pestañas principales (Flujo 1 -> 5)
     function switchNav(tab) {
       const tabs = {
         agenda: { nav: 'navTabAgenda', view: 'viewAgenda', pill: 'Paso 1 de 4', title: 'Agenda de Publicadores' },
         import: { nav: 'navTabImport', view: 'viewImport', pill: 'Paso 2 de 4', title: 'Cargar y Gestionar Asignaciones' },
         reminders: { nav: 'navTabReminders', view: 'viewReminders', pill: 'Paso 3 de 4', title: 'Enviar Recordatorios por WhatsApp' },
         presidents: { nav: 'navTabPresidents', view: 'viewPresidents', pill: 'Paso 4 de 4', title: 'Presidentes de Sala' },
+        analytics: { nav: 'navTabAnalytics', view: 'viewAnalytics', pill: 'Consultas', title: 'Historial de Asignaciones y Gráficas' },
       };
 
       Object.entries(tabs).forEach(([key, ids]) => {
@@ -2853,6 +3110,9 @@
       if (tab === 'presidents' && !presidentsLoadedOnce) {
         loadPresidentsData();
         populatePresidentWeeks();
+      }
+      if (tab === 'analytics') {
+        loadAnalyticsData();
       }
     }
 
@@ -5379,6 +5639,296 @@
         tel_valido: currentPresidentPreview.tel_valido,
         mensaje: currentPresidentPreview.mensaje,
       });
+    }
+
+    // ==========================================
+    // MÓDULO DE HISTORIAL Y GRÁFICAS (ANALYTICS)
+    // ==========================================
+    let analyticsDataCache = null;
+    let analyticsCharts = {};
+
+    function resetAnalyticsFilters() {
+      document.getElementById('anFilterNombre').value = '';
+      document.getElementById('anFilterStart').value = '';
+      document.getElementById('anFilterEnd').value = '';
+      document.getElementById('anFilterSala').value = '';
+      document.getElementById('anFilterRol').value = '';
+      document.getElementById('anFilterEstado').value = '';
+      loadAnalyticsData();
+    }
+
+    async function loadAnalyticsData() {
+      const tbody = document.getElementById('analyticsDetailBody');
+      tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; padding:26px; color:var(--wa-text-secondary);">Cargando historial y gráficas...</td></tr>`;
+      try {
+        const params = new URLSearchParams({
+          sheet_id: getPresidentsSheetId(),
+          nombre: document.getElementById('anFilterNombre').value,
+          fecha_inicio: document.getElementById('anFilterStart').value,
+          fecha_fin: document.getElementById('anFilterEnd').value,
+          sala: document.getElementById('anFilterSala').value,
+          rol: document.getElementById('anFilterRol').value,
+          estado: document.getElementById('anFilterEstado').value,
+        });
+        const res = await fetch(`/api/analytics?${params.toString()}`);
+        const json = await parseJsonResponse(res);
+        if (!json.success) throw new Error(json.error);
+
+        const d = json.data;
+        analyticsDataCache = d;
+        populateAnalyticsFilterNames(d.filter_options?.nombres || []);
+        renderAnalyticsKpis(d.kpis || {});
+        renderAnalyticsCharts(d.charts || {});
+        renderAnalyticsDetailTable(d.records || []);
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; padding:26px; color:var(--accent-red);">Error al cargar historial: ${escapeHtml(err.message)}</td></tr>`;
+      }
+    }
+
+    function populateAnalyticsFilterNames(names) {
+      const sel = document.getElementById('anFilterNombre');
+      const prev = sel.value;
+      sel.innerHTML = `<option value="">Todos los publicadores (${names.length})</option>` +
+        names.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('');
+      if (prev && names.includes(prev)) sel.value = prev;
+    }
+
+    function renderAnalyticsKpis(k) {
+      document.getElementById('anKpiTotal').textContent = k.total ?? 0;
+      document.getElementById('anKpiDistinct').textContent = k.publicadores_distintos ?? 0;
+      document.getElementById('anKpiCovered').textContent = k.con_cobertura ?? 0;
+      document.getElementById('anKpiPresentadas').textContent = k.presentadas ?? 0;
+      document.getElementById('anKpiNoPresentadas').textContent = k.no_presentadas ?? 0;
+      document.getElementById('anKpiPorPresentar').textContent = k.por_presentar ?? 0;
+      document.getElementById('anKpiSalaPrincipal').textContent = k.sala_principal ?? 0;
+      document.getElementById('anKpiSegundaSala').textContent = k.segunda_sala ?? 0;
+      document.getElementById('anKpiResponsable').textContent = k.responsable ?? 0;
+      document.getElementById('anKpiAyudante').textContent = k.ayudante ?? 0;
+    }
+
+    function renderAnalyticsCharts(c) {
+      if (typeof Chart === 'undefined') return;
+      Object.values(analyticsCharts).forEach(ch => { if (ch && typeof ch.destroy === 'function') ch.destroy(); });
+      analyticsCharts = {};
+
+      const baseFont = { family: "'Segoe UI', 'Inter', sans-serif", size: 12 };
+
+      // 1. Estado
+      analyticsCharts.status = new Chart(document.getElementById('chartStatus'), {
+        type: 'doughnut',
+        data: {
+          labels: c.by_status?.labels || [],
+          datasets: [{
+            data: c.by_status?.values || [],
+            backgroundColor: ['#1E7E48', '#C62828', '#2F5EA8'],
+            borderWidth: 2,
+            borderColor: '#FFFFFF',
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: 'bottom', labels: { font: baseFont } } }
+        }
+      });
+
+      // 2. Tipo de Asignación
+      analyticsCharts.type = new Chart(document.getElementById('chartAssignmentType'), {
+        type: 'bar',
+        data: {
+          labels: c.by_assignment_type?.labels || [],
+          datasets: [{
+            label: 'Asignaciones',
+            data: c.by_assignment_type?.values || [],
+            backgroundColor: '#4A266A',
+            borderRadius: 6,
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: { x: { beginAtZero: true, ticks: { precision: 0 } } }
+        }
+      });
+
+      // 3. Sala y Rol
+      analyticsCharts.roomRole = new Chart(document.getElementById('chartRoomRole'), {
+        type: 'bar',
+        data: {
+          labels: [...(c.by_room?.labels || []), ...(c.by_role?.labels || [])],
+          datasets: [{
+            label: 'Cantidad',
+            data: [...(c.by_room?.values || []), ...(c.by_role?.values || [])],
+            backgroundColor: ['#2F5EA8', '#5E3586', '#1E7E48', '#D97706'],
+            borderRadius: 6,
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+        }
+      });
+
+      // 4. Tendencia por Fecha
+      analyticsCharts.byDate = new Chart(document.getElementById('chartByDate'), {
+        type: 'bar',
+        data: {
+          labels: c.by_date?.labels || [],
+          datasets: [
+            {
+              label: 'Responsable',
+              data: c.by_date?.responsable || [],
+              backgroundColor: '#4A266A',
+              borderRadius: 4,
+            },
+            {
+              label: 'Ayudante',
+              data: c.by_date?.ayudante || [],
+              backgroundColor: '#9F7AEA',
+              borderRadius: 4,
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: 'bottom', labels: { font: baseFont } } },
+          scales: {
+            x: { stacked: true },
+            y: { stacked: true, beginAtZero: true, ticks: { precision: 0 } }
+          }
+        }
+      });
+
+      // 5. Ranking Top Publicadores
+      analyticsCharts.topPubs = new Chart(document.getElementById('chartTopPublishers'), {
+        type: 'bar',
+        data: {
+          labels: c.top_publishers?.labels || [],
+          datasets: [
+            {
+              label: 'Responsable',
+              data: c.top_publishers?.como_responsable || [],
+              backgroundColor: '#4A266A',
+            },
+            {
+              label: 'Ayudante',
+              data: c.top_publishers?.como_ayudante || [],
+              backgroundColor: '#2F5EA8',
+            },
+            {
+              label: 'Cubriendo',
+              data: c.top_publishers?.cubriendo || [],
+              backgroundColor: '#1E7E48',
+            }
+          ]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: 'bottom', labels: { font: baseFont } } },
+          scales: {
+            x: { stacked: true, beginAtZero: true, ticks: { precision: 0 } },
+            y: { stacked: true }
+          }
+        }
+      });
+    }
+
+    function renderAnalyticsDetailTable(records) {
+      document.getElementById('anDetailCount').textContent = records.length;
+      const tbody = document.getElementById('analyticsDetailBody');
+      if (!records.length) {
+        tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; padding:30px; color:var(--wa-text-secondary);">No hay asignaciones que coincidan con los filtros seleccionados.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = records.map(r => {
+        const isPrincipal = (r.sala || '').toLowerCase().includes('principal');
+        const statusCls = r.estado === 'Presentada' ? 'active-status' : (r.estado === 'No Presentada' ? 'inactive' : 'principal');
+        const safeNombre = escapeHtml(r.nombre_original || r.nombre).replace(/'/g, "\\'");
+        const safeAsig = escapeHtml(r.asignacion).replace(/'/g, "\\'");
+        const safeSala = escapeHtml(r.sala).replace(/'/g, "\\'");
+        const safeFecha = escapeHtml(r.fecha).replace(/'/g, "\\'");
+        const safeTit = escapeHtml(r.es_titular).replace(/'/g, "\\'");
+        const safeCubre = escapeHtml(r.quien_cubre).replace(/'/g, "\\'");
+
+        return `
+          <tr>
+            <td>${escapeHtml(r.fecha_friendly || r.fecha)}</td>
+            <td style="font-weight:600; color:var(--wa-text-primary);">${escapeHtml(r.titulo || r.asignacion)}</td>
+            <td style="font-weight:600; color:var(--jw-purple);">${escapeHtml(r.nombre)}</td>
+            <td><span class="pill-badge ${r.rol === 'Responsable' ? 'si' : 'no'}">${escapeHtml(r.rol)}</span></td>
+            <td><span class="pill-badge ${isPrincipal ? 'principal' : 'segunda'}">${escapeHtml(r.sala)}</span></td>
+            <td><span class="pill-badge ${statusCls}">${escapeHtml(r.estado)}</span></td>
+            <td>${r.quien_cubre ? `<strong style="color:var(--wa-green);">${escapeHtml(r.quien_cubre)}</strong>` : '<span style="color:var(--wa-text-muted);">—</span>'}</td>
+            <td>${r.comentarios ? escapeHtml(r.comentarios) : '<span style="color:var(--wa-text-muted);">—</span>'}</td>
+            <td style="text-align:right;">
+              <div class="action-btns-inline">
+                <button type="button" class="btn btn-whatsapp btn-sm" onclick="markAssignmentAttendance(${Number(r.row_num)}, '${safeFecha}', '${safeAsig}', '${safeNombre}', '${safeTit}', '${safeSala}', 'Sí', '${safeCubre}')" title="Marcar como Presentada">Sí</button>
+                <button type="button" class="btn btn-danger btn-sm" onclick="markAssignmentAttendance(${Number(r.row_num)}, '${safeFecha}', '${safeAsig}', '${safeNombre}', '${safeTit}', '${safeSala}', 'No', '${safeCubre}')" title="Marcar como No Presentada">No</button>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="markAssignmentAttendance(${Number(r.row_num)}, '${safeFecha}', '${safeAsig}', '${safeNombre}', '${safeTit}', '${safeSala}', '', '${safeCubre}')" title="Dejar Por Presentar">—</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    async function markAssignmentAttendance(rowNum, fecha, asignacion, nombre, esTitular, sala, presento, quienCubre) {
+      try {
+        const res = await fetch('/api/assignments/attendance', {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            sheet_id: getPresidentsSheetId(),
+            row_num: rowNum,
+            fecha,
+            asignacion,
+            nombre,
+            es_titular: esTitular,
+            sala,
+            presento,
+            quien_cubre_actual: quienCubre,
+          })
+        });
+        const json = await parseJsonResponse(res);
+        if (!json.success) {
+          if (json.code === 'NO_WRITE_CREDENTIALS') openSheetsConfigModal();
+          throw new Error(json.error);
+        }
+        showToast(`✅ Estado actualizado (${presento || 'Por presentar'}).`);
+        await loadAnalyticsData();
+      } catch (err) {
+        alert('Error al actualizar estado: ' + err.message);
+      }
+    }
+
+    function exportAnalyticsCsv() {
+      const recs = analyticsDataCache?.records || [];
+      if (!recs.length) {
+        alert('No hay registros para exportar.');
+        return;
+      }
+      const headers = ['Fecha', 'Asignación', 'Publicador', 'Rol', 'Sala', 'Estado', '¿Quién cubre?', 'Comentarios'];
+      const escCsv = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const lines = [headers.join(',')];
+      recs.forEach(r => {
+        lines.push([
+          r.fecha, r.titulo || r.asignacion, r.nombre, r.rol,
+          r.sala, r.estado, r.quien_cubre, r.comentarios
+        ].map(escCsv).join(','));
+      });
+      const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `historial_asignaciones_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
     }
   </script>
 </body>

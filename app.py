@@ -11,6 +11,7 @@ from agenda_service import (
     AgendaValidationError,
     MissingWriteCredentialsError,
 )
+from analytics_service import AnalyticsService
 from assignments_service import AssignmentsService
 from board_extractor_service import BoardExtractorService
 from config_service import AppConfig
@@ -26,6 +27,7 @@ config.apply_locale()
 matcher_service = NameMatcherService(aliases=config.custom_aliases)
 agenda_svc = AgendaService(config=config)
 assignments_svc = AssignmentsService(config=config)
+analytics_svc = AnalyticsService(config=config, matcher=matcher_service)
 wol_svc = WolManifestService()
 board_svc = BoardExtractorService(config=config, matcher=matcher_service)
 whatsapp_svc = WhatsAppService(config=config, matcher=matcher_service)
@@ -434,6 +436,43 @@ def api_assignments_whatsapp_preview():
             sup_tel=data.get('sup_tel'),
         )
         return jsonify({'success': True, 'item': item})
+    except Exception as exc:
+        return _json_error(exc)
+
+
+@app.route('/api/assignments/attendance', methods=['PATCH'])
+def api_assignments_attendance():
+    try:
+        data = request.get_json() or {}
+        result = assignments_svc.set_attendance(
+            sheet_id=data.get('sheet_id'),
+            row_num=data.get('row_num'),
+            fecha=data.get('fecha', ''),
+            asignacion=data.get('asignacion', ''),
+            nombre=data.get('nombre', ''),
+            es_titular=data.get('es_titular', ''),
+            sala=data.get('sala', ''),
+            presento=data.get('presento', ''),
+            quien_cubre_actual=data.get('quien_cubre_actual', ''),
+        )
+        return jsonify({'success': True, **result})
+    except Exception as exc:
+        return _json_error(exc)
+
+
+@app.route('/api/analytics', methods=['GET'])
+def api_analytics_dashboard():
+    try:
+        data = analytics_svc.build_dashboard_data(
+            sheet_id=request.args.get('sheet_id'),
+            nombre=(request.args.get('nombre') or '').strip(),
+            fecha_inicio=(request.args.get('fecha_inicio') or '').strip(),
+            fecha_fin=(request.args.get('fecha_fin') or '').strip(),
+            sala=(request.args.get('sala') or '').strip(),
+            rol=(request.args.get('rol') or '').strip(),
+            estado=(request.args.get('estado') or '').strip(),
+        )
+        return jsonify({'success': True, 'data': data})
     except Exception as exc:
         return _json_error(exc)
 

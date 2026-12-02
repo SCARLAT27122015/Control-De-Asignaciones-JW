@@ -97,6 +97,7 @@ sequenceDiagram
 | `wol_service.py` | `WolManifestService` | Scraper y caché local (`wol_manifest.json`) de `wol.jw.org`, búsqueda de semana por rango de fechas y enriquecimiento de enlaces. |
 | `whatsapp_service.py` | `WhatsAppService` | Cruce Titular/Ayudante y sustituciones, armado de mensajes con enlaces WOL y automatización de envío en WhatsApp Web. |
 | `presidents_service.py` | `PresidentsService` | CRUD en `'Presidentes'` y armado del resumen por sala y fecha respetando asignaciones individuales y coberturas. |
+| `analytics_service.py` | `AnalyticsService` | Cálculo de KPIs, series temporales/ranking para Chart.js, filtros por publicador/sala/rol/estado y tabla de detalle (`Historial y Gráficas`). |
 
 ---
 

@@ -859,6 +859,47 @@ def set_assignment_cover(
     }
 
 
+def set_assignment_attendance(
+    sheet_id: str,
+    row_num: int | None = None,
+    fecha: str = '',
+    asignacion: str = '',
+    nombre: str = '',
+    es_titular: str = '',
+    sala: str = '',
+    presento: str = '',
+    quien_cubre_actual: str = '',
+    sheet_name: str = 'Asignaciones',
+) -> dict:
+    """Marca 'Presentó' ('Sí', 'No' o '') de una fila en 'Asignaciones' sin alterar otros campos."""
+    raw = strip_accents_lower(presento)
+    if raw == 'si':
+        presento_val = 'Sí'
+    elif raw == 'no':
+        presento_val = 'No'
+    elif raw == '':
+        presento_val = ''
+    else:
+        raise AgendaValidationError("El valor de 'Presentó' debe ser 'Sí', 'No' o vacío.")
+
+    match_hint = {
+        'fecha': fecha,
+        'asignacion': asignacion,
+        'nombre': ' '.join(str(nombre or '').strip().split()),
+        'es_titular': es_titular,
+        'sala': sala,
+    }
+    resolved_row = _write_assignment_cover_in_sheet(
+        sheet_id=sheet_id,
+        target_row_num=row_num,
+        match_hint=match_hint,
+        presento=presento_val,
+        quien_cubre=' '.join(str(quien_cubre_actual or '').strip().split()),
+        sheet_name=sheet_name,
+    )
+    return {'row_num': resolved_row, 'presento': presento_val}
+
+
 class AssignmentsService:
     """Servicio OOP para gestionar las asignaciones semanales ('Asignaciones')."""
 
@@ -987,6 +1028,31 @@ class AssignmentsService:
             sheet_id=self._sheet_id(sheet_id),
             row_num=row_num,
             match_hint=match_hint,
+            sheet_name=self.sheet_name,
+        )
+
+    def set_attendance(
+        self,
+        sheet_id: str | None,
+        row_num: int | None = None,
+        fecha: str = '',
+        asignacion: str = '',
+        nombre: str = '',
+        es_titular: str = '',
+        sala: str = '',
+        presento: str = '',
+        quien_cubre_actual: str = '',
+    ) -> dict:
+        return set_assignment_attendance(
+            sheet_id=self._sheet_id(sheet_id),
+            row_num=row_num,
+            fecha=fecha,
+            asignacion=asignacion,
+            nombre=nombre,
+            es_titular=es_titular,
+            sala=sala,
+            presento=presento,
+            quien_cubre_actual=quien_cubre_actual,
             sheet_name=self.sheet_name,
         )
 

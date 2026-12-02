@@ -15,6 +15,7 @@ if SCRIPTS_DIR not in sys.path:
 
 import agenda_service
 from agenda_service import AgendaService, AgendaValidationError
+from analytics_service import AnalyticsService
 import assignments_service
 from assignments_service import AssignmentsService
 from board_extractor_service import BoardExtractorService
@@ -256,6 +257,55 @@ class TestServicesOOP(unittest.TestCase):
                 view = self.asig_svc.list_view(scope='all', page=1, page_size=50)
                 self.assertEqual(view['filtered_count'], 1)
                 self.assertEqual(view['records'][0]['Nombre'], 'Matías de Jesús')
+
+    def test_analytics_service_kpis_filters_and_charts(self):
+        asig_records = [
+            {
+                'row_num': 2, 'Fecha': '10/21/2026', 'fecha_iso': '2026-10-21',
+                'Asignación': '3 Lectura de la Biblia', 'Titulo en el Programa': '3 Lectura de la Biblia',
+                'Nombre': 'Matias de Jesus', 'Presentó': 'Sí', 'Es titular': 'Sí',
+                'Sala': 'Sala Principal', 'Comentarios': '', '¿Quién cubre?': '', 'Enlace': '',
+            },
+            {
+                'row_num': 3, 'Fecha': '10/21/2026', 'fecha_iso': '2026-10-21',
+                'Asignación': '4 Empiece conversaciones', 'Titulo en el Programa': '4 Empiece conversaciones',
+                'Nombre': 'Ana Lopez', 'Presentó': 'No', 'Es titular': 'Sí',
+                'Sala': 'Segunda Sala', 'Comentarios': '', '¿Quién cubre?': 'Marta Silva', 'Enlace': '',
+            },
+            {
+                'row_num': 4, 'Fecha': '12/09/2026', 'fecha_iso': '2026-12-09',
+                'Asignación': '4 Empiece conversaciones', 'Titulo en el Programa': '4 Empiece conversaciones',
+                'Nombre': 'Rosa Morales', 'Presentó': '', 'Es titular': 'No',
+                'Sala': 'Segunda Sala', 'Comentarios': '', '¿Quién cubre?': '', 'Enlace': '',
+            },
+        ]
+        agenda_records = [
+            {'id_todos': 1, 'nombre': 'Matías de Jesús', 'telefono': '2221000001', 'estatus': '1', 'género': 'Hno.'},
+            {'id_todos': 2, 'nombre': 'Ana López', 'telefono': '2221000002', 'estatus': '1', 'género': 'Hna.'},
+            {'id_todos': 3, 'nombre': 'Marta Silva', 'telefono': '2221000003', 'estatus': '1', 'género': 'Hna.'},
+            {'id_todos': 4, 'nombre': 'Rosa Morales', 'telefono': '2221000004', 'estatus': '1', 'género': 'Hna.'},
+        ]
+        svc = AnalyticsService(config=self.config, matcher=self.matcher)
+        with (
+            patch.object(assignments_service, 'read_assignments_records', return_value=asig_records),
+            patch.object(agenda_service, 'read_agenda_records', return_value=agenda_records),
+        ):
+            all_data = svc.build_dashboard_data()
+            self.assertEqual(all_data['kpis']['total'], 3)
+            self.assertEqual(all_data['kpis']['presentadas'], 1)
+            self.assertEqual(all_data['kpis']['no_presentadas'], 1)
+            self.assertEqual(all_data['kpis']['por_presentar'], 1)
+            self.assertEqual(all_data['kpis']['sala_principal'], 1)
+            self.assertEqual(all_data['kpis']['segunda_sala'], 2)
+            self.assertEqual(all_data['kpis']['responsable'], 2)
+            self.assertEqual(all_data['kpis']['ayudante'], 1)
+            self.assertEqual(all_data['kpis']['con_cobertura'], 1)
+            self.assertEqual(all_data['charts']['top_substitutes']['labels'], ['Marta Silva'])
+
+            # Filtrado por publicador incluyendo quien cubre
+            by_marta = svc.build_dashboard_data(nombre='Marta Silva')
+            self.assertEqual(by_marta['kpis']['total'], 1)
+            self.assertEqual(by_marta['records'][0]['quien_cubre'], 'Marta Silva')
 
 
 if __name__ == '__main__':
