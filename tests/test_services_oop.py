@@ -275,6 +275,43 @@ class TestServicesOOPSQLite(unittest.TestCase):
         backup_bytes = self.db.export_backup_bytes()
         self.assertTrue(backup_bytes.startswith(b'SQLite format 3'))
 
+    def test_phone_digits_cleaned_on_upload_form_and_presidents(self):
+        # Formulario de publicadores (create & update)
+        created = self.agenda_svc.create_publisher(
+            nombre='Pedro Ramírez',
+            telefono='(222) 123-45/67',
+            genero='Hno.',
+        )
+        self.assertEqual(created['publisher']['telefono'], '2221234567')
+
+        updated = self.agenda_svc.update_publisher(
+            created['publisher']['id_todos'],
+            nombre='Pedro Ramírez',
+            telefono='222/987\\65.43',
+            genero='Hno.',
+            estatus='1',
+            force=True,
+        )
+        self.assertEqual(updated['publisher']['telefono'], '2229876543')
+
+        # Subida de archivo CSV (parse + commit_upload)
+        csv_bytes = (
+            "nombre,telefono,genero\n"
+            "Elena Soto,222-333/44-55,Hna.\n"
+            "Luis Vega,2226667788.0,Hno.\n"
+        ).encode('utf-8')
+        analysis = self.agenda_svc.analyze_upload(csv_bytes, 'agenda.csv', mode='append')
+        self.assertEqual(analysis['rows'][0]['telefono'], '2223334455')
+        self.assertEqual(analysis['rows'][1]['telefono'], '2226667788')
+        committed = self.agenda_svc.commit_upload('append', analysis['rows'])
+        saved_phones = {r['nombre']: r['telefono'] for r in committed['records']}
+        self.assertEqual(saved_phones['Elena Soto'], '2223334455')
+        self.assertEqual(saved_phones['Luis Vega'], '2226667788')
+
+        # Formulario de presidentes
+        pres = self.pres_svc.create(nombre='Mario Pérez', telefono='(222) 555/00-11')
+        self.assertEqual(pres['president']['Telefono'], '2225550011')
+
 
 if __name__ == '__main__':
     unittest.main(verbosity=2)

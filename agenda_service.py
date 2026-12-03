@@ -73,7 +73,7 @@ def clean_text(text: str) -> str:
 
 
 def normalize_phone(value) -> str:
-    """Limpia un número telefónico quitando sufijos '.0' de Excel, espacios y guiones."""
+    """Limpia un número telefónico quitando sufijos '.0' de Excel y conservando únicamente dígitos."""
     if value is None or (isinstance(value, float) and pd.isna(value)):
         return ''
     raw = str(value).strip()
@@ -81,7 +81,7 @@ def normalize_phone(value) -> str:
         return ''
     if raw.endswith('.0') and raw[:-2].isdigit():
         raw = raw[:-2]
-    return re.sub(r'[\s\-\(\)]+', '', raw)
+    return re.sub(r'\D', '', raw)
 
 
 def normalize_gender(value) -> str:
@@ -147,7 +147,7 @@ def _token_coverage(src_tokens: list[str], dst_tokens: list[str]) -> tuple[float
 
 
 def _phone_digits(value) -> str:
-    return re.sub(r'\D', '', normalize_phone(value))
+    return normalize_phone(value)
 
 
 def _phones_match(phone_a: str, phone_b: str) -> bool:
