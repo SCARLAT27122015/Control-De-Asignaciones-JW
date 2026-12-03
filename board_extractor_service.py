@@ -10,7 +10,7 @@ from typing import Optional
 import pandas as pd
 import requests
 
-import agenda_service
+from agenda_service import AgendaService
 from config_service import AppConfig, default_config
 from matching_service import NameMatcherService
 import wol_service
@@ -31,10 +31,12 @@ class BoardExtractorService:
 
     def __init__(
         self,
+        agenda_service: Optional[AgendaService] = None,
         config: Optional[AppConfig] = None,
         matcher: Optional[NameMatcherService] = None,
     ):
         self.config = config or default_config
+        self.agenda_service = agenda_service or AgendaService(config=self.config)
         self.matcher = matcher or NameMatcherService(aliases=self.config.custom_aliases)
 
     @staticmethod
@@ -160,18 +162,14 @@ class BoardExtractorService:
         self,
         file_bytes: bytes,
         mime_type: str,
-        sheet_id: Optional[str] = None,
     ) -> dict:
-        """Extrae asignaciones desde un PDF o imagen y las cruza con el directorio."""
-        resolved_sheet_id = self.config.resolve_sheet_id(sheet_id)
+        """Extrae asignaciones desde un PDF o imagen y las cruza con el directorio SQLite."""
         extracted_json = self._call_vision_api(file_bytes, mime_type)
 
         fecha_cruda = extracted_json.get('fecha', '')
         fecha_formateada = self.parse_date_to_mmddyyyy(fecha_cruda)
 
-        df_tel = agenda_service.read_agenda_dataframe(
-            resolved_sheet_id, self.config.sheet_name_agenda
-        ).rename(str.lower, axis='columns')
+        df_tel = self.agenda_service.read_dataframe().rename(str.lower, axis='columns')
         official_names = [n for n in df_tel['nombre'].dropna().tolist() if n]
 
         rows = []
@@ -252,30 +250,14 @@ class BoardExtractorService:
                         'Enlace': '',
                     })
 
+        # Double-check y enriquecimiento de enlaces contra guía local de wol.jw.org
         wol_check = wol_service.verify_and_enrich_rows(fecha_formateada, rows, auto_fetch=False)
         rows = wol_check['rows']
-
-        tsv_lines = [
-            "\t".join([
-                r['Fecha'],
-                r['Asignación'],
-                r['Nombre'],
-                r['Presentó'],
-                r['Es titular'],
-                r['Sala'],
-                r['Comentarios'],
-                r['Titulo en el Programa'],
-                r['¿Quién cubre?'],
-                r['Enlace'],
-            ])
-            for r in rows
-        ]
 
         return {
             'fecha_cruda': fecha_cruda,
             'fecha_formateada': fecha_formateada,
             'rows': rows,
-            'tsv': "\n".join(tsv_lines),
             'audit_logs': audit_logs,
             'official_names': sorted(list(set(official_names))),
             'total': len(rows),

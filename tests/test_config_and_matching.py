@@ -21,7 +21,7 @@ class TestAppConfig(unittest.TestCase):
             with open(env_path, 'w', encoding='utf-8') as fh:
                 fh.write(
                     "CONGREGATION_NAME=Test Norte\n"
-                    "GOOGLE_SHEET_ID=sheet_123\n"
+                    "SQLITE_DB_PATH=test_cong.db\n"
                     "COORDINATOR_NAME=Carlos Ruiz\n"
                     "COORDINATOR_PHONE=5551112233\n"
                     "MEETING_WEEKDAY=THURSDAY\n"
@@ -30,18 +30,18 @@ class TestAppConfig(unittest.TestCase):
                     "WHATSAPP_COUNTRY_CODE=52\n"
                 )
             saved_env = {k: os.environ.pop(k, None) for k in (
-                'CONGREGATION_NAME', 'GOOGLE_SHEET_ID', 'COORDINATOR_NAME',
+                'CONGREGATION_NAME', 'SQLITE_DB_PATH', 'COORDINATOR_NAME',
                 'COORDINATOR_PHONE', 'MEETING_WEEKDAY', 'MEETING_WINDOW_DAYS',
                 'APP_LANGUAGE', 'WHATSAPP_COUNTRY_CODE',
             )}
             try:
                 cfg = AppConfig.from_env(base_dir=tmp, env_file=env_path)
                 self.assertEqual(cfg.congregation_name, 'Test Norte')
-                self.assertEqual(cfg.sheet_id, 'sheet_123')
+                self.assertEqual(cfg.db_path, 'test_cong.db')
+                self.assertEqual(cfg.resolved_db_path, os.path.join(tmp, 'test_cong.db'))
                 self.assertEqual(cfg.coordinator['nombre'], 'Carlos Ruiz')
                 self.assertEqual(cfg.coordinator['telefono'], '5551112233')
                 self.assertEqual(cfg.meeting_weekday_int, 3)  # THURSDAY
-                # 2026-12-01 es martes -> próximo jueves 2026-12-03, +7 días = 2026-12-10
                 start, end = cfg.get_default_dates(ref_date=date(2026, 12, 1))
                 self.assertEqual(start, '2026-12-03')
                 self.assertEqual(end, '2026-12-10')

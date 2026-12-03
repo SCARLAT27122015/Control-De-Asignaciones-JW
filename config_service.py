@@ -2,7 +2,7 @@
 
 from calendar import FRIDAY, MONDAY, SATURDAY, SUNDAY, THURSDAY, TUESDAY, WEDNESDAY
 from dataclasses import dataclass, field
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 import json
 import locale
 import os
@@ -78,14 +78,11 @@ def _load_json_config(base_dir: str) -> dict:
 
 @dataclass
 class AppConfig:
-    """Modelo OOP de configuración general del sistema."""
+    """Modelo OOP de configuración general del sistema (100% SQLite local)."""
 
     base_dir: str = BASE_DIR
     congregation_name: str = 'Balcones del Sur'
-    sheet_id: str = '1LN7rjZMv2a0Tm6K-71m18TpHAWctkOe3pkN7oGW7L2E'
-    sheet_name_assignments: str = 'Asignaciones'
-    sheet_name_agenda: str = 'todos'
-    sheet_name_presidents: str = 'Presidentes'
+    db_path: str = 'vida_ministerio.db'
     coordinator_name: str = 'Diego Francisco'
     coordinator_phone: str = '2227167508'
     meeting_weekday: str = 'WEDNESDAY'
@@ -95,8 +92,6 @@ class AppConfig:
     whatsapp_country_code: str = '52'
     gemini_api_key: str = ''
     gemini_models: tuple[str, ...] = ('gemini-3.5-flash-lite', 'gemini-flash-latest', 'gemini-2.5-flash')
-    google_credentials_file: str = 'credentials.json'
-    google_apps_script_url: str = ''
     custom_aliases: dict[str, str] = field(default_factory=lambda: dict(DEFAULT_CUSTOM_ALIASES))
 
     @classmethod
@@ -147,10 +142,7 @@ class AppConfig:
         return cls(
             base_dir=base_dir,
             congregation_name=get_val('CONGREGATION_NAME', 'Balcones del Sur'),
-            sheet_id=get_val('GOOGLE_SHEET_ID', '1LN7rjZMv2a0Tm6K-71m18TpHAWctkOe3pkN7oGW7L2E'),
-            sheet_name_assignments=get_val('SHEET_NAME_ASIGNACIONES', 'Asignaciones'),
-            sheet_name_agenda=get_val('SHEET_NAME_AGENDA', 'todos'),
-            sheet_name_presidents=get_val('SHEET_NAME_PRESIDENTES', 'Presidentes'),
+            db_path=get_val('SQLITE_DB_PATH', 'vida_ministerio.db'),
             coordinator_name=get_val('COORDINATOR_NAME', 'Diego Francisco'),
             coordinator_phone=get_val('COORDINATOR_PHONE', '2227167508'),
             meeting_weekday=get_val('MEETING_WEEKDAY', 'WEDNESDAY'),
@@ -160,10 +152,14 @@ class AppConfig:
             whatsapp_country_code=''.join(ch for ch in get_val('WHATSAPP_COUNTRY_CODE', '52') if ch.isdigit()) or '52',
             gemini_api_key=get_val('GEMINI_API_KEY', ''),
             gemini_models=models,
-            google_credentials_file=get_val('GOOGLE_CREDENTIALS_FILE', 'credentials.json'),
-            google_apps_script_url=get_val('GOOGLE_APPS_SCRIPT_URL', ''),
             custom_aliases=aliases,
         )
+
+    @property
+    def resolved_db_path(self) -> str:
+        if os.path.isabs(self.db_path):
+            return self.db_path
+        return os.path.join(self.base_dir, self.db_path)
 
     @property
     def coordinator(self) -> dict[str, str]:
@@ -194,9 +190,8 @@ class AppConfig:
         return next_meeting.strftime('%Y-%m-%d'), end_date.strftime('%Y-%m-%d')
 
     def format_friendly_date(self, fecha_iso: str) -> str:
-        """Formatea YYYY-MM-DD según APP_LANGUAGE (por defecto español legible)."""
+        """Formatea YYYY-MM-DD según APP_LANGUAGE."""
         try:
-            from datetime import datetime
             dt = datetime.strptime(str(fecha_iso).strip()[:10], '%Y-%m-%d')
             lang = self.app_language if self.app_language in MESES_BY_LANG else 'es'
             meses = MESES_BY_LANG[lang]
@@ -205,10 +200,6 @@ class AppConfig:
             return f"{dt.day} de {meses[dt.month - 1]} {dt.year}"
         except Exception:
             return str(fecha_iso)
-
-    def resolve_sheet_id(self, candidate: Optional[str] = None) -> str:
-        val = str(candidate or '').strip()
-        return val or self.sheet_id
 
     def get_gemini_api_key(self) -> str:
         if self.gemini_api_key:
@@ -224,8 +215,7 @@ class AppConfig:
                 fh.write("# Configuración local de la aplicación\n")
 
         allowed = {
-            'CONGREGATION_NAME', 'GOOGLE_SHEET_ID',
-            'SHEET_NAME_ASIGNACIONES', 'SHEET_NAME_AGENDA', 'SHEET_NAME_PRESIDENTES',
+            'CONGREGATION_NAME', 'SQLITE_DB_PATH',
             'COORDINATOR_NAME', 'COORDINATOR_PHONE',
             'MEETING_WEEKDAY', 'MEETING_WINDOW_DAYS',
             'APP_LANGUAGE', 'APP_LOCALE', 'WHATSAPP_COUNTRY_CODE',
@@ -267,10 +257,7 @@ class AppConfig:
         """Devuelve configuración segura (sin exponer llaves secretas) para ajustes de UI."""
         return {
             'congregation_name': self.congregation_name,
-            'sheet_id': self.sheet_id,
-            'sheet_name_assignments': self.sheet_name_assignments,
-            'sheet_name_agenda': self.sheet_name_agenda,
-            'sheet_name_presidents': self.sheet_name_presidents,
+            'db_path': self.db_path,
             'coordinator_name': self.coordinator_name,
             'coordinator_phone': self.coordinator_phone,
             'meeting_weekday': self.meeting_weekday,

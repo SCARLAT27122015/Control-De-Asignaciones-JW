@@ -1335,11 +1335,8 @@
 
 <body>
 
-  <!-- Datalist y parámetros globales ocultos -->
+  <!-- Datalist de autocompletado -->
   <datalist id="officialNamesList"></datalist>
-  <input type="hidden" id="importSheetId" value="{{ default_sheet_id }}">
-  <input type="hidden" id="sheetId" value="{{ default_sheet_id }}">
-  <input type="hidden" id="agendaSheetId" value="{{ default_sheet_id }}">
 
   <!-- Barra superior morada estilo JW Library -->
   <header class="jw-topbar">
@@ -1622,14 +1619,6 @@
                 <line x1="12" y1="3" x2="12" y2="15" />
               </svg>
               Guardar en el Programa
-            </button>
-
-            <button id="btnCopyTSV" class="btn btn-secondary">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
-                <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
-              </svg>
-              Copiar tabla
             </button>
 
             <button id="btnDownloadCSV" class="btn btn-secondary">
@@ -2042,9 +2031,7 @@
             Importar Lista de Publicadores (Excel o CSV)
           </h2>
           <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-            <button type="button" id="btnWriteStatus" class="write-badge readonly" onclick="openSheetsConfigModal()">
-              <span id="writeStatusText">Verificando conexión...</span>
-            </button>
+            <span class="write-badge connected" style="cursor: default;">Base local lista</span>
             <a href="/api/agenda/template?format=xlsx" class="btn btn-secondary btn-sm">Descargar Plantilla Excel</a>
             <a href="/api/agenda/template?format=csv" class="btn btn-secondary btn-sm">Plantilla CSV</a>
           </div>
@@ -2747,7 +2734,7 @@
               </select>
             </div>
             <p style="font-size: 0.78rem; color: var(--wa-text-secondary);">
-              Al guardar, se actualizarán las columnas <code>Presentó</code> y <code>¿Quién cubre?</code> en Google Sheets, y los recordatorios de WhatsApp se enviarán al reemplazo y se actualizará el contacto de su pareja.
+              Al guardar, se actualizarán los campos <code>Presentó</code> y <code>¿Quién cubre?</code>, y los recordatorios de WhatsApp se enviarán al reemplazo y se actualizará el contacto de su pareja.
             </p>
           </div>
         </div>
@@ -2904,50 +2891,6 @@
     </div>
   </div>
 
-  <!-- Modal: Configurar Escritura en Google Sheets -->
-  <div id="sheetsConfigModal" class="modal-backdrop">
-    <div class="modal-container" style="max-width: 680px;">
-      <div class="modal-header">
-        <h3>Conexión de Escritura con Google Sheets</h3>
-        <button type="button" class="modal-close" onclick="closeModal('sheetsConfigModal')">&times;</button>
-      </div>
-      <div class="modal-body">
-        <p id="sheetsConfigCurrentStatus" style="font-size: 0.88rem; margin-bottom: 12px;"></p>
-        <div class="callout-box" style="margin-bottom: 14px;">
-          <div>
-            <h4>Opción A (Más rápida): Conectar mediante Google Apps Script</h4>
-            <p>
-              1. En tu Google Sheets abre <strong>Extensiones → Apps Script</strong>.<br>
-              2. Pega el siguiente código, guárdalo y haz clic en <strong>Implementar → Nueva implementación →
-                Aplicación web</strong> (Ejecutar como: <em>Yo</em>, Quién tiene acceso: <em>Cualquier
-                usuario</em>).<br>
-              3. Copia la URL generada y pégala abajo:
-            </p>
-          </div>
-        </div>
-        <pre id="appsScriptCodeBlock" class="code-snippet"></pre>
-        <div style="display: flex; gap: 8px; margin-bottom: 16px;">
-          <button type="button" class="btn btn-secondary btn-sm" onclick="copyAppsScriptCode()">Copiar código Apps
-            Script</button>
-        </div>
-        <div class="form-group">
-          <label for="appsScriptUrlInput">URL de Google Apps Script Web App</label>
-          <input type="url" id="appsScriptUrlInput" class="form-input"
-            placeholder="https://script.google.com/macros/s/.../exec">
-        </div>
-        <p style="font-size: 0.78rem; color: var(--wa-text-secondary); margin-top: 10px;">
-          <strong>Opción B (Cuenta de Servicio):</strong> También puedes colocar tu archivo
-          <code>credentials.json</code> de Google Cloud en la carpeta <code>scripts/</code> y compartir la hoja de
-          cálculo como <em>Editor</em> con el correo de esa cuenta de servicio.
-        </p>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" onclick="closeModal('sheetsConfigModal')">Cerrar</button>
-        <button type="button" class="btn btn-primary" onclick="saveAppsScriptUrl()">Guardar URL</button>
-      </div>
-    </div>
-  </div>
-
   <!-- Modal: Ajustes Generales de la Congregación (.env) -->
   <div id="settingsModal" class="modal-backdrop">
     <div class="modal-container" style="max-width: 560px;">
@@ -3001,20 +2944,17 @@
             </div>
 
             <details style="margin-top: 6px; padding: 10px 12px; background: #F8F9FB; border: 1px solid var(--border-glass); border-radius: var(--radius-sm);">
-              <summary style="cursor: pointer; font-size: 0.82rem; font-weight: 600; color: var(--wa-text-secondary);">Opciones avanzadas (Hoja de cálculo y conexión)</summary>
+              <summary style="cursor: pointer; font-size: 0.82rem; font-weight: 600; color: var(--wa-text-secondary);">Opciones adicionales y respaldo local</summary>
               <div class="modal-form-grid" style="margin-top: 10px;">
-                <div class="form-group">
-                  <label for="cfgSheetId">Identificador de Hoja en la Nube</label>
-                  <input type="text" id="cfgSheetId" class="form-input" value="{{ default_sheet_id }}">
-                </div>
                 <div class="form-group">
                   <label for="cfgCountryCode">Código de País WhatsApp (sin +)</label>
                   <input type="text" id="cfgCountryCode" class="form-input" value="{{ app_config.whatsapp_country_code if app_config else '52' }}">
                 </div>
+                <div id="cfgDbSummary" style="font-size: 0.8rem; color: var(--wa-text-secondary);"></div>
                 <div>
-                  <button type="button" class="btn btn-secondary btn-sm" onclick="closeModal('settingsModal'); openSheetsConfigModal();">
-                    Configurar permisos de escritura
-                  </button>
+                  <a href="/api/database/backup" class="btn btn-secondary btn-sm">
+                    Descargar copia de seguridad
+                  </a>
                 </div>
               </div>
             </details>
@@ -3138,8 +3078,12 @@
           document.getElementById('cfgWeekday').value = (s.meeting_weekday || 'WEDNESDAY').toUpperCase();
           document.getElementById('cfgWindowDays').value = s.meeting_window_days ?? 14;
           document.getElementById('cfgLanguage').value = s.app_language || 'es';
-          document.getElementById('cfgSheetId').value = s.sheet_id || '';
           document.getElementById('cfgCountryCode').value = s.whatsapp_country_code || '52';
+        }
+        const sumEl = document.getElementById('cfgDbSummary');
+        if (sumEl && json.db_stats) {
+          const st = json.db_stats;
+          sumEl.textContent = `Base local (${st.db_filename}): ${st.publicadores} publicadores · ${st.asignaciones} asignaciones · ${st.presidentes} presidentes (${st.size_kb} KB)`;
         }
       } catch (err) {
         console.warn('Error cargando ajustes:', err);
@@ -3159,7 +3103,6 @@
           meeting_weekday: document.getElementById('cfgWeekday').value,
           meeting_window_days: Number(document.getElementById('cfgWindowDays').value || 14),
           app_language: document.getElementById('cfgLanguage').value,
-          sheet_id: document.getElementById('cfgSheetId').value.trim(),
           whatsapp_country_code: document.getElementById('cfgCountryCode').value.trim(),
         };
         const res = await fetch('/api/settings', {
@@ -3171,10 +3114,6 @@
         if (!json.success) throw new Error(json.error);
 
         const s = json.settings;
-        ['importSheetId', 'sheetId', 'agendaSheetId'].forEach(id => {
-          const el = document.getElementById(id);
-          if (el && s.sheet_id) el.value = s.sheet_id;
-        });
         const topTitle = document.getElementById('topbarCongregationTitle');
         if (topTitle && s.congregation_name) {
           topTitle.textContent = `Vida y Ministerio • ${s.congregation_name}`;
@@ -3191,8 +3130,7 @@
     // Inicializar lista de nombres oficiales
     async function loadOfficialNames() {
       try {
-        const sheetId = document.getElementById('importSheetId').value || "{{ default_sheet_id }}";
-        const res = await fetch(`/api/official-names?sheet_id=${sheetId}`);
+        const res = await fetch('/api/official-names');
         const data = await res.json();
         if (data.success && data.names) {
           officialNames = data.names;
@@ -3260,7 +3198,6 @@
       try {
         const formData = new FormData();
         formData.append('file', selectedFile);
-        formData.append('sheet_id', document.getElementById('importSheetId').value);
 
         const res = await fetch('/api/extract-board', {
           method: 'POST',
@@ -3427,34 +3364,6 @@
       document.getElementById('statBoardCount').textContent = currentBoardRows.length;
     });
 
-    // Copiar al portapapeles como TSV para Google Sheets
-    document.getElementById('btnCopyTSV').addEventListener('click', () => {
-      if (!currentBoardRows.length) {
-        alert('No hay filas para copiar.');
-        return;
-      }
-
-      const tsvLines = currentBoardRows.map(r => [
-        r['Fecha'] || '',
-        r['Asignación'] || '',
-        r['Nombre'] || '',
-        r['Presentó'] || '',
-        r['Es titular'] || '',
-        r['Sala'] || '',
-        r['Comentarios'] || '',
-        r['Titulo en el Programa'] || '',
-        r['¿Quién cubre?'] || '',
-        r['Enlace'] || ''
-      ].join('\t'));
-
-      const tsvContent = tsvLines.join('\n');
-      navigator.clipboard.writeText(tsvContent).then(() => {
-        showToast('📋 ¡Filas copiadas! Pégalas con Ctrl+V en la celda A2 de Google Sheets.');
-      }).catch(err => {
-        alert('No se pudo copiar automáticamente: ' + err);
-      });
-    });
-
     // Descargar CSV
     document.getElementById('btnDownloadCSV').addEventListener('click', () => {
       if (!currentBoardRows.length) {
@@ -3500,7 +3409,6 @@
     const btnLoad = document.getElementById('btnLoad');
     const startDateInput = document.getElementById('startDate');
     const endDateInput = document.getElementById('endDate');
-    const sheetIdInput = document.getElementById('sheetId');
 
     const statTotal = document.getElementById('statTotal');
     const statMatched = document.getElementById('statMatched');
@@ -3531,7 +3439,6 @@
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            sheet_id: sheetIdInput.value,
             start_date: startDateInput.value,
             end_date: endDateInput.value
           })
@@ -3796,7 +3703,6 @@
     let pendingUploadRows = [];
     let editingPublisherId = null;
     let pendingPublisherPayload = null;
-    let cachedAppsScriptTemplate = '';
 
     const agendaDropzone = document.getElementById('agendaDropzone');
     const agendaFileInput = document.getElementById('agendaFileInput');
@@ -3830,32 +3736,19 @@
     }
 
     function getAgendaSheetId() {
-      return document.getElementById('agendaSheetId').value.trim() || "{{ default_sheet_id }}";
-    }
-
-    function updateWriteStatusUI(writeStatus) {
-      const badge = document.getElementById('btnWriteStatus');
-      const text = document.getElementById('writeStatusText');
-      if (writeStatus && writeStatus.configured) {
-        badge.className = 'write-badge connected';
-        text.textContent = 'Guardado habilitado';
-      } else {
-        badge.className = 'write-badge readonly';
-        text.textContent = 'Solo lectura (Configurar guardado)';
-      }
+      return '';
     }
 
     async function loadAgendaData() {
       const tbody = document.getElementById('agendaTableBody');
       tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:30px; color:var(--wa-text-secondary);">Cargando directorio de publicadores...</td></tr>`;
       try {
-        const res = await fetch(`/api/agenda?sheet_id=${encodeURIComponent(getAgendaSheetId())}`);
+        const res = await fetch('/api/agenda');
         const json = await res.json();
         if (!json.success) throw new Error(json.error);
 
         agendaRecords = json.records || [];
         agendaLoadedOnce = true;
-        updateWriteStatusUI(json.write_status);
         renderAgendaStats();
         renderAgendaTable();
         loadOfficialNames();
@@ -3972,15 +3865,12 @@
         const res = await fetch('/api/agenda/upload/analyze', { method: 'POST', body: formData });
         const json = await res.json();
         if (!json.success) {
-          if (json.code === 'NO_WRITE_CREDENTIALS') {
-            openSheetsConfigModal();
-          }
           throw new Error(json.error);
         }
 
         if (json.step === 'choose_mode') {
           document.getElementById('uploadModeMsg').innerHTML =
-            `La hoja <strong>"todos"</strong> ya tiene <strong>${json.existing_count}</strong> registros y tu archivo contiene <strong>${json.parsed_count}</strong> publicadores nuevos.`;
+            `Tu agenda ya tiene <strong>${json.existing_count}</strong> registros y tu archivo contiene <strong>${json.parsed_count}</strong> publicadores nuevos.`;
           openModal('uploadModeModal');
           return;
         }
@@ -4082,7 +3972,6 @@
         });
         const json = await res.json();
         if (!json.success) {
-          if (json.code === 'NO_WRITE_CREDENTIALS') openSheetsConfigModal();
           throw new Error(json.error);
         }
         closeModal('uploadSimilarModal');
@@ -4151,7 +4040,6 @@
         });
         const json = await res.json();
         if (!json.success) {
-          if (json.code === 'NO_WRITE_CREDENTIALS') openSheetsConfigModal();
           throw new Error(json.error);
         }
 
@@ -4206,8 +4094,7 @@
           });
           const json = await res.json();
           if (!json.success) {
-            if (json.code === 'NO_WRITE_CREDENTIALS') openSheetsConfigModal();
-            throw new Error(json.error);
+              throw new Error(json.error);
           }
           closeModal('statusModal');
           showToast(isActive ? '✅ Publicador desactivado (estatus = 0).' : '✅ Publicador reactivado (estatus = 1).');
@@ -4238,8 +4125,7 @@
           });
           const json = await res.json();
           if (!json.success) {
-            if (json.code === 'NO_WRITE_CREDENTIALS') openSheetsConfigModal();
-            throw new Error(json.error);
+              throw new Error(json.error);
           }
           closeModal('deletePublisherModal');
           showToast('🗑️ Publicador eliminado de la agenda.');
@@ -4254,52 +4140,6 @@
       openModal('deletePublisherModal');
     }
 
-    // ---- Modal Configuración Google Sheets ----
-    async function openSheetsConfigModal() {
-      try {
-        const res = await fetch('/api/agenda/write-status');
-        const json = await res.json();
-        cachedAppsScriptTemplate = json.apps_script_template || '';
-        document.getElementById('appsScriptCodeBlock').textContent = cachedAppsScriptTemplate;
-        const ws = json.write_status || {};
-        const statusEl = document.getElementById('sheetsConfigCurrentStatus');
-        if (ws.configured) {
-          statusEl.innerHTML = ws.mode === 'service_account'
-            ? `<span style="color:var(--wa-green);">✅ Conectado vía Service Account (<code>${escapeHtml(ws.service_account_email || '')}</code>). Recuerda compartir tu Google Sheet como Editor con ese correo.</span>`
-            : `<span style="color:var(--wa-green);">✅ Conectado vía Google Apps Script Web App.</span>`;
-        } else {
-          statusEl.innerHTML = `<span style="color:var(--accent-amber);">⚠️ Actualmente el sistema solo tiene acceso de lectura pública. Configura una de las siguientes opciones para guardar cambios directamente en la hoja "todos":</span>`;
-        }
-        openModal('sheetsConfigModal');
-      } catch (err) {
-        alert('Error al consultar configuración: ' + err.message);
-      }
-    }
-
-    function copyAppsScriptCode() {
-      navigator.clipboard.writeText(cachedAppsScriptTemplate);
-      showToast('📋 Código de Google Apps Script copiado.');
-    }
-
-    async function saveAppsScriptUrl() {
-      const url = document.getElementById('appsScriptUrlInput').value.trim();
-      try {
-        const res = await fetch('/api/agenda/config-apps-script', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ url })
-        });
-        const json = await res.json();
-        if (!json.success) throw new Error(json.error);
-        updateWriteStatusUI(json.write_status);
-        closeModal('sheetsConfigModal');
-        showToast('✅ Configuración de Google Apps Script guardada.');
-        loadAgendaData();
-      } catch (err) {
-        alert('Error al guardar URL: ' + err.message);
-      }
-    }
-
     // ==========================================
     // FORMULARIO INDIVIDUAL, SUBIDA PDF Y VISTA SEMANAL DE ASIGNACIONES
     // ==========================================
@@ -4308,7 +4148,7 @@
     let assignmentsScope = 'current_week';
 
     function getAssignmentsSheetId() {
-      return document.getElementById('importSheetId').value.trim() || "{{ default_sheet_id }}";
+      return '';
     }
 
     async function loadActivePublishersForForm() {
@@ -4448,7 +4288,6 @@
         });
         const json = await res.json();
         if (!json.success) {
-          if (json.code === 'NO_WRITE_CREDENTIALS') openSheetsConfigModal();
           throw new Error(json.error);
         }
         showToast(`✅ Asignación guardada (${json.inserted} fila${json.inserted > 1 ? 's' : ''} en "Asignaciones").`);
@@ -4475,7 +4314,7 @@
       if (!mode && currentBoardWolWarnings.length > 0) {
         const previewWarns = currentBoardWolWarnings.slice(0, 4).map(w => `• Fila #${w.index + 1}: ${w.msg}`).join('\n');
         const extraNote = currentBoardWolWarnings.length > 4 ? `\n... y ${currentBoardWolWarnings.length - 4} más.` : '';
-        if (!confirm(`⚠️ Double-check WOL:\nAlgunas asignaciones extraídas del tablero no cuadran con wol.jw.org:\n\n${previewWarns}${extraNote}\n\n¿Deseas subirlas a Google Sheets de todas formas?`)) {
+        if (!confirm(`⚠️ Verificación con jw.org:\nAlgunas asignaciones extraídas del tablero difieren de la guía:\n\n${previewWarns}${extraNote}\n\n¿Deseas guardarlas en el programa de todas formas?`)) {
           return;
         }
       }
@@ -4497,19 +4336,18 @@
         });
         const json = await res.json();
         if (!json.success) {
-          if (json.code === 'NO_WRITE_CREDENTIALS') openSheetsConfigModal();
           throw new Error(json.error);
         }
 
         if (json.step === 'choose_mode') {
           document.getElementById('assignmentsUploadModeMsg').innerHTML =
-            `La hoja <strong>"Asignaciones"</strong> ya tiene <strong>${json.existing_count}</strong> filas y estás por subir <strong>${json.parsed_count}</strong> asignaciones nuevas.`;
+            `Tu programa ya tiene <strong>${json.existing_count}</strong> asignaciones guardadas y estás por agregar <strong>${json.parsed_count}</strong> nuevas.`;
           openModal('assignmentsUploadModeModal');
           return;
         }
 
         if (json.step === 'committed') {
-          showToast(`✅ Se subieron ${json.inserted} filas a "Asignaciones" (modo: ${json.mode}).`);
+          showToast(`✅ Se guardaron ${json.inserted} asignaciones en tu programa local.`);
           await loadCurrentAssignments();
         }
       } catch (err) {
@@ -4748,7 +4586,6 @@
       if (!item) return;
       openCoverModal({
         source: 'reminders',
-        sheet_id: document.getElementById('sheetId').value.trim() || getAssignmentsSheetId(),
         row_num: item.row_num || null,
         fecha: item.fecha_raw || item.fecha,
         asignacion: item.asignacion || item.titulo,
@@ -4828,7 +4665,6 @@
         });
         const json = await res.json();
         if (!json.success) {
-          if (json.code === 'NO_WRITE_CREDENTIALS') openSheetsConfigModal();
           throw new Error(json.error);
         }
 
@@ -4932,11 +4768,10 @@
         });
         const json = await res.json();
         if (!json.success) {
-          if (json.code === 'NO_WRITE_CREDENTIALS') openSheetsConfigModal();
           throw new Error(json.error);
         }
         closeModal('editAssignmentModal');
-        showToast('✅ Asignación actualizada en Google Sheets.');
+        showToast('✅ Asignación actualizada correctamente.');
         await loadCurrentAssignments();
         if (currentItems.length > 0) document.getElementById('btnLoad').click();
       } catch (err) {
@@ -4979,11 +4814,10 @@
           });
           const json = await res.json();
           if (!json.success) {
-            if (json.code === 'NO_WRITE_CREDENTIALS') openSheetsConfigModal();
-            throw new Error(json.error);
+              throw new Error(json.error);
           }
           closeModal('deleteAssignmentModal');
-          showToast('🗑️ Asignación eliminada de Google Sheets.');
+          showToast('🗑️ Asignación eliminada.');
           await loadCurrentAssignments();
           if (currentItems.length > 0) document.getElementById('btnLoad').click();
         } catch (err) {
@@ -5329,7 +5163,7 @@
     let currentPresidentPreview = null;
 
     function getPresidentsSheetId() {
-      return document.getElementById('importSheetId').value.trim() || "{{ default_sheet_id }}";
+      return '';
     }
 
     async function parseJsonResponse(res) {
@@ -5483,7 +5317,6 @@
         });
         const json = await parseJsonResponse(res);
         if (!json.success) {
-          if (json.code === 'NO_WRITE_CREDENTIALS') openSheetsConfigModal();
           throw new Error(json.error);
         }
 
@@ -5534,8 +5367,7 @@
           });
           const json = await parseJsonResponse(res);
           if (!json.success) {
-            if (json.code === 'NO_WRITE_CREDENTIALS') openSheetsConfigModal();
-            throw new Error(json.error);
+              throw new Error(json.error);
           }
           closeModal('deletePresidentModal');
           showToast('🗑️ Presidente eliminado.');
@@ -5899,7 +5731,6 @@
         });
         const json = await parseJsonResponse(res);
         if (!json.success) {
-          if (json.code === 'NO_WRITE_CREDENTIALS') openSheetsConfigModal();
           throw new Error(json.error);
         }
         showToast(`✅ Estado actualizado (${presento || 'Por presentar'}).`);

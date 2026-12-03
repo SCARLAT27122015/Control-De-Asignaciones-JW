@@ -1,7 +1,7 @@
 # 📖 Guía Sencilla de Uso
 ## Organizador Semanal — Reunión Vida y Ministerio Cristianos
 
-Esta aplicación fue pensada para ayudarte cada semana a llevar en orden las asignaciones de la reunión y enviar los recordatorios por WhatsApp de forma rápida y sin complicaciones.
+Esta aplicación fue pensada para ayudarte cada semana a llevar en orden las asignaciones de la reunión y enviar los recordatorios por WhatsApp de forma rápida, segura y completamente local desde tu computadora.
 
 ---
 
@@ -16,24 +16,24 @@ Esta aplicación fue pensada para ayudarte cada semana a llevar en orden las asi
 
 ---
 
-## 🧭 Los 4 pasos para usar el programa cada semana
+## 🧭 Los pasos para usar el programa cada semana
 
 En el menú lateral izquierdo verás exactamente el orden recomendado de trabajo:
 
 ```
-1. Agenda  ➜  2. Asignaciones  ➜  3. Recordatorios  ➜  4. Presidentes
+1. Agenda  ➜  2. Asignaciones  ➜  3. Recordatorios  ➜  4. Presidentes  ➜  5. Historial y Gráficas
 ```
 
 ---
 
 ### Paso 1: Agenda de Publicadores
 
-Antes de repartir asignaciones, asegúrate de que la lista de hermanos esté al día.
+Antes de repartir asignaciones, asegúrate de que la lista de hermanos esté al día. Toda la información se guarda al instante en tu computadora.
 
 - **¿Qué ves aquí?** El directorio completo de publicadores con su nombre, teléfono, tratamiento (*Hno.* / *Hna.*) y si están activos o inactivos.
 - **Agregar un hermano:** Haz clic en **"+ Nuevo Publicador"**, escribe su nombre y teléfono, y guarda. Si ya existe alguien con nombre o teléfono muy parecido, el sistema te avisará para evitar repetidos.
 - **Editar, desactivar o borrar:** En la fila de cada hermano tienes botones para corregir sus datos, marcarlo como *Inactivo* si por un tiempo no participa (sin borrar su historial), o eliminarlo.
-- **Subir una lista desde Excel:** Si tienes varios hermanos en un archivo de Excel o CSV, puedes descargar la **"Plantilla Excel"**, llenarla con `nombre`, `telefono` y `genero`, y subirla. Si ya hay hermanos guardados, el sistema te preguntará si deseas **reemplazar** la lista anterior o **agregar los nuevos al final**.
+- **Subir una lista desde Excel:** Si tienes varios hermanos en un archivo de Excel o CSV, puedes descargar la **"Descargar Plantilla Excel"**, llenarla con `nombre`, `telefono` y `genero`, y subirla. Si ya hay hermanos guardados, el sistema te preguntará si deseas **reemplazar** la lista anterior o **agregar los nuevos al final**.
 
 👉 Cuando tu lista esté lista, haz clic en **"Siguiente paso: Asignaciones →"**.
 
@@ -48,7 +48,7 @@ Aquí puedes ingresar el programa semanal de dos formas muy fáciles:
 2. Pulsa **"Leer Tablero Automáticamente"**.
 3. El sistema leerá las partes de *Lectura de la Biblia* y *Seamos Mejores Maestros*, reconocerá los nombres de los hermanos aunque vengan abreviados, y revisará las asignaciones y enlaces oficiales en **jw.org**.
 4. Revisa la tabla en pantalla: si algún nombre necesita corrección, haz clic sobre él para cambiarlo.
-5. Pulsa **"Guardar en el Programa"**. Si ya había datos, el programa te preguntará si deseas **agregar al final** (recomendado) o reemplazar lo guardado.
+5. Pulsa **"Guardar en el Programa"**. Si ya había asignaciones guardadas, te preguntará si deseas **agregar al final** (recomendado) o reemplazar lo guardado.
 
 #### Opción B: Agregar una asignación manualmente
 1. En la tarjeta **"Agregar una Asignación Manual"**, elige la **fecha de la reunión**.
@@ -107,20 +107,20 @@ En la última opción del menú lateral puedes consultar estadísticas claras de
 
 ---
 
-## ⚙️ Ajustes Generales (Botón en la esquina superior derecha)
+## ⚙️ Ajustes Generales y Copia de Seguridad
 
-Si en algún momento cambia el coordinador, el día habitual de la reunión de entre semana o el nombre de la congregación:
+En la esquina superior derecha tienes el botón **"⚙ Ajustes"**:
 
-1. Haz clic en el botón **"⚙ Ajustes"** en la parte superior derecha.
-2. Cambia los datos que necesites y pulsa **"Guardar Ajustes"**.
+- Puedes cambiar el nombre de la congregación, el nombre/teléfono del coordinador, el día habitual de reunión o el idioma.
+- Dentro de **"Opciones adicionales y respaldo local"**, puedes hacer clic en **"Descargar copia de seguridad"** para guardar en tu computadora o USB una copia exacta de todos tus publicadores, asignaciones y presidentes.
 
 ---
 
 ## ❓ Dudas Frecuentes
 
-- **¿Por qué un botón me pide configurar permisos de escritura?**
-  Para proteger la información, la primera vez en una computadora nueva se requiere configurar el archivo de permisos de escritura (en la carpeta del programa) o entrar en **Ajustes → Opciones avanzadas**.
+- **¿Necesito tener internet para usar el programa?**
+  Para consultar, agregar, editar o ver las gráficas **no necesitas internet** porque todo vive guardado de forma segura en tu computadora. Solo necesitas conexión cuando vayas a leer una foto/PDF nuevo, actualizar la guía desde `jw.org` o enviar los mensajes por WhatsApp Web.
 - **WhatsApp Web abre el chat pero tarda en mandar el mensaje:**
   Asegúrate de que tu sesión de WhatsApp Web ya esté iniciada y abierta en tu navegador principal antes de pulsar enviar, y no minimices la ventana mientras envía.
 - **¿Cómo cierro el programa cuando termino?**
-  Simplemente cierra la pestaña del navegador y la ventana de comandos que se abrió al inicio.
+  Simplemente cierra la pestaña del navegador y la ventana de PowerShell que se abrió al inicio.

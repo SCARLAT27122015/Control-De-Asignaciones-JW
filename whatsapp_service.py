@@ -9,9 +9,8 @@ import numpy as np
 import pandas as pd
 import pyautogui
 
-import agenda_service
-from agenda_service import AgendaValidationError, strip_accents_lower
-import assignments_service
+from agenda_service import AgendaService, AgendaValidationError, strip_accents_lower
+from assignments_service import AssignmentsService, parse_date_iso
 from config_service import AppConfig, default_config
 from matching_service import NameMatcherService
 import wol_service
@@ -22,10 +21,16 @@ class WhatsAppService:
 
     def __init__(
         self,
+        agenda_service: Optional[AgendaService] = None,
+        assignments_service: Optional[AssignmentsService] = None,
         config: Optional[AppConfig] = None,
         matcher: Optional[NameMatcherService] = None,
     ):
         self.config = config or default_config
+        self.agenda_service = agenda_service or AgendaService(config=self.config)
+        self.assignments_service = assignments_service or AssignmentsService(
+            agenda_service=self.agenda_service, config=self.config
+        )
         self.matcher = matcher or NameMatcherService(aliases=self.config.custom_aliases)
 
     @staticmethod
@@ -225,14 +230,12 @@ class WhatsAppService:
 
     def process_assignments(
         self,
-        sheet_id: Optional[str] = None,
         start_date: Optional[str] = None,
         end_date: Optional[str] = None,
         sup_nombre: Optional[str] = None,
         sup_tel: Optional[str] = None,
     ) -> dict:
-        """Lee asignaciones y directorio, resuelve parejas/reemplazos y genera los recordatorios."""
-        resolved_sheet_id = self.config.resolve_sheet_id(sheet_id)
+        """Lee asignaciones y directorio desde SQLite, resuelve parejas/reemplazos y genera los recordatorios."""
         if not start_date or not end_date:
             default_start, default_end = self.config.get_default_dates()
             start_date = start_date or default_start
@@ -243,12 +246,8 @@ class WhatsAppService:
             'telefono': sup_tel or self.config.coordinator_phone,
         }
 
-        df_asignaciones = assignments_service.read_assignments_dataframe(
-            resolved_sheet_id, self.config.sheet_name_assignments
-        ).rename(str.lower, axis='columns')
-        df_telefonos = agenda_service.read_agenda_dataframe(
-            resolved_sheet_id, self.config.sheet_name_agenda
-        ).rename(str.lower, axis='columns')
+        df_asignaciones = self.assignments_service.read_dataframe().rename(str.lower, axis='columns')
+        df_telefonos = self.agenda_service.read_dataframe().rename(str.lower, axis='columns')
 
         df_asignaciones.drop(
             columns=[col for col in df_asignaciones.columns if 'unnamed' in col],
@@ -428,7 +427,6 @@ class WhatsAppService:
     def preview_single_assignment(
         self,
         *,
-        sheet_id: Optional[str] = None,
         fecha_raw: str = '',
         row_num: Optional[int | str] = None,
         nombre: str = '',
@@ -439,12 +437,11 @@ class WhatsAppService:
         sup_tel: Optional[str] = None,
     ) -> dict:
         """Genera la vista previa de WhatsApp para un registro específico de asignación."""
-        fecha_iso = assignments_service.parse_date_iso(fecha_raw)
+        fecha_iso = parse_date_iso(fecha_raw)
         if not fecha_iso:
             raise AgendaValidationError("La asignación no tiene una fecha válida para generar el mensaje.")
 
         processed = self.process_assignments(
-            sheet_id=sheet_id,
             start_date=fecha_iso,
             end_date=fecha_iso,
             sup_nombre=sup_nombre,

@@ -20,3 +20,14 @@ PyWhatKit_DB.txt
 config.json
 credentials.json
 .env
+
+# Base de datos SQLite local (contiene datos personales de la congregación)
+*.db
+*.db-wal
+*.db-shm
+*.sqlite*
+
+# Scripts históricos independientes (no versionados)
+whatsapp_delivery_message.py
+whatsapp_envio_presidentes.py
+whatsapp_initial_delivery.py

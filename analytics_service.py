@@ -4,22 +4,27 @@ from collections import Counter, defaultdict
 import re
 from typing import Optional
 
-import agenda_service
-from agenda_service import strip_accents_lower
-import assignments_service
+from agenda_service import AgendaService, strip_accents_lower
+from assignments_service import AssignmentsService, parse_date_iso
 from config_service import AppConfig, default_config
 from matching_service import NameMatcherService
 
 
 class AnalyticsService:
-    """Genera KPIs, series para gráficas y detalle filtrable de 'Asignaciones'."""
+    """Genera KPIs, series para gráficas y detalle filtrable desde SQLite."""
 
     def __init__(
         self,
+        agenda_service: Optional[AgendaService] = None,
+        assignments_service: Optional[AssignmentsService] = None,
         config: Optional[AppConfig] = None,
         matcher: Optional[NameMatcherService] = None,
     ):
         self.config = config or default_config
+        self.agenda_service = agenda_service or AgendaService(config=self.config)
+        self.assignments_service = assignments_service or AssignmentsService(
+            agenda_service=self.agenda_service, config=self.config
+        )
         self.matcher = matcher or NameMatcherService(aliases=self.config.custom_aliases)
 
     @staticmethod
@@ -42,7 +47,6 @@ class AnalyticsService:
 
     def build_dashboard_data(
         self,
-        sheet_id: Optional[str] = None,
         nombre: str = '',
         fecha_inicio: str = '',
         fecha_fin: str = '',
@@ -51,13 +55,8 @@ class AnalyticsService:
         estado: str = '',
     ) -> dict:
         """Calcula métricas, datasets de gráficas y registros filtrados del historial."""
-        resolved_sheet_id = self.config.resolve_sheet_id(sheet_id)
-        raw_records = assignments_service.read_assignments_records(
-            resolved_sheet_id, sheet_name=self.config.sheet_name_assignments
-        )
-        agenda_records = agenda_service.read_agenda_records(
-            resolved_sheet_id, sheet_name=self.config.sheet_name_agenda
-        )
+        raw_records = self.assignments_service.read_records()
+        agenda_records = self.agenda_service.read_records()
         official_names = sorted(
             {r['nombre'] for r in agenda_records if r.get('nombre')},
             key=strip_accents_lower,
@@ -84,7 +83,7 @@ class AnalyticsService:
                 if mtype_c != 'no_encontrado':
                     cubre_match = matched_c
 
-            fecha_iso = r.get('fecha_iso') or assignments_service.parse_date_iso(r.get('Fecha', ''))
+            fecha_iso = r.get('fecha_iso') or parse_date_iso(r.get('Fecha', ''))
             if fecha_iso:
                 all_dates.append(fecha_iso)
 
@@ -122,8 +121,8 @@ class AnalyticsService:
 
         # Aplicar filtros solicitados
         f_nom = strip_accents_lower(nombre)
-        f_inicio = assignments_service.parse_date_iso(fecha_inicio) if fecha_inicio else ''
-        f_fin = assignments_service.parse_date_iso(fecha_fin) if fecha_fin else ''
+        f_inicio = parse_date_iso(fecha_inicio) if fecha_inicio else ''
+        f_fin = parse_date_iso(fecha_fin) if fecha_fin else ''
         f_sala = strip_accents_lower(sala)
         f_rol = strip_accents_lower(rol)
         f_estado = strip_accents_lower(estado)

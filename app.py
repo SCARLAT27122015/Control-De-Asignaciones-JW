@@ -1,37 +1,51 @@
-"""Punto de entrada HTTP (Flask) — exclusivamente enrutamiento hacia servicios OOP."""
+"""Punto de entrada HTTP (Flask) — exclusivamente enrutamiento hacia servicios OOP sobre SQLite."""
 
 import io
 import os
+from datetime import date
 
 from flask import Flask, jsonify, render_template, request, send_file
 
-from agenda_service import (
-    APPS_SCRIPT_TEMPLATE,
-    AgendaService,
-    AgendaValidationError,
-    MissingWriteCredentialsError,
-)
+from agenda_service import AgendaService, AgendaValidationError
 from analytics_service import AnalyticsService
 from assignments_service import AssignmentsService
 from board_extractor_service import BoardExtractorService
 from config_service import AppConfig
+from db_service import SQLiteDatabase
 from matching_service import NameMatcherService
 from presidents_service import PresidentsService
 from whatsapp_service import WhatsAppService
 from wol_service import WolManifestService
 
-# Configuración y servicios OOP
+# Configuración y servicios OOP (100% SQLite local)
 config = AppConfig.from_env()
 config.apply_locale()
 
+db = SQLiteDatabase(config.resolved_db_path)
 matcher_service = NameMatcherService(aliases=config.custom_aliases)
-agenda_svc = AgendaService(config=config)
-assignments_svc = AssignmentsService(config=config)
-analytics_svc = AnalyticsService(config=config, matcher=matcher_service)
+agenda_svc = AgendaService(db=db, config=config)
+assignments_svc = AssignmentsService(db=db, agenda_service=agenda_svc, config=config)
+analytics_svc = AnalyticsService(
+    agenda_service=agenda_svc,
+    assignments_service=assignments_svc,
+    config=config,
+    matcher=matcher_service,
+)
 wol_svc = WolManifestService()
-board_svc = BoardExtractorService(config=config, matcher=matcher_service)
-whatsapp_svc = WhatsAppService(config=config, matcher=matcher_service)
-presidents_svc = PresidentsService(config=config, matcher=matcher_service)
+board_svc = BoardExtractorService(agenda_service=agenda_svc, config=config, matcher=matcher_service)
+whatsapp_svc = WhatsAppService(
+    agenda_service=agenda_svc,
+    assignments_service=assignments_svc,
+    config=config,
+    matcher=matcher_service,
+)
+presidents_svc = PresidentsService(
+    db=db,
+    agenda_service=agenda_svc,
+    assignments_service=assignments_svc,
+    config=config,
+    matcher=matcher_service,
+)
 
 app = Flask(__name__)
 
@@ -39,14 +53,12 @@ app = Flask(__name__)
 def _json_error(exc: Exception):
     """Mapea excepciones de dominio a respuestas HTTP JSON consistentes."""
     msg = str(exc).strip() or repr(exc)
-    if isinstance(exc, MissingWriteCredentialsError):
-        return jsonify({'success': False, 'code': 'NO_WRITE_CREDENTIALS', 'error': msg}), 400
     if isinstance(exc, AgendaValidationError):
         return jsonify({'success': False, 'code': 'VALIDATION_ERROR', 'error': msg}), 400
     return jsonify({'success': False, 'error': msg}), 500
 
 
-# ==================== Vistas y Configuración ====================
+# ==================== Vistas, Configuración y Respaldo Local ====================
 @app.route('/')
 def index():
     default_start, default_end = config.get_default_dates()
@@ -54,7 +66,6 @@ def index():
         'index.html',
         default_start=default_start,
         default_end=default_end,
-        default_sheet_id=config.sheet_id,
         default_sup=config.coordinator,
         app_config=config.to_public_dict(),
     )
@@ -62,7 +73,11 @@ def index():
 
 @app.route('/api/settings', methods=['GET'])
 def api_settings_get():
-    return jsonify({'success': True, 'settings': config.to_public_dict()})
+    return jsonify({
+        'success': True,
+        'settings': config.to_public_dict(),
+        'db_stats': db.get_stats(),
+    })
 
 
 @app.route('/api/settings', methods=['PUT'])
@@ -71,7 +86,6 @@ def api_settings_update():
         data = request.get_json() or {}
         mapping = {
             'congregation_name': 'CONGREGATION_NAME',
-            'sheet_id': 'GOOGLE_SHEET_ID',
             'coordinator_name': 'COORDINATOR_NAME',
             'coordinator_phone': 'COORDINATOR_PHONE',
             'meeting_weekday': 'MEETING_WEEKDAY',
@@ -87,13 +101,35 @@ def api_settings_update():
         return _json_error(exc)
 
 
+@app.route('/api/database/stats', methods=['GET'])
+def api_database_stats():
+    try:
+        return jsonify({'success': True, 'stats': db.get_stats()})
+    except Exception as exc:
+        return _json_error(exc)
+
+
+@app.route('/api/database/backup', methods=['GET'])
+def api_database_backup():
+    try:
+        raw_bytes = db.export_backup_bytes()
+        filename = f"respaldo_vida_ministerio_{date.today().strftime('%Y-%m-%d')}.db"
+        return send_file(
+            io.BytesIO(raw_bytes),
+            mimetype='application/x-sqlite3',
+            as_attachment=True,
+            download_name=filename,
+        )
+    except Exception as exc:
+        return _json_error(exc)
+
+
 # ==================== Recordatorios WhatsApp y Lectura de Tableros ====================
 @app.route('/api/load-assignments', methods=['POST'])
 def api_load_assignments():
     try:
         data = request.get_json() or {}
         result = whatsapp_svc.process_assignments(
-            sheet_id=data.get('sheet_id'),
             start_date=data.get('start_date'),
             end_date=data.get('end_date'),
             sup_nombre=data.get('sup_nombre'),
@@ -126,7 +162,6 @@ def api_extract_board():
         result = board_svc.extract_from_file(
             file_bytes=file.read(),
             mime_type=mime_type,
-            sheet_id=request.form.get('sheet_id'),
         )
         return jsonify({'success': True, 'data': result})
     except Exception as exc:
@@ -136,8 +171,7 @@ def api_extract_board():
 @app.route('/api/official-names')
 def api_official_names():
     try:
-        names = agenda_svc.get_official_names(request.args.get('sheet_id'))
-        return jsonify({'success': True, 'names': names})
+        return jsonify({'success': True, 'names': agenda_svc.get_official_names()})
     except Exception as exc:
         return jsonify({'success': False, 'error': str(exc)}), 500
 
@@ -167,8 +201,7 @@ def api_send_single():
 def api_agenda_list():
     try:
         active_only = str(request.args.get('active_only', 'false')).lower() == 'true'
-        records = agenda_svc.read_records(request.args.get('sheet_id'))
-        records.sort(key=lambda r: (r.get('nombre') or '').lower())
+        records = agenda_svc.read_records()
         active_count = sum(1 for r in records if str(r.get('estatus', '1')) == '1')
         inactive_count = len(records) - active_count
         if active_only:
@@ -179,28 +212,7 @@ def api_agenda_list():
             'total': len(records),
             'active_count': active_count,
             'inactive_count': inactive_count,
-            'write_status': agenda_svc.get_write_status(),
         })
-    except Exception as exc:
-        return _json_error(exc)
-
-
-@app.route('/api/agenda/write-status', methods=['GET'])
-def api_agenda_write_status():
-    return jsonify({
-        'success': True,
-        'write_status': agenda_svc.get_write_status(),
-        'apps_script_template': APPS_SCRIPT_TEMPLATE,
-    })
-
-
-@app.route('/api/agenda/config-apps-script', methods=['POST'])
-def api_agenda_config_apps_script():
-    try:
-        url = str((request.get_json() or {}).get('url', '')).strip()
-        if url and not (url.startswith('https://script.google.com/') or url.startswith('https://')):
-            return jsonify({'success': False, 'error': 'La URL debe comenzar con https://'}), 400
-        return jsonify({'success': True, 'write_status': agenda_svc.configure_apps_script(url)})
     except Exception as exc:
         return _json_error(exc)
 
@@ -209,7 +221,6 @@ def api_agenda_config_apps_script():
 def api_agenda_template():
     raw_bytes, mimetype, filename = agenda_svc.build_template_file(
         fmt=request.args.get('format') or 'xlsx',
-        sheet_name=config.sheet_name_agenda,
     )
     return send_file(io.BytesIO(raw_bytes), mimetype=mimetype, as_attachment=True, download_name=filename)
 
@@ -220,13 +231,12 @@ def api_agenda_upload_analyze():
         if 'file' not in request.files:
             return jsonify({'success': False, 'error': 'No se adjuntó ningún archivo.'}), 400
         file = request.files['file']
-        sheet_id = request.form.get('sheet_id')
         mode = (request.form.get('mode') or '').strip()
         auto_commit = str(request.form.get('auto_commit', 'false')).lower() == 'true'
 
-        analysis = agenda_svc.analyze_upload(file.read(), file.filename or '', sheet_id=sheet_id, mode=mode)
+        analysis = agenda_svc.analyze_upload(file.read(), file.filename or '', mode=mode)
         if analysis['step'] == 'ready' and auto_commit:
-            commit_res = agenda_svc.commit_upload(sheet_id, analysis['mode'], analysis['rows'])
+            commit_res = agenda_svc.commit_upload(analysis['mode'], analysis['rows'])
             return jsonify({'success': True, 'step': 'committed', 'data': commit_res})
         return jsonify({'success': True, **analysis})
     except Exception as exc:
@@ -238,7 +248,6 @@ def api_agenda_upload_commit():
     try:
         data = request.get_json() or {}
         result = agenda_svc.commit_upload(
-            sheet_id=data.get('sheet_id'),
             mode=data.get('mode', 'append'),
             rows_to_upload=data.get('rows') or [],
         )
@@ -252,7 +261,6 @@ def api_agenda_create_publisher():
     try:
         data = request.get_json() or {}
         result = agenda_svc.create_publisher(
-            sheet_id=data.get('sheet_id'),
             nombre=data.get('nombre', ''),
             telefono=data.get('telefono', ''),
             genero=data.get('genero', data.get('género', '')),
@@ -268,7 +276,6 @@ def api_agenda_update_publisher(id_todos: int):
     try:
         data = request.get_json() or {}
         result = agenda_svc.update_publisher(
-            sheet_id=data.get('sheet_id'),
             id_todos=id_todos,
             nombre=data.get('nombre', ''),
             telefono=data.get('telefono', ''),
@@ -285,11 +292,7 @@ def api_agenda_update_publisher(id_todos: int):
 def api_agenda_toggle_status(id_todos: int):
     try:
         data = request.get_json() or {}
-        updated = agenda_svc.set_status(
-            sheet_id=data.get('sheet_id'),
-            id_todos=id_todos,
-            estatus=data.get('estatus', '0'),
-        )
+        updated = agenda_svc.set_status(id_todos=id_todos, estatus=data.get('estatus', '0'))
         return jsonify({'success': True, 'publisher': updated})
     except Exception as exc:
         return _json_error(exc)
@@ -298,11 +301,7 @@ def api_agenda_toggle_status(id_todos: int):
 @app.route('/api/agenda/publishers/<int:id_todos>', methods=['DELETE'])
 def api_agenda_delete_publisher(id_todos: int):
     try:
-        data = request.get_json(silent=True) or {}
-        deleted = agenda_svc.delete_publisher(
-            sheet_id=request.args.get('sheet_id') or data.get('sheet_id'),
-            id_todos=id_todos,
-        )
+        deleted = agenda_svc.delete_publisher(id_todos=id_todos)
         return jsonify({'success': True, 'deleted': deleted})
     except Exception as exc:
         return _json_error(exc)
@@ -315,7 +314,6 @@ def api_assignments_list():
         page_arg = request.args.get('page')
         page_size_arg = request.args.get('page_size')
         result = assignments_svc.list_view(
-            sheet_id=request.args.get('sheet_id'),
             scope=(request.args.get('scope') or 'current_week').strip(),
             week=(request.args.get('week') or '').strip(),
             page=int(page_arg) if page_arg and page_arg.isdigit() else None,
@@ -331,7 +329,6 @@ def api_assignments_create_individual():
     try:
         data = request.get_json() or {}
         result = assignments_svc.create_individual(
-            sheet_id=data.get('sheet_id'),
             fecha=data.get('fecha', ''),
             asignacion_tipo=data.get('asignacion_tipo', ''),
             numero=data.get('numero', ''),
@@ -353,7 +350,6 @@ def api_assignments_upload_board():
     try:
         data = request.get_json() or {}
         result = assignments_svc.upload_board(
-            sheet_id=data.get('sheet_id'),
             rows=data.get('rows') or [],
             mode=(data.get('mode') or '').strip(),
         )
@@ -367,7 +363,6 @@ def api_assignments_set_cover():
     try:
         data = request.get_json() or {}
         result = assignments_svc.set_cover(
-            sheet_id=data.get('sheet_id'),
             row_num=data.get('row_num'),
             fecha=data.get('fecha', ''),
             asignacion=data.get('asignacion', ''),
@@ -387,7 +382,6 @@ def api_assignments_update_row():
     try:
         data = request.get_json() or {}
         result = assignments_svc.update_row(
-            sheet_id=data.get('sheet_id'),
             row_num=data.get('row_num'),
             match_hint=data.get('match_hint') or {},
             updated_data=data.get('updated_data') or data,
@@ -410,32 +404,8 @@ def api_assignments_delete_row():
             'es_titular': request.args.get('es_titular', ''),
             'sala': request.args.get('sala', ''),
         }
-        result = assignments_svc.delete_row(
-            sheet_id=request.args.get('sheet_id') or data.get('sheet_id'),
-            row_num=row_num_int,
-            match_hint=match_hint,
-        )
+        result = assignments_svc.delete_row(row_num=row_num_int, match_hint=match_hint)
         return jsonify({'success': True, **result})
-    except Exception as exc:
-        return _json_error(exc)
-
-
-@app.route('/api/assignments/whatsapp-preview', methods=['POST'])
-def api_assignments_whatsapp_preview():
-    try:
-        data = request.get_json() or {}
-        item = whatsapp_svc.preview_single_assignment(
-            sheet_id=data.get('sheet_id'),
-            fecha_raw=data.get('fecha_iso') or data.get('fecha', ''),
-            row_num=data.get('row_num'),
-            nombre=data.get('nombre', ''),
-            sala=data.get('sala', ''),
-            es_titular=data.get('es_titular', ''),
-            asignacion=data.get('asignacion', ''),
-            sup_nombre=data.get('sup_nombre'),
-            sup_tel=data.get('sup_tel'),
-        )
-        return jsonify({'success': True, 'item': item})
     except Exception as exc:
         return _json_error(exc)
 
@@ -445,7 +415,6 @@ def api_assignments_attendance():
     try:
         data = request.get_json() or {}
         result = assignments_svc.set_attendance(
-            sheet_id=data.get('sheet_id'),
             row_num=data.get('row_num'),
             fecha=data.get('fecha', ''),
             asignacion=data.get('asignacion', ''),
@@ -460,11 +429,29 @@ def api_assignments_attendance():
         return _json_error(exc)
 
 
+@app.route('/api/assignments/whatsapp-preview', methods=['POST'])
+def api_assignments_whatsapp_preview():
+    try:
+        data = request.get_json() or {}
+        item = whatsapp_svc.preview_single_assignment(
+            fecha_raw=data.get('fecha_iso') or data.get('fecha', ''),
+            row_num=data.get('row_num'),
+            nombre=data.get('nombre', ''),
+            sala=data.get('sala', ''),
+            es_titular=data.get('es_titular', ''),
+            asignacion=data.get('asignacion', ''),
+            sup_nombre=data.get('sup_nombre'),
+            sup_tel=data.get('sup_tel'),
+        )
+        return jsonify({'success': True, 'item': item})
+    except Exception as exc:
+        return _json_error(exc)
+
+
 @app.route('/api/analytics', methods=['GET'])
 def api_analytics_dashboard():
     try:
         data = analytics_svc.build_dashboard_data(
-            sheet_id=request.args.get('sheet_id'),
             nombre=(request.args.get('nombre') or '').strip(),
             fecha_inicio=(request.args.get('fecha_inicio') or '').strip(),
             fecha_fin=(request.args.get('fecha_fin') or '').strip(),
@@ -551,7 +538,7 @@ def api_wol_verify_rows():
 @app.route('/api/presidents', methods=['GET'])
 def api_presidents_list():
     try:
-        records = presidents_svc.read_records(request.args.get('sheet_id'))
+        records = presidents_svc.read_records()
         return jsonify({'success': True, 'records': records, 'total': len(records)})
     except Exception as exc:
         return _json_error(exc)
@@ -562,7 +549,6 @@ def api_presidents_create():
     try:
         data = request.get_json() or {}
         result = presidents_svc.create(
-            sheet_id=data.get('sheet_id'),
             nombre=data.get('nombre', data.get('Nombre', '')),
             telefono=data.get('telefono', data.get('Telefono', '')),
             force=bool(data.get('force', False)),
@@ -577,7 +563,6 @@ def api_presidents_update():
     try:
         data = request.get_json() or {}
         result = presidents_svc.update(
-            sheet_id=data.get('sheet_id'),
             row_num=data.get('row_num'),
             match_hint=data.get('match_hint') or {},
             nombre=data.get('nombre', data.get('Nombre', '')),
@@ -596,11 +581,7 @@ def api_presidents_delete():
         row_num = request.args.get('row_num') or data.get('row_num')
         row_num_int = int(row_num) if row_num is not None and str(row_num).strip() else None
         match_hint = data.get('match_hint') or {'nombre': request.args.get('nombre', '')}
-        result = presidents_svc.delete(
-            sheet_id=request.args.get('sheet_id') or data.get('sheet_id'),
-            row_num=row_num_int,
-            match_hint=match_hint,
-        )
+        result = presidents_svc.delete(row_num=row_num_int, match_hint=match_hint)
         return jsonify({'success': True, **result})
     except Exception as exc:
         return _json_error(exc)
@@ -611,7 +592,6 @@ def api_presidents_message_preview():
     try:
         data = request.get_json() or {}
         result = presidents_svc.build_message(
-            sheet_id=data.get('sheet_id'),
             fecha=data.get('fecha', ''),
             sala=data.get('sala', 'Sala Principal'),
             nombre_presidente=data.get('nombre_presidente', ''),
@@ -626,5 +606,6 @@ def api_presidents_message_preview():
 
 if __name__ == '__main__':
     print(f"Iniciando servidor web de Asignaciones Vida y Ministerio ({config.congregation_name})...")
+    print("Base de datos SQLite:", config.resolved_db_path)
     print("Abre tu navegador en: http://127.0.0.1:5000")
     app.run(host='127.0.0.1', port=5000, debug=True)
